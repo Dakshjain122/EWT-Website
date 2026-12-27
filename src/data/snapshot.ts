@@ -366,7 +366,7 @@ export const FALLBACK_SNAPSHOT: SnapshotData = {
     pdfSizeMB: 13.7,
     originalSizeMB: 134.31,
     author: 'Bhumi Sodagara',
-    coverImage: '/images/epiphany_cover.png',
+    coverImage: '/images/epiphany_cover.webp',
     heyzineEmbedUrl: null,
     canvaNote: 'Printed TOC page numbers drift after p.26; references below use actual PDF page numbers.',
     archiveNote:

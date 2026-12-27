@@ -98,24 +98,24 @@ const CHAPTER_ROWS = [
     title: 'Pen & Pixel',
     body: 'Article writing and digital poster making on road safety, addiction, competitive exams, and AI in education. Entries filled pages 8 to 27.',
     meta: '7 Aug 2026 · p.36',
-    img: '/images/p36_x2869.webp',
-    alt: 'Students writing longhand articles during Pen and Pixel',
+    img: '/images/drive/pen-pixel-lab.webp',
+    alt: 'Students designing digital posters in the computer lab during Pen and Pixel',
     to: '/stories/pen-and-pixel',
   },
   {
     title: 'Rakhi stall with Seva Vivek',
     body: 'A TCET Lobby stall displaying and selling handmade rakhis crafted by tribal women, connecting campus buyers directly with rural artisans.',
     meta: '21 Aug 2026 · p.37',
-    img: '/images/p37_x2873.webp',
-    alt: 'Students browsing handmade rakhis at the TCET lobby stall with Seva Vivek',
+    img: '/images/drive/rakhi-stall-lobby.webp',
+    alt: 'Students browsing handmade rakhis at the sunlit TCET lobby stall with Seva Vivek',
     to: '/stories/rakhi-stall',
   },
   {
     title: 'Swachhata Pakhwada',
-    body: 'A cleanliness and sustainability session at Matrubhumi School featuring the hands-on Clean Classroom activity with younger students.',
+    body: 'A cleanliness and sustainability session at Matrubhumi School featuring the hands-on Clean Classroom activity and student artworks.',
     meta: 'Sep 2026 · p.38',
-    img: '/images/p38_swachhata_1.webp',
-    alt: 'EWT volunteers and Matrubhumi School students during Swachhata Pakhwada',
+    img: '/images/drive/swachhata-drawings.webp',
+    alt: 'Students holding their Ganesha drawings high during Swachhata Pakhwada',
     to: '/stories/swachhata-pakhwada',
   },
   {
@@ -621,6 +621,7 @@ export default function HomePage() {
                   src="/images/p35_x2858.webp"
                   alt="Two Matrubhumi School students holding up open alphabet practice notebooks"
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-[50%_18%]"
                 />
               </div>
@@ -635,6 +636,7 @@ export default function HomePage() {
                   src="/images/p37_x2873.webp"
                   alt="TCET volunteers and students browsing handmade rakhis at the lobby stall with Seva Vivek"
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-[50%_20%]"
                 />
               </div>
@@ -673,6 +675,7 @@ export default function HomePage() {
                     src={card.img}
                     alt={card.alt}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
@@ -716,6 +719,7 @@ export default function HomePage() {
                         src={row.img}
                         alt={row.alt}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                     </div>
@@ -786,6 +790,7 @@ export default function HomePage() {
                     src={person.img}
                     alt={person.alt}
                     loading="lazy"
+                    decoding="async"
                     className={cn(
                       'h-full w-full transition-transform duration-300 group-hover:scale-[1.02]',
                       person.imgClass ?? 'object-cover object-top',
@@ -851,6 +856,7 @@ export default function HomePage() {
                     src={item.src}
                     alt={item.label}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>

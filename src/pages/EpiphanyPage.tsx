@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/gochi-hand/400.css';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -19,6 +22,41 @@ function parseFirstPdfPage(spec: string, totalPages: number): number {
   const m = spec.match(/\d+/);
   if (!m) return 1;
   return Math.max(1, Math.min(totalPages, Number(m[0])));
+}
+
+function LaunchReelVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src="/videos/epiphany-launch.mp4"
+      poster="/images/drive/poster-epiphany-launch.webp"
+      muted
+      loop
+      playsInline
+      controls
+      preload="none"
+      aria-label="Epiphany magazine presentation highlight clip"
+      className="aspect-[9/14] max-h-[300px] w-full object-cover"
+    />
+  );
 }
 
 export default function EpiphanyPage() {
@@ -187,26 +225,45 @@ export default function EpiphanyPage() {
         initialIndex={mainIndex !== -1 ? mainIndex : 0}
         jumpRequest={jumpRequest}
         archiveFooter={
-          externalArchive.length > 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-espresso/12 bg-[#F5EDE0] px-5 py-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-espresso px-3 py-1 font-mono-label text-[12px] text-cream">
-                  Earlier Archive
+          <div className="space-y-4">
+            <div className="grid items-center gap-5 rounded-[24px] border border-espresso/12 bg-cream p-5 sm:grid-cols-12 sm:p-6">
+              <div className="overflow-hidden rounded-[18px] bg-[#141414] sm:col-span-4 lg:col-span-3">
+                <LaunchReelVideo />
+              </div>
+              <div className="sm:col-span-8 lg:col-span-9">
+                <span className="inline-flex items-center rounded-full bg-coral px-3 py-1 font-mono-label text-[12px] font-medium text-espresso">
+                  Launch Reel · From Drive
                 </span>
-                <p className="text-[14px] text-ink-2">
-                  Looking for <strong className="font-medium text-espresso">{externalArchive[0].title}</strong>? {externalArchive[0].note}
+                <h3 className="mt-3 font-album text-[26px] font-medium leading-tight text-espresso">
+                  Epiphany magazine presentation
+                </h3>
+                <p className="mt-2 max-w-[54ch] text-[15px] leading-relaxed text-ink-2">
+                  A short clip from our campus stage presentation introducing the printed student issue. Use the 3D bookshelf above to open and flip through all three editions page by page.
                 </p>
               </div>
-              <a
-                href={externalArchive[0].sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-press inline-flex min-h-[38px] items-center rounded-full border border-espresso/20 bg-cream px-4 font-mono-label text-[12px] font-medium text-espresso hover:bg-espresso hover:text-cream"
-              >
-                Open 2021 PDF on TCET →
-              </a>
             </div>
-          ) : null
+
+            {externalArchive.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-espresso/12 bg-[#F5EDE0] px-5 py-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-espresso px-3 py-1 font-mono-label text-[12px] text-cream">
+                    Earlier Archive
+                  </span>
+                  <p className="text-[14px] text-ink-2">
+                    Looking for <strong className="font-medium text-espresso">{externalArchive[0].title}</strong>? {externalArchive[0].note}
+                  </p>
+                </div>
+                <a
+                  href={externalArchive[0].sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-press inline-flex min-h-[38px] items-center rounded-full border border-espresso/20 bg-cream px-4 font-mono-label text-[12px] font-medium text-espresso hover:bg-espresso hover:text-cream"
+                >
+                  Open 2021 PDF on TCET →
+                </a>
+              </div>
+            )}
+          </div>
         }
       />
 

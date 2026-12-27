@@ -16,6 +16,13 @@ import { useSnapshot } from '@/hooks/useSnapshot';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { cn } from '@/lib/utils';
 
+const ROUTE_PREFETCH: Record<string, () => Promise<unknown>> = {
+  '/programmes': () => import('@/pages/WorkHubPage'),
+  '/team': () => import('@/pages/TeamPage'),
+  '/epiphany': () => import('@/pages/EpiphanyPage'),
+  '/join': () => import('@/pages/JoinPage'),
+};
+
 const TOP_NAV: readonly NavItem[] = [
   { name: 'Work & Events', url: '/programmes', icon: BookOpen },
   { name: 'Team', url: '/team', icon: Users },
@@ -196,6 +203,8 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
                 <Link
                   key={item.url}
                   to={item.url}
+                  onMouseEnter={() => ROUTE_PREFETCH[item.url]?.()}
+                  onFocus={() => ROUTE_PREFETCH[item.url]?.()}
                   aria-current={active ? 'page' : undefined}
                   className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
                     active
@@ -210,7 +219,12 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link to="/join" className="kf-cta-btn kf-cta-dark hidden md:inline-flex">
+            <Link
+              to="/join"
+              onMouseEnter={() => ROUTE_PREFETCH['/join']?.()}
+              onFocus={() => ROUTE_PREFETCH['/join']?.()}
+              className="kf-cta-btn kf-cta-dark hidden md:inline-flex"
+            >
               <span className="kf-cta-label">
                 <span>Join us</span>
                 <span aria-hidden="true">Join us</span>

@@ -532,7 +532,7 @@ export function EpiphanyAlbumScroll({
                 className="absolute right-0 top-8 aspect-[849/1200] w-[268px] -rotate-[2.5deg] will-change-transform"
               >
                 <PrintCard
-                  src="/images/epiphany_cover.png"
+                  src="/images/epiphany_cover.webp"
                   alt="Epiphany Volume 8.1 printed cover"
                   caption="Epiphany Vol. 8.1 cover"
                   pageNum={1}
@@ -780,7 +780,7 @@ export function EpiphanyAlbumScroll({
               className="absolute right-0 top-0 aspect-[849/1200] w-[190px] rotate-[2.2deg] will-change-transform"
             >
               <PrintCard
-                src="/images/epiphany_cover.png"
+                src="/images/epiphany_cover.webp"
                 alt="Epiphany Volume 8.1 printed cover"
                 caption="Epiphany Vol. 8.1 cover"
                 pageNum={1}

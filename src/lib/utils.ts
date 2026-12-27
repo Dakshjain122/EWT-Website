@@ -83,6 +83,7 @@ const VERIFIED_SAFE_IMAGES = new Set<string>([
   '/images/hero-editorial.webp',
   '/images/avatar.jpg',
   '/images/epiphany_cover.png',
+  '/images/epiphany_cover.webp',
   '/images/p28_x2806.webp',
   '/images/p30_x2814.webp',
   '/images/p30_x2815.webp',
