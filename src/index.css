@@ -1,0 +1,622 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Warm Burrow-inspired campus chapter palette */
+  --color-cream: #F7EFE2;
+  --color-oat: #EBE2D3;
+  --color-espresso: #1F0B08;
+  --color-coral: #F26B45;
+  --color-coral-hover: #E05A34;
+  --color-mustard: #DCB155;
+  --color-sky-chip: #63A4BC;
+  --color-orchid-chip: #E2A8D3;
+  --color-sage-chip: #4DA893;
+
+  /* Mapped legacy semantic tokens so every inner route adopts the new world cleanly */
+  --color-cloth: #1F0B08;
+  --color-cloth-mid: #321611;
+  --color-paper: #F7EFE2;
+  --color-newsprint: #EBE2D3;
+  --color-ink: #1F0B08;
+  --color-ink-2: #5C4A43;
+  --color-rule: #D6CCBA;
+  --color-rule-strong: #B8AB96;
+  --color-brass: #F26B45;
+  --color-brass-ink: #B3401F;
+  --color-stamp-ink: #B33429;
+
+  --color-paper-2: #EBE2D3;
+  --color-ink-muted: #5C4A43;
+  --color-ink-subtle: #5C4A43;
+  --color-green: #1F0B08;
+  --color-green-dark: #1F0B08;
+  --color-gold: #F26B45;
+  --color-gold-ink: #B3401F;
+  --color-danger: #B33429;
+
+  /* shadcn semantic tokens */
+  --color-background: #F7EFE2;
+  --color-foreground: #1F0B08;
+  --color-card: #EBE2D3;
+  --color-card-foreground: #1F0B08;
+  --color-popover: #F7EFE2;
+  --color-popover-foreground: #1F0B08;
+  --color-primary: #F26B45;
+  --color-primary-foreground: #1F0B08;
+  --color-secondary: #EBE2D3;
+  --color-secondary-foreground: #1F0B08;
+  --color-muted: #EBE2D3;
+  --color-muted-foreground: #5C4A43;
+  --color-accent: #F26B45;
+  --color-accent-foreground: #1F0B08;
+  --color-destructive: #B33429;
+  --color-destructive-foreground: #F7EFE2;
+  --color-border: #D6CCBA;
+  --color-input: #B8AB96;
+  --color-ring: #1F0B08;
+
+  /* Clean friendly rounded geometric typography + Kilnfield expanded display */
+  --font-display: "DM Sans Variable", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-kf: "Archivo Variable", "DM Sans Variable", Arial, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-devanagari: "Noto Sans Devanagari", "DM Sans Variable", sans-serif;
+
+  /* Hard 13px floor across utility helpers */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+}
+
+:root {
+  --cream: #F7EFE2;
+  --oat: #EBE2D3;
+  --espresso: #1F0B08;
+  --coral: #F26B45;
+  --coral-hover: #E05A34;
+  --mustard: #DCB155;
+  --sky-chip: #63A4BC;
+  --orchid-chip: #E2A8D3;
+  --sage-chip: #4DA893;
+
+  --cloth: #1F0B08;
+  --cloth-mid: #321611;
+  --paper: #F7EFE2;
+  --newsprint: #EBE2D3;
+  --ink: #1F0B08;
+  --ink-2: #5C4A43;
+  --rule: #D6CCBA;
+  --rule-strong: #B8AB96;
+  --brass: #F26B45;
+  --brass-ink: #B3401F;
+  --stamp-ink: #B33429;
+
+  --ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --background: #F7EFE2;
+  --foreground: #1F0B08;
+  --card: #EBE2D3;
+  --card-foreground: #1F0B08;
+  --popover: #F7EFE2;
+  --popover-foreground: #1F0B08;
+  --primary: #F26B45;
+  --primary-foreground: #1F0B08;
+  --secondary: #EBE2D3;
+  --secondary-foreground: #1F0B08;
+  --muted: #EBE2D3;
+  --muted-foreground: #5C4A43;
+  --accent: #F26B45;
+  --accent-foreground: #1F0B08;
+  --destructive: #B33429;
+  --border: #D6CCBA;
+  --input: #B8AB96;
+  --ring: #1F0B08;
+  --radius: 0.75rem;
+
+  color-scheme: light;
+}
+
+::selection {
+  background-color: var(--coral);
+  color: var(--espresso);
+}
+
+html {
+  background-color: var(--cream);
+  color: var(--espresso);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  caret-color: var(--coral);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-color: var(--rule-strong) var(--cream);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border: 2px solid var(--cream);
+  border-radius: 999px;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--cream);
+  color: var(--espresso);
+  overflow-x: clip;
+  line-height: 1.55;
+  font-size: 1rem;
+}
+
+/* Fluid page container matching Burrow's airy editorial measure */
+.spread {
+  width: 100%;
+  max-width: 1300px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 640px) {
+  .spread {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .spread {
+    padding-left: 44px;
+    padding-right: 44px;
+  }
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 120;
+  padding: 10px 18px;
+  background-color: var(--espresso);
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 14px;
+  text-decoration: none;
+  transition-property: top;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: 3px;
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature asymmetric arch buttons */
+.btn-arch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  background-color: var(--coral);
+  color: var(--espresso);
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 26px 26px 10px 10px;
+  transition-property: transform, background-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.btn-arch:hover {
+  background-color: var(--coral-hover);
+}
+
+.btn-arch:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-arch-inv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  background-color: var(--oat);
+  color: var(--espresso);
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 10px 10px 26px 26px;
+  transition-property: transform, background-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.btn-arch-inv:hover {
+  background-color: #E0D5C2;
+}
+
+.btn-arch-inv:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-arch-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  background-color: var(--espresso);
+  color: var(--cream);
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 26px 26px 10px 10px;
+  transition-property: transform, background-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.btn-arch-dark:hover {
+  background-color: var(--cloth-mid);
+}
+
+.btn-arch-dark:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Signature organic cutout photo frames */
+@layer components {
+  .cutout-arch {
+    border-radius: 999px 999px 20px 20px;
+    overflow: hidden;
+    background-color: var(--oat);
+  }
+
+  .cutout-hero {
+    border-radius: 28px 220px 0 0;
+    overflow: hidden;
+    background-color: var(--oat);
+  }
+
+  @media (max-width: 767px) {
+    .cutout-hero {
+      border-radius: 20px 110px 0 0;
+    }
+  }
+
+  .cutout-qtr-tr {
+    border-radius: 24px 999px 24px 24px;
+    overflow: hidden;
+    background-color: var(--oat);
+  }
+
+  .cutout-qtr-tl {
+    border-radius: 999px 24px 24px 24px;
+    overflow: hidden;
+    background-color: var(--oat);
+  }
+
+  .cutout-circle {
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: var(--oat);
+  }
+
+  /* Rounded photo frame for inner routes */
+  .photo-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    background-color: var(--oat);
+  }
+
+  .photo-frame img {
+    display: block;
+    transition-property: transform;
+    transition-duration: 320ms;
+    transition-timing-function: var(--ease-press);
+  }
+}
+
+/* Inline editorial citation marker */
+.cite-mark {
+  position: relative;
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--brass-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px dotted var(--brass-ink);
+  padding: 1px 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition-property: color, border-color;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.cite-mark::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+.cite-mark:hover {
+  color: var(--espresso);
+  border-bottom-color: var(--espresso);
+}
+
+.cite-mark-dark {
+  color: var(--coral);
+  border-bottom-color: rgba(242, 107, 69, 0.72);
+}
+
+.cite-mark-dark:hover {
+  color: var(--cream);
+  border-bottom-color: var(--cream);
+}
+
+.cite-mark-orange {
+  color: #141414;
+  border-bottom-color: rgba(20, 20, 20, 0.72);
+}
+
+.cite-mark-orange:hover {
+  color: #ECE6D8;
+  border-bottom-color: #ECE6D8;
+}
+
+/* Soft rounded input fields matching Burrow's contact card */
+.register-input {
+  width: 100%;
+  min-height: 48px;
+  background-color: var(--cream);
+  border: 1.5px solid rgba(31, 11, 8, 0.25);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 15px;
+  color: var(--espresso);
+  transition-property: border-color, background-color;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.register-input::placeholder {
+  color: var(--ink-2);
+  opacity: 0.72;
+}
+
+.register-input:focus {
+  outline: none;
+  border-color: var(--espresso);
+  background-color: #FFFBF4;
+}
+
+.register-input:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* Press & hover polish */
+.btn-press {
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.row-tint {
+  transition-property: background-color, color;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-press);
+}
+
+@media (hover: hover) {
+  .row-tint:hover {
+    background-color: var(--oat);
+  }
+
+  .photo-frame:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.overlay-scroll {
+  overscroll-behavior: contain;
+}
+
+.book-stage {
+  perspective: 1800px;
+}
+
+.book-cover-leaf {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.brass-bookmark {
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.stamp-tentative {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--stamp-ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--stamp-ink);
+  background-color: transparent;
+}
+
+.stamp-confirmed {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--espresso);
+}
+
+/* Graph paper studio canvas inspired by SCRAWL (pure SVG, zero gradients) */
+.graph-paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%23B8AB96' stroke-width='0.75' opacity='0.45'/%3E%3C/svg%3E");
+}
+
+/* White cut-paper sticker frame inspired by SCRAWL */
+.paper-cut {
+  background-color: #FFFFFF;
+  padding: 10px;
+  border-radius: 24px;
+  border: 1px solid rgba(31, 11, 8, 0.06);
+  box-shadow: 0 2px 12px rgba(31, 11, 8, 0.06);
+}
+
+/* Smart header hide/show on scroll (Burrow nav choreography) */
+.smart-header {
+  border-bottom: 1px solid transparent;
+  transition-property: transform, background-color, border-color;
+  transition-duration: 280ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.smart-header[data-scrolled="true"] {
+  border-bottom-color: rgba(31, 11, 8, 0.08);
+}
+
+.smart-header[data-hidden="true"] {
+  transform: translateY(-100%);
+}
+
+/* FAQ accordion arrow rotation */
+details[open] .faq-plus {
+  transform: rotate(45deg);
+}
+
+/* Kilnfield Colts FC visual system scoped for /team and /about (zero gradients) */
+.kf-surface {
+  --kf-ink: #141414;
+  --kf-orange: #FF4D1F;
+  --kf-orange-hover: #E63E12;
+  --kf-cream: #ECE6D8;
+  --kf-paper: #F6F3EC;
+  --kf-muted: #5C5A55;
+  --kf-dim: #A7A194;
+}
+
+.font-kf {
+  font-family: var(--font-kf);
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+}
+
+.kf-outline {
+  font-family: var(--font-kf);
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #A7A194;
+}
+
+.kf-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  transition-property: transform, background-color, color, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.kf-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.kf-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  padding: 3px 11px;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

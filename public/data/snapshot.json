@@ -1,0 +1,909 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26",
+  "site": {
+    "name": "TCET-EWT Students' Chapter",
+    "shortName": "TCET-EWT",
+    "volume": "2026-27",
+    "book": "The Open Book",
+    "tagline": "Education Today, Empowerment Tomorrow",
+    "motto": "Issues, Innovation, Impact",
+    "mandate": "UGC Lifelong Learning & Extension",
+    "email": "tcetewt@gmail.com",
+    "instagram": "@tcet_ewt",
+    "instagramUrl": "https://www.instagram.com/tcet_ewt/",
+    "address": "A Block, Thakur Educational Campus, Thakur Village, Kandivali East, Mumbai 400101",
+    "heroImage": "/images/hero-editorial.webp",
+    "heroEditorial": "/images/hero-editorial.webp",
+    "heroSourceImage": "/images/p30_x2815.webp",
+    "navigation": [
+      { "label": "Our work", "to": "/programmes" },
+      { "label": "Stories", "to": "/stories" },
+      { "label": "Calendar", "to": "/calendar" },
+      { "label": "Epiphany", "to": "/epiphany" },
+      { "label": "About", "to": "/about" },
+      { "label": "Join", "to": "/join" }
+    ],
+    "secondaryNavigation": [
+      { "label": "Team", "to": "/team" },
+      { "label": "Passport", "to": "/passport" },
+      { "label": "Contact", "to": "/contact" },
+      { "label": "Wada chapter", "to": "/wada" }
+    ],
+    "portraits": [
+      "/images/portraits/p46_x2911.webp",
+      "/images/portraits/p46_x2913.webp",
+      "/images/portraits/p46_x2914.webp"
+    ],
+    "avatar": "/images/avatar.jpg",
+    "seasonalLogo": false,
+    "avatarNote": "Replaced Christmas-decorated avatar with clean non-seasonal TCET-EWT extension logo extracted from Epiphany Vol. 8.1 p.1.",
+    "affiliationNote": "University of Mumbai, Dept. of Lifelong Learning & Extension. EWT, a part of TCET.",
+    "affiliationEvidence": {
+      "image": "/images/p34_x2851.webp",
+      "source": "Epiphany 8.1 p.34",
+      "label": "Epiphany 8.1 p.34",
+      "caption": "UNIVERSITY OF MUMBAI / DEPT. OF LIFELONG LEARNING & EXTENSION / EWT A PART OF TCET",
+      "consentVerified": true
+    }
+  },
+  "people": {
+    "core": [
+      {
+        "name": "Soumili Das",
+        "role": "President",
+        "group": "manager",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu4XCgo_ik)",
+        "postShortcode": "Ddu4XCgo_ik"
+      },
+      {
+        "name": "Harsh Singh",
+        "role": "Vice President",
+        "group": "manager",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu4OQpIz6D)",
+        "postShortcode": "Ddu4OQpIz6D"
+      },
+      {
+        "name": "Vaishnavi Pathak",
+        "role": "Event Head",
+        "group": "manager",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu4AF8oPgL)",
+        "postShortcode": "Ddu4AF8oPgL"
+      },
+      {
+        "name": "Aryan Gupta",
+        "role": "Deputy Event Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu37vKojL_)",
+        "postShortcode": "Ddu37vKojL_"
+      },
+      {
+        "name": "Daksh Jain",
+        "role": "Technical Head",
+        "group": "manager",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3yxHofYt)",
+        "postShortcode": "Ddu3yxHofYt"
+      },
+      {
+        "name": "Shubham Tivarekar",
+        "role": "Deputy Technical Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3uOTI6Me)",
+        "postShortcode": "Ddu3uOTI6Me"
+      },
+      {
+        "name": "Sneha Chaudhary",
+        "role": "Sponsorship & PR Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3jSEotZ_)",
+        "postShortcode": "Ddu3jSEotZ_"
+      },
+      {
+        "name": "Ansh Nakade",
+        "role": "Deputy Sponsorship Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3e7ko_32)",
+        "postShortcode": "Ddu3e7ko_32"
+      },
+      {
+        "name": "Shruti Nale",
+        "role": "Cultural Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3UT5owa2)",
+        "postShortcode": "Ddu3UT5owa2"
+      },
+      {
+        "name": "Diya Dinesh",
+        "role": "Deputy Cultural Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3NL_oBzm)",
+        "postShortcode": "Ddu3NL_oBzm"
+      },
+      {
+        "name": "Rudra Mishra",
+        "role": "Social Media Head",
+        "group": "manager",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu3CPdIhyQ)",
+        "postShortcode": "Ddu3CPdIhyQ"
+      },
+      {
+        "name": "Simran Chauhan",
+        "role": "Creative Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu2-qAoVoM)",
+        "postShortcode": "Ddu2-qAoVoM"
+      },
+      {
+        "name": "Naveen Suthar",
+        "role": "Deputy Creative Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu28YOocyw)",
+        "postShortcode": "Ddu28YOocyw"
+      },
+      {
+        "name": "Kirti Yadav",
+        "role": "Documentation Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu2hgtIDPJ)",
+        "postShortcode": "Ddu2hgtIDPJ"
+      },
+      {
+        "name": "Pragya Tripathi",
+        "role": "Deputy Documentation Head",
+        "group": "leader",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu2egsIpLt)",
+        "postShortcode": "Ddu2egsIpLt"
+      },
+      {
+        "name": "Bhumi Sodagara",
+        "role": "Magazine Head",
+        "group": "manager",
+        "status": "confirmed",
+        "source": "Instagram 25 Sep 2026 (Ddu2apYIquG); Epiphany 8.1 p.46",
+        "postShortcode": "Ddu2apYIquG"
+      }
+    ],
+    "faculty": [
+      {
+        "name": "Dr. Nidhi Tiwari",
+        "role": "Programme Officer, Assistant Professor (ES&H)",
+        "status": "confirmed",
+        "source": "Epiphany 8.1 p.6, p.34, p.48",
+        "image": "/images/p06_x2742.webp"
+      },
+      {
+        "name": "Mr. Mahesh Biradar",
+        "role": "Programme Officer, Assistant Professor (ES&H)",
+        "status": "confirmed",
+        "source": "Epiphany 8.1 p.7, p.34, p.48",
+        "image": null
+      },
+      {
+        "name": "Dr. Ela Agarkar",
+        "role": "Ex-mentor and former Programme Officer",
+        "status": "confirmed",
+        "source": "Epiphany 8.1 p.34, p.48",
+        "image": null
+      },
+      {
+        "name": "Dr. Lochan Jolly",
+        "role": "Dean, Student & Staff Welfare (SSW)",
+        "status": "confirmed",
+        "source": "Epiphany 8.1 p.5, p.48",
+        "image": null
+      },
+      {
+        "name": "Dr. B. K. Mishra",
+        "role": "Principal, TCET",
+        "status": "confirmed",
+        "source": "Epiphany 8.1 p.48",
+        "image": null
+      }
+    ],
+    "additionalMentioned": [
+      {
+        "name": "Sakshi Vishwakarma",
+        "source": "Epiphany 8.1 p.15, p.46"
+      },
+      {
+        "name": "Rishita Upadhyay",
+        "source": "Epiphany 8.1 p.22, p.46"
+      }
+    ]
+  },
+  "quotes": [
+    {
+      "id": "soumili-das-p28",
+      "author": "Soumili Das",
+      "role": "President",
+      "text": "Sometimes, the most meaningful journeys begin with a simple decision to serve.",
+      "source": "Epiphany 8.1 p.28",
+      "image": null,
+      "consentVerified": false,
+      "consentNote": "Held under EWT's child-consent policy."
+    },
+    {
+      "id": "harsh-singh-p42",
+      "author": "Harsh Singh",
+      "role": "Vice President",
+      "text": "Not credits, but a change in how we see things. You start with \"what's in it for me?\" and slowly it turns into \"who needs us?\"",
+      "source": "Epiphany 8.1 p.42",
+      "image": "/images/p42_x2900.webp"
+    }
+  ],
+  "futureScopePillars": [
+    {
+      "title": "Educational outreach",
+      "detail": "Providing assistance to underprivileged students through digital learning and educational equality.",
+      "source": "Epiphany 8.1 p.47"
+    },
+    {
+      "title": "Community and environment",
+      "detail": "Conducting cleanliness campaigns and creating awareness about sustainability and hygiene.",
+      "source": "Epiphany 8.1 p.47"
+    },
+    {
+      "title": "Leadership development",
+      "detail": "Motivating students to volunteer, collaborate and be responsible leaders.",
+      "source": "Epiphany 8.1 p.47"
+    },
+    {
+      "title": "Collaboration and impact",
+      "detail": "Collaborating with NGOs and other organisations to bring about social impact.",
+      "source": "Epiphany 8.1 p.47"
+    },
+    {
+      "title": "Future vision",
+      "detail": "Creating a youth-based team of EWT that is innovative and compassionate towards its future.",
+      "source": "Epiphany 8.1 p.47"
+    }
+  ],
+  "events": [
+    {
+      "id": "karnival-2026",
+      "date": "3 Jul 2026",
+      "isoDate": "2026-07-03",
+      "title": "Karnival",
+      "slug": "karnival",
+      "route": "/stories/karnival",
+      "summary": "Pre-membership campus event with foot bowling, ring toss, ball toss, karaoke, stand-up comedy, singing, and dancing.",
+      "partner": "TCET-EWT",
+      "location": "TCET Campus",
+      "source": "Epiphany 8.1 p.31",
+      "image": "/images/p31_x2827.webp",
+      "gallery": [
+        "/images/p31_x2827.webp",
+        "/images/p30_x2815.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Campus volunteer stage photo."
+    },
+    {
+      "id": "membership-drive-2026",
+      "date": "13-15 Jul 2026",
+      "isoDate": "2026-07-13",
+      "title": "Membership Drive",
+      "slug": "membership-drive",
+      "route": "/join",
+      "summary": "Three-day campus recruitment introducing students to the Extension Work Team and its programmes.",
+      "partner": "TCET-EWT",
+      "location": "TCET Campus",
+      "source": "Epiphany 8.1 p.33",
+      "image": "/images/p33_x2847.webp",
+      "gallery": [
+        "/images/p33_x2847.webp",
+        "/images/p33_x2848.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Campus classroom briefing."
+    },
+    {
+      "id": "trishool-3-2026",
+      "date": "17-18 Jul 2026",
+      "isoDate": "2026-07-17",
+      "title": "Trishool 3.0",
+      "slug": "trishool-3",
+      "route": "/stories/trishool-3",
+      "summary": "Online gaming festival with BGMI, Chess, Free Fire, and Scribble.",
+      "partner": "TCET-EWT",
+      "location": "Online",
+      "source": "Epiphany 8.1 p.32",
+      "image": "/images/p30_x2814.webp",
+      "gallery": [],
+      "consentVerified": true,
+      "consentNote": "Event details confirmed in Epiphany 8.1 p.32."
+    },
+    {
+      "id": "orientation-2026",
+      "date": "24 Jul 2026",
+      "isoDate": "2026-07-24",
+      "title": "Orientation",
+      "slug": "orientation",
+      "route": "/stories/orientation",
+      "summary": "New-member orientation with chief guest Dr. Ela Agarkar and programme officers Dr. Nidhi Tiwari and Mr. Mahesh Biradar.",
+      "partner": "TCET-EWT",
+      "location": "TCET Campus",
+      "source": "Epiphany 8.1 p.34",
+      "image": "/images/p34_x2850.webp",
+      "gallery": [
+        "/images/p34_x2850.webp",
+        "/images/p34_x2851.webp"
+      ],
+      "affiliationEvidence": {
+        "image": "/images/p34_x2851.webp",
+        "source": "Epiphany 8.1 p.34",
+        "label": "Epiphany 8.1 p.34",
+        "caption": "UNIVERSITY OF MUMBAI / DEPT. OF LIFELONG LEARNING & EXTENSION / EWT A PART OF TCET"
+      },
+      "consentVerified": true,
+      "consentNote": "Volunteer and faculty orientation session."
+    },
+    {
+      "id": "school-visits-2026",
+      "date": "Weekends",
+      "isoDate": null,
+      "title": "School Visits",
+      "slug": "school-visits",
+      "route": "/stories/school-visits",
+      "summary": "Weekend visits to Vidya Vikas School and Matrubhumi School where volunteers assist students with schoolwork and games.",
+      "partner": "Vidya Vikas School, Matrubhumi School",
+      "location": "Vidya Vikas School and Matrubhumi School",
+      "source": "Epiphany 8.1 p.35",
+      "image": "/images/p35_x2858.webp",
+      "gallery": [
+        "/images/p35_x2858.webp",
+        "/images/p35_x2859.webp",
+        "/images/p28_x2806.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Published with team and school permission."
+    },
+    {
+      "id": "pen-and-pixel-2026",
+      "date": "7 Aug 2026",
+      "isoDate": "2026-08-07",
+      "title": "Pen & Pixel",
+      "slug": "pen-and-pixel",
+      "route": "/stories/pen-and-pixel",
+      "summary": "Article writing and digital poster making competitions on road safety, addiction, competitive exams, and AI in education.",
+      "partner": "TCET-EWT",
+      "location": "TCET Campus",
+      "source": "Epiphany 8.1 p.36",
+      "image": "/images/p36_x2868.webp",
+      "gallery": [
+        "/images/p36_x2868.webp",
+        "/images/p36_x2869.webp",
+        "/images/p36_x2870.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Campus competition rooms."
+    },
+    {
+      "id": "tsdw-awareness-2026",
+      "date": "14 Aug 2026",
+      "isoDate": "2026-08-14",
+      "title": "TSDW Tiranga Rally + Anti-Ragging Week",
+      "slug": "awareness",
+      "route": "/stories/awareness",
+      "summary": "Campus-wide TSDW Tiranga Rally on 14 Aug 2026 and an EWT role play during Anti-Ragging Week.",
+      "partner": "TSDW (campus-wide)",
+      "location": "TCET Campus",
+      "source": "Epiphany 8.1 p.40",
+      "image": "/images/p40_x2892.webp",
+      "gallery": [
+        "/images/p40_x2892.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Campus-wide TSDW event."
+    },
+    {
+      "id": "rakhi-stall-2026",
+      "date": "21 Aug 2026",
+      "isoDate": "2026-08-21",
+      "title": "Rakhi Stall",
+      "slug": "rakhi-stall",
+      "route": "/stories/rakhi-stall",
+      "summary": "Stall at TCET Lobby in partnership with Seva Vivek selling rakhis crafted by tribal women to support local livelihoods.",
+      "partner": "Seva Vivek",
+      "location": "TCET Lobby Area",
+      "source": "Epiphany 8.1 p.37",
+      "image": "/images/p37_x2873.webp",
+      "gallery": [
+        "/images/p37_x2873.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Campus stall with Seva Vivek."
+    },
+    {
+      "id": "swachhata-pakhwada-2026",
+      "date": "Sep 2026",
+      "isoDate": "2026-09-01",
+      "title": "Swachhata Pakhwada",
+      "slug": "swachhata-pakhwada",
+      "route": "/stories/swachhata-pakhwada",
+      "summary": "Cleanliness and sustainability session at Matrubhumi School with the Clean Classroom activity.",
+      "partner": "Matrubhumi School",
+      "location": "Matrubhumi School",
+      "source": "Epiphany 8.1 p.38",
+      "image": "/images/p38_swachhata_1.webp",
+      "gallery": [
+        "/images/p38_swachhata_1.webp",
+        "/images/p38_swachhata_2.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Published with team and school permission."
+    },
+    {
+      "id": "save-art-foundation-2026",
+      "date": "Sep 2026",
+      "isoDate": "2026-09-15",
+      "title": "Save Art Foundation Visit",
+      "slug": "save-art-foundation",
+      "route": "/stories/save-art-foundation",
+      "summary": "Joint visit with Save Art Foundation at Vidya Vikas School with Ganesha sketching, colouring, games, and small prizes.",
+      "partner": "Save Art Foundation",
+      "location": "Vidya Vikas School",
+      "source": "Epiphany 8.1 p.39",
+      "image": "/images/p39_x2888.webp",
+      "gallery": [
+        "/images/p39_x2888.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Published with team and school permission."
+    },
+    {
+      "id": "bhajan-sandhya-2026",
+      "date": "1 Oct 2026",
+      "isoDate": "2026-10-01",
+      "title": "Bhajan Sandhya",
+      "slug": "bhajan-sandhya",
+      "route": "/stories/bhajan-sandhya",
+      "summary": "Musical evening at the Gateway of India with 8 singers honouring Mahatma Gandhi and Lal Bahadur Shastri.",
+      "partner": "Mumbai University",
+      "location": "Gateway of India, Mumbai",
+      "source": "Epiphany 8.1 p.41",
+      "image": "/images/p41_x2896.webp",
+      "gallery": [
+        "/images/p41_x2896.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Mumbai University public event at Gateway of India."
+    },
+    {
+      "id": "community-training-2026",
+      "date": "2026-27",
+      "isoDate": null,
+      "title": "EWT Community Training",
+      "slug": "community-training",
+      "route": "/about",
+      "summary": "Training programme for managers and programme officers covering EWT updates, management practices, and the new online system.",
+      "partner": "St. Francis Institute of Management & Research, Borivali",
+      "location": "Borivali, Mumbai",
+      "source": "Epiphany 8.1 p.41",
+      "image": "/images/p45_x2905.webp",
+      "gallery": [
+        "/images/p45_x2905.webp"
+      ],
+      "consentVerified": true,
+      "consentNote": "Team cutout graphic."
+    }
+  ],
+  "calendarTentative": [
+    {
+      "date": "03 Jul 2026",
+      "title": "Karnival",
+      "category": "event",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "10 Jul 2026",
+      "title": "Orientation",
+      "category": "event",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "24 Jul 2026",
+      "title": "Committee Training / Volunteer Meet",
+      "category": "training",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "07 Aug 2026",
+      "title": "Essay Competition / Educational Workshop",
+      "category": "competition",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "14 Aug 2026",
+      "title": "Independence Day",
+      "category": "awareness",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "04 Sep 2026",
+      "title": "Group Discussion on Social Topics / EFA",
+      "category": "workshop",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "11 Sep 2026",
+      "title": "Guest Session / Awareness Workshop",
+      "category": "awareness",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "25 Sep 2026",
+      "title": "Extension Activity",
+      "category": "outreach",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "01-15 Sep 2026",
+      "title": "Swachhata Pakhwada",
+      "category": "awareness",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "TBD",
+      "title": "First Term Training Programme",
+      "category": "training",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "02 Oct 2026",
+      "title": "Debate",
+      "category": "competition",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "09 Oct 2026",
+      "title": "Street Children Literacy / Adolescence Education",
+      "category": "outreach",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "23 Oct 2026",
+      "title": "Cultural Creativity",
+      "category": "cultural",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "11 Jul - 24/25 Oct 2026",
+      "title": "Vidya Vikas Education (recurring)",
+      "category": "recurring",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "11 Jul - 24/25 Oct 2026",
+      "title": "Ashram Visit (recurring)",
+      "category": "recurring",
+      "tentative": true,
+      "source": "TCET EWT page (odd-semester tentative calendar)"
+    },
+    {
+      "date": "Aug - Oct 2026",
+      "title": "Awareness & cultural outreach (recurring)",
+      "category": "recurring",
+      "tentative": true,
+      "source": "Epiphany 8.1 p.40-41"
+    }
+  ],
+  "programmes": [
+    {
+      "id": "vidya-vikas",
+      "slug": "vidya-vikas",
+      "title": "Vidya Vikas",
+      "schedule": "Recurring, 11 Jul - 24/25 Oct 2026 (Saturday precedent in 2025-26)",
+      "purpose": "Structured weekend academic support, mentoring, and games for underprivileged school students.",
+      "partners": "Vidya Vikas School, Matrubhumi School",
+      "source": "TCET EWT page; Epiphany 8.1 p.35",
+      "image": "/images/p35_x2858.webp",
+      "consentVerified": true
+    },
+    {
+      "id": "ashram-visit",
+      "slug": "ashram-visit",
+      "title": "Ashram Visit",
+      "schedule": "Recurring, 11 Jul - 24/25 Oct 2026 (2025-26 precedent: old age home 2nd Saturday, orphanage 3rd Saturday)",
+      "purpose": "Volunteers visit residents, talk with them, and run small activity sessions.",
+      "partners": "To be confirmed for 2026-27",
+      "source": "TCET EWT page; Epiphany 8.1 p.6",
+      "image": "/images/p30_x2814.webp",
+      "consentVerified": true
+    },
+    {
+      "id": "awareness-cultural-outreach",
+      "slug": "awareness-outreach",
+      "title": "Awareness and cultural outreach",
+      "schedule": "Aug - Oct 2026 (campus-wide and university events)",
+      "purpose": "Public awareness role play under TSDW Anti-Ragging Week, participation in the Tiranga Rally, and Mumbai University Bhajan Sandhya at Gateway of India.",
+      "partners": "TSDW (campus-wide), Mumbai University, Seva Vivek",
+      "source": "Epiphany 8.1 p.37, p.40-41",
+      "image": "/images/p40_x2892.webp",
+      "consentVerified": true
+    }
+  ],
+  "partners": [
+    {
+      "name": "Seva Vivek",
+      "kind": "NGO partner",
+      "context": "Rakhi Stall at TCET Lobby Area (21 Aug 2026), rakhis crafted by tribal women",
+      "source": "Epiphany 8.1 p.37"
+    },
+    {
+      "name": "Save Art Foundation",
+      "kind": "NGO partner",
+      "context": "Joint school visit to Vidya Vikas School (Ganesha sketching, colouring, games)",
+      "source": "Epiphany 8.1 p.39"
+    },
+    {
+      "name": "Vidya Vikas School",
+      "kind": "Partner school",
+      "context": "Weekend school visits and Save Art Foundation collaboration",
+      "source": "Epiphany 8.1 p.35, p.39"
+    },
+    {
+      "name": "Matrubhumi School",
+      "kind": "Partner school",
+      "context": "Weekend school visits and Swachhata Pakhwada (Clean Classroom)",
+      "source": "Epiphany 8.1 p.35, p.38"
+    },
+    {
+      "name": "TSDW",
+      "kind": "Campus body",
+      "context": "Anti-Ragging Week role play and Tiranga Rally (14 Aug 2026)",
+      "source": "Epiphany 8.1 p.40"
+    },
+    {
+      "name": "Mumbai University",
+      "kind": "University / DLLE",
+      "context": "Bhajan Sandhya at Gateway of India (1 Oct 2026); DLLE extension work team referenced on p.43",
+      "source": "Epiphany 8.1 p.41, p.43"
+    },
+    {
+      "name": "St. Francis Institute of Management & Research, Borivali",
+      "kind": "Host institute",
+      "context": "EWT community meetup and manager/PO training programme",
+      "source": "Epiphany 8.1 p.41"
+    }
+  ],
+  "epiphany": {
+    "title": "Epiphany",
+    "volume": "8.1",
+    "academicYear": "2026-27",
+    "theme": "Education Today, Empowerment Tomorrow",
+    "pages": 50,
+    "pdfFilename": "EWT_Epiphany_8.1_web.pdf",
+    "pdfSizeMB": 13.7,
+    "pdfSizeMb": 13.7,
+    "pdfSizeBytes": 13700136,
+    "originalSizeMB": 134.31,
+    "author": "Bhumi Sodagara",
+    "coverImage": "/images/epiphany_cover.png",
+    "readerPages": "/epiphany/pages/page-{nn}.webp",
+    "readerPageCount": 50,
+    "readerTotalSizeMB": 3.05,
+    "placeholderFixed": true,
+    "heyzineEmbedUrl": null,
+    "heyzineUrl": null,
+    "canvaNote": "Printed TOC page numbers drift after p.26; references below use actual PDF page numbers.",
+    "archiveNote": "Epiphany 2021. The earlier issue lives on the TCET website.",
+    "archive": [
+      {
+        "year": "2021",
+        "title": "Epiphany EWT 2021",
+        "sourceUrl": "https://www.tcetmumbai.in/E-Magazines/EPIPHANY%20EWT%202021.pdf",
+        "note": "The 2021 issue lives on the TCET website."
+      }
+    ],
+    "articleDriveIndex": [
+      {
+        "pdfPages": "p.31",
+        "title": "Karnival",
+        "section": "Events",
+        "route": "/stories/karnival",
+        "date": "3 Jul 2026",
+        "note": "Pre-membership games, karaoke, and stand-up; cross-links IG highlight KARNIVAL '26."
+      },
+      {
+        "pdfPages": "p.32",
+        "title": "Trishool 3.0",
+        "section": "Events",
+        "route": "/stories/trishool-3",
+        "date": "17-18 Jul 2026",
+        "note": "Online gaming festival (BGMI, Chess, Free Fire, Scribble). Confirms 3.0, not 2.0."
+      },
+      {
+        "pdfPages": "p.33",
+        "title": "Membership Drive",
+        "section": "Events",
+        "route": "/join",
+        "date": "13-15 Jul 2026",
+        "note": "Campus recruitment introducing students to EWT programmes."
+      },
+      {
+        "pdfPages": "p.34",
+        "title": "EWT Orientation",
+        "section": "Events",
+        "route": "/stories/orientation",
+        "date": "24 Jul 2026",
+        "note": "Dr. Ela Agarkar (Chief Guest), Dr. Nidhi Tiwari, and Mr. Mahesh Biradar."
+      },
+      {
+        "pdfPages": "p.35",
+        "title": "School Visits",
+        "section": "Events",
+        "route": "/stories/school-visits",
+        "date": "Weekends",
+        "note": "Vidya Vikas School and Matrubhumi School weekend mentoring sessions."
+      },
+      {
+        "pdfPages": "p.36",
+        "title": "Pen & Pixel",
+        "section": "Events",
+        "route": "/stories/pen-and-pixel",
+        "date": "7 Aug 2026",
+        "note": "Article writing and digital poster making competitions."
+      },
+      {
+        "pdfPages": "p.37",
+        "title": "Rakhi Stall",
+        "section": "Events",
+        "route": "/stories/rakhi-stall",
+        "date": "21 Aug 2026",
+        "note": "TCET Lobby stall with Seva Vivek selling rakhis crafted by tribal women."
+      },
+      {
+        "pdfPages": "p.38",
+        "title": "Swachhata Pakhwada",
+        "section": "Events",
+        "route": "/stories/swachhata-pakhwada",
+        "date": "Sep 2026",
+        "note": "Matrubhumi School Clean Classroom cleanliness and sustainability session."
+      },
+      {
+        "pdfPages": "p.39",
+        "title": "Save Art Foundation collaboration",
+        "section": "Events",
+        "route": "/stories/save-art-foundation",
+        "date": "Sep 2026",
+        "note": "Vidya Vikas School Ganesha sketching, colouring, games, and small prizes."
+      },
+      {
+        "pdfPages": "p.40",
+        "title": "TSDW Anti-Ragging Week & Tiranga Rally",
+        "section": "Events",
+        "route": "/stories/awareness",
+        "date": "14 Aug 2026",
+        "note": "TSDW campus-wide event with an EWT role play during Anti-Ragging Week."
+      },
+      {
+        "pdfPages": "p.41",
+        "title": "Bhajan Sandhya & EWT Community Training",
+        "section": "Events",
+        "route": "/stories/bhajan-sandhya",
+        "date": "1 Oct 2026",
+        "note": "Gateway of India (Mumbai University event, 8 singers); training at St. Francis Institute of Management & Research, Borivali."
+      }
+    ],
+    "selectedArticles": [
+      {
+        "pdfPage": 8,
+        "title": "Where Curiosity Leads: A Journey Beyond Learning",
+        "author": "Simran Chauhan",
+        "route": "/programmes"
+      },
+      {
+        "pdfPage": 16,
+        "title": "The Battles We Don't See",
+        "author": "Pragya Tripathi",
+        "route": "/stories/awareness"
+      },
+      {
+        "pdfPage": 18,
+        "title": "AI in Education: Boon or Challenge",
+        "author": "Anushka Gawate",
+        "route": "/epiphany"
+      },
+      {
+        "pdfPage": 19,
+        "title": "Are Competitive Exams the Best Measure of Talent?",
+        "author": "Shruti Nale",
+        "route": "/programmes"
+      },
+      {
+        "pdfPage": 22,
+        "title": "What if Talent Had No Address?",
+        "author": "Rishita Upadhyay",
+        "route": "/stories/school-visits"
+      },
+      {
+        "pdfPage": 23,
+        "title": "Khuli Kitabein, Khulte Darwaze (Hindi)",
+        "author": "Kirti Yadav",
+        "route": "/epiphany"
+      },
+      {
+        "pdfPage": 24,
+        "title": "Education for All: Not Just a Right, But a Lifeline",
+        "author": "Mrs. Ritika Tiwari (Faculty)",
+        "route": "/about"
+      },
+      {
+        "pdfPage": 25,
+        "title": "Bridging the Gap: Education as a Pathway to Equality",
+        "author": "Mr. Mahesh Biradar (Faculty)",
+        "route": "/about"
+      },
+      {
+        "pdfPage": 26,
+        "title": "The Hidden Cost of Addiction (Poster)",
+        "author": "Rudra Patel",
+        "route": "/stories/awareness"
+      }
+    ]
+  },
+  "impact": [
+    {
+      "id": "children-per-month",
+      "value": "50 to 100",
+      "label": "underprivileged children each month",
+      "source": "Epiphany 8.1 p.3",
+      "kind": "published-claim",
+      "note": "Published in Epiphany Vol. 8.1 p.3; attendance logs have not been published."
+    },
+    {
+      "id": "dated-drives",
+      "value": "16",
+      "label": "odd-semester calendar rows on record",
+      "source": "TCET EWT page & Epiphany 8.1",
+      "kind": "verified-count",
+      "note": "12 dated Epiphany events (p.31-41) and 16 tentative odd-semester calendar rows listed on /calendar."
+    },
+    {
+      "id": "core-volunteers",
+      "value": "16",
+      "label": "core volunteers named",
+      "source": "Instagram 25 Sep 2026",
+      "kind": "verified-count",
+      "note": "16 captioned role cards cross-checked against Epiphany 8.1 p.45."
+    },
+    {
+      "id": "epiphany-pages",
+      "value": "50",
+      "label": "pages in Epiphany Vol. 8.1",
+      "source": "EWT_Epiphany_8.1_web.pdf",
+      "kind": "verified-count",
+      "note": "All 50 pages are open in the in-site flipbook reader alongside a 13.7 MB downloadable PDF."
+    }
+  ]
+}

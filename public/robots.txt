@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ewt-open-book.pages.dev/sitemap.xml

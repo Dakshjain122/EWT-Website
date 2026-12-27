@@ -1,3 +1,14 @@
 node_modules/
+dist/
 .env
+.env.*
+!.env.example
+tsconfig.tsbuildinfo
+.freebuff/
+*.log
+*.crdownload
+.DS_Store
+Thumbs.db
+# Raw Canva exports (keep locally, never commit). Use compressed web PDFs under public/.
+ewt_assets/epiphany/*.pdf
 

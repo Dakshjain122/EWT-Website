@@ -1,0 +1,968 @@
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { BookOpen, Plus } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useSnapshot } from '@/hooks/useSnapshot';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { JoinForm } from '@/components/JoinForm';
+import { SourceChip } from '@/components/SourceChip';
+import { cn } from '@/lib/utils';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const STEPS = [
+  {
+    step: 'Step 1',
+    title: 'Pick one Saturday',
+    body: 'Browse 12 dated drives and 16 tentative odd-semester rows on the calendar.',
+    shape: 'circle',
+    color: 'bg-mustard',
+  },
+  {
+    step: 'Step 2',
+    title: 'Show up on campus',
+    body: 'Meet volunteers at TCET A Block or head straight to the partner school gate.',
+    shape: 'arch',
+    color: 'bg-coral',
+  },
+  {
+    step: 'Step 3',
+    title: 'Teach, paint, or perform',
+    body: 'Help with homework, art mornings, awareness plays, or campus outreach stalls.',
+    shape: 'diamond',
+    color: 'bg-sky-chip',
+  },
+  {
+    step: 'Step 4',
+    title: 'Recorded in print',
+    body: 'Every drive lands in Epiphany Vol. 8.1 with dates, partners, and page citations.',
+    shape: 'quarter',
+    color: 'bg-sage-chip',
+  },
+] as const;
+
+const FOCUS_CARDS = [
+  {
+    title: 'Weekend schools',
+    body: 'Steady homework help and classroom games at Vidya Vikas and Matrubhumi School.',
+    img: '/images/p35_x2859.webp',
+    alt: 'Smiling Vidya Vikas School student seated in class during a weekend session',
+    mask: 'cutout-arch',
+    to: '/stories/school-visits',
+  },
+  {
+    title: 'Writing and print',
+    body: 'Student essays and posters from Pen & Pixel collected inside Epiphany Vol. 8.1.',
+    img: '/images/p36_x2868.webp',
+    alt: 'Pen and Pixel winners holding certificates beside the competition smartboard',
+    mask: 'cutout-circle',
+    to: '/stories/pen-and-pixel',
+  },
+  {
+    title: 'Art and livelihoods',
+    body: 'Ganesha sketching with Save Art Foundation and handmade rakhis with Seva Vivek.',
+    img: '/images/p39_x2888.webp',
+    alt: 'Save Art Foundation volunteers and students holding Ganesha drawings',
+    mask: 'cutout-qtr-tr',
+    to: '/stories/save-art-foundation',
+  },
+  {
+    title: 'City and campus',
+    body: 'TSDW awareness plays, Tiranga Rally, and Bhajan Sandhya at Gateway of India.',
+    img: '/images/p41_x2896.webp',
+    alt: 'TCET-EWT volunteers gathered at the Gateway of India for Bhajan Sandhya',
+    mask: 'cutout-qtr-tl',
+    to: '/stories/bhajan-sandhya',
+  },
+] as const;
+
+const CHAPTER_ROWS = [
+  {
+    title: 'Karnival pre-membership event',
+    body: 'Campus kickoff with foot bowling, ring toss, karaoke, stand-up comedy, and music to welcome new students into the chapter.',
+    meta: '3 Jul 2026 · p.31',
+    img: '/images/p31_x2827.webp',
+    alt: 'EWT volunteers speaking on stage during Karnival',
+    to: '/stories/karnival',
+  },
+  {
+    title: 'EWT orientation',
+    body: 'Dr. Ela Agarkar, Dr. Nidhi Tiwari, and Mr. Mahesh Biradar walked new volunteers through duties, extension goals, and semester roles.',
+    meta: '24 Jul 2026 · p.34',
+    img: '/images/p34_x2850.webp',
+    alt: 'Faculty guides and newly joined EWT volunteers at orientation',
+    to: '/stories/orientation',
+  },
+  {
+    title: 'Pen & Pixel',
+    body: 'Article writing and digital poster making on road safety, addiction, competitive exams, and AI in education. Entries filled pages 8 to 27.',
+    meta: '7 Aug 2026 · p.36',
+    img: '/images/p36_x2869.webp',
+    alt: 'Students writing longhand articles during Pen and Pixel',
+    to: '/stories/pen-and-pixel',
+  },
+  {
+    title: 'Rakhi stall with Seva Vivek',
+    body: 'A TCET Lobby stall displaying and selling handmade rakhis crafted by tribal women, connecting campus buyers directly with rural artisans.',
+    meta: '21 Aug 2026 · p.37',
+    img: '/images/p37_x2873.webp',
+    alt: 'Students browsing handmade rakhis at the TCET lobby stall with Seva Vivek',
+    to: '/stories/rakhi-stall',
+  },
+  {
+    title: 'Swachhata Pakhwada',
+    body: 'A cleanliness and sustainability session at Matrubhumi School featuring the hands-on Clean Classroom activity with younger students.',
+    meta: 'Sep 2026 · p.38',
+    img: '/images/p38_swachhata_1.webp',
+    alt: 'EWT volunteers and Matrubhumi School students during Swachhata Pakhwada',
+    to: '/stories/swachhata-pakhwada',
+  },
+  {
+    title: 'Bhajan Sandhya',
+    body: 'Eight student singers represented TCET-EWT at the Mumbai University musical evening at the Gateway of India on 1 October 2026.',
+    meta: '1 Oct 2026 · p.41',
+    img: '/images/p41_x2896.webp',
+    alt: 'Volunteers gathered in front of the Gateway of India',
+    to: '/stories/bhajan-sandhya',
+  },
+] as const;
+
+const TEAM_SPOTLIGHT = [
+  {
+    name: 'Sakshi Vishwakarma',
+    role: 'Editorial & contributor, Epiphany p.46',
+    img: '/images/portraits/p46_x2911.webp',
+    alt: 'Sakshi Vishwakarma portrait printed on Epiphany page 46',
+    mask: 'cutout-arch',
+    dot: 'bg-coral',
+  },
+  {
+    name: 'Rishita Upadhyay',
+    role: 'Editorial & contributor, Epiphany p.46',
+    img: '/images/portraits/p46_x2913.webp',
+    alt: 'Rishita Upadhyay portrait printed on Epiphany page 46',
+    mask: 'cutout-qtr-tr',
+    dot: 'bg-mustard',
+  },
+  {
+    name: 'Bhumi Sodagara',
+    role: 'Magazine Head, Epiphany Vol. 8.1',
+    img: '/images/portraits/p46_x2914.webp',
+    alt: 'Bhumi Sodagara, Magazine Head portrait printed on Epiphany page 46',
+    mask: 'cutout-circle',
+    dot: 'bg-sage-chip',
+  },
+  {
+    name: 'Six core leaders',
+    role: 'Managers roster, Epiphany p.45',
+    img: '/images/p45_x2905.webp',
+    alt: 'Six TCET-EWT 2026-27 student managers standing together in formal blazers',
+    mask: 'cutout-qtr-tl',
+    dot: 'bg-sky-chip',
+    cutoutDark: true,
+  },
+] as const;
+
+const FRAME_GALLERY = [
+  { src: '/images/p28_x2806.webp', label: 'Vidya Vikas sketching', meta: 'p.28', to: '/stories/school-visits' },
+  { src: '/images/p33_x2847.webp', label: 'Membership briefing', meta: 'p.33', to: '/join' },
+  { src: '/images/p36_x2870.webp', label: 'Pen & Pixel lab', meta: 'p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p38_swachhata_2.webp', label: 'Swachhata slides', meta: 'p.38', to: '/stories/swachhata-pakhwada' },
+  { src: '/images/p40_x2892.webp', label: 'TSDW street play', meta: 'p.40', to: '/stories/awareness' },
+  { src: '/images/p35_x2858.webp', label: 'Alphabet notebooks', meta: 'p.35', to: '/stories/school-visits' },
+  { src: '/images/p39_x2888.webp', label: 'Save Art Foundation', meta: 'p.39', to: '/stories/save-art-foundation' },
+] as const;
+
+const LEDGER_ROWS = [
+  { label: 'Children reached each month', note: 'Published magazine claim, Epiphany p.3', value: '50 to 100' },
+  { label: 'Dated Epiphany events', note: 'Documented across pages 31 to 41', value: '12' },
+  { label: 'Odd-semester calendar rows', note: 'Listed with tentative flags on /calendar', value: '16' },
+  { label: 'Named core volunteers', note: 'Instagram reveal captions, 25 Sep 2026', value: '16' },
+  { label: 'Pages in Epiphany Vol. 8.1', note: 'Readable in-site or 13.7 MB web PDF', value: '50' },
+  { label: 'Chapters in the stamp book', note: 'Collect local stamps on /passport', value: '10' },
+  { label: 'Cost to join TCET-EWT', note: 'Open to TCET students across branches', value: 'Free' },
+] as const;
+
+const FAQS = [
+  {
+    q: 'Who can join TCET-EWT?',
+    a: 'Any student at Thakur College of Engineering and Technology across branches and years can join. Fill in the five fields below to save your note and email programme officers.',
+  },
+  {
+    q: 'Do I have to commit every single weekend?',
+    a: 'No. Pick one Saturday drive that fits your schedule on the calendar, RSVP in three fields, and export an .ics file straight to your phone.',
+  },
+  {
+    q: 'Where can I read Epiphany Vol. 8.1?',
+    a: 'All 50 pages are open right inside our in-site flipbook reader on /epiphany, with an article-to-drive index and a direct 13.7 MB PDF download.',
+  },
+  {
+    q: 'Where does this site save my join form and passport stamps?',
+    a: 'Everything stays locally in your browser on this device. No tracking, no pop-ups, and no paid tiers. When you want to send your join request, one button opens a prefilled email to tcetewt@gmail.com.',
+  },
+] as const;
+
+function StepMark({ shape, color }: { shape: string; color: string }) {
+  if (shape === 'circle') {
+    return <span aria-hidden="true" className={cn('inline-block h-6 w-6 rounded-full', color)} />;
+  }
+  if (shape === 'arch') {
+    return <span aria-hidden="true" className={cn('inline-block h-6 w-5 rounded-t-full', color)} />;
+  }
+  if (shape === 'diamond') {
+    return <span aria-hidden="true" className={cn('inline-block h-5 w-5 rotate-45 rounded-[3px]', color)} />;
+  }
+  return <span aria-hidden="true" className={cn('inline-block h-6 w-6 rounded-tr-full', color)} />;
+}
+
+export default function HomePage() {
+  const snapshot = useSnapshot();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const trackWrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  usePageMeta(
+    'The Open Book',
+    "TCET-EWT Students' Chapter in Mumbai. Weekend school visits, 12 dated drives, 16 core volunteers, all 50 pages of Epiphany Vol. 8.1, and a volunteer passport.",
+  );
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !rootRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // 1. Crisp opening stagger
+      gsap.from('.hero-stagger', {
+        y: 22,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      // 2. Burrow opening-door parallax on confetti shapes + expanding hero arch
+      gsap.to('.confetti-a', {
+        y: -70,
+        x: -36,
+        rotate: 18,
+        ease: 'none',
+        scrollTrigger: { trigger: '#opening', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to('.confetti-b', {
+        y: 95,
+        x: 34,
+        rotate: 22,
+        ease: 'none',
+        scrollTrigger: { trigger: '#opening', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to('.confetti-c', {
+        y: -52,
+        rotate: 120,
+        ease: 'none',
+        scrollTrigger: { trigger: '#opening', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to('.confetti-d', {
+        y: 78,
+        rotate: 85,
+        ease: 'none',
+        scrollTrigger: { trigger: '#opening', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.to('.confetti-e', {
+        y: -64,
+        x: 24,
+        rotate: -40,
+        ease: 'none',
+        scrollTrigger: { trigger: '#opening', start: 'top top', end: 'bottom top', scrub: 0.6 },
+      });
+      gsap.fromTo(
+        '.hero-arch-frame',
+        { scale: 0.94, y: 28 },
+        {
+          scale: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: '.hero-arch-frame', start: 'top 95%', end: 'top 25%', scrub: 0.7 },
+        },
+      );
+
+      // 3. Burrow doors-open scrub: both arches literally swing open from center
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        gsap.fromTo(
+          '.door-left',
+          { x: 96, rotate: -4 },
+          {
+            x: 0,
+            rotate: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: '#doors', start: 'top 88%', end: 'center 52%', scrub: 0.7 },
+          },
+        );
+        gsap.fromTo(
+          '.door-right',
+          { x: -96, rotate: 4 },
+          {
+            x: 0,
+            rotate: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: '#doors', start: 'top 88%', end: 'center 52%', scrub: 0.7 },
+          },
+        );
+
+        // 4. Burrow species-deal scrub: 4 focus cutouts deal outward from center
+        const cards = gsap.utils.toArray<HTMLElement>('.deal-card');
+        const offsets = [165, 55, -55, -165];
+        const tilts = [-8, -3, 3, 8];
+        cards.forEach((card, i) => {
+          gsap.fromTo(
+            card,
+            { x: offsets[i] ?? 0, y: 42, rotate: tilts[i] ?? 0 },
+            {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: '#focus-strip', start: 'top 88%', end: 'center 50%', scrub: 0.7 },
+            },
+          );
+        });
+
+        // 5. Burrow patients-track pinned parabolic scroll-wave carousel
+        const wrap = trackWrapRef.current;
+        const track = trackRef.current;
+        if (wrap && track) {
+          const waveCards = gsap.utils.toArray<HTMLElement>('.wave-card', track);
+          const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 88);
+
+          const updateWave = () => {
+            const w = window.innerWidth;
+            waveCards.forEach((card) => {
+              const r = card.getBoundingClientRect();
+              const center = r.left + r.width / 2;
+              const raw = Math.max(-1.3, Math.min(1.3, (center - w / 2) / w));
+              const d = Math.sign(raw) * Math.max(0, Math.abs(raw) - 0.08);
+              gsap.set(card, { y: 92 * d * d, rotation: 9 * d });
+            });
+          };
+
+          gsap.to(track, {
+            x: () => -getDistance(),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: wrap,
+              start: 'top top',
+              end: () => `+=${Math.max(900, getDistance())}`,
+              scrub: 0.8,
+              pin: true,
+              invalidateOnRefresh: true,
+              onUpdate: updateWave,
+              onRefresh: updateWave,
+            },
+          });
+          updateWave();
+        }
+      });
+
+      // 6. Floating espresso shapes + rising giant coral arch
+      gsap.to('.record-dot-a', {
+        y: -50,
+        rotate: 45,
+        ease: 'none',
+        scrollTrigger: { trigger: '#records', start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+      });
+      gsap.to('.record-dot-b', {
+        y: 44,
+        rotate: -65,
+        ease: 'none',
+        scrollTrigger: { trigger: '#records', start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+      });
+      gsap.fromTo(
+        '.coral-arch-panel',
+        { scale: 0.94, y: 40 },
+        {
+          scale: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: '#contact', start: 'top 90%', end: 'top 35%', scrub: 0.7 },
+        },
+      );
+
+      // Gentle entrance on remaining editorial sections
+      gsap.utils.toArray<HTMLElement>('.reveal-band').forEach((el) => {
+        gsap.from(el, {
+          y: 26,
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const soumiliQuote = snapshot.quotes.find((q) => q.id === 'soumili-das-p28') ?? snapshot.quotes[0];
+  const harshQuote = snapshot.quotes.find((q) => q.id === 'harsh-singh-p42') ?? snapshot.quotes[1];
+
+  return (
+    <div ref={rootRef} className="overflow-x-clip bg-cream text-espresso">
+      {/* 1. OPENING HERO + RISING ARCH PHOTO + 4-STEP ROW */}
+      <section id="opening" aria-labelledby="hero-title" className="relative pt-10 lg:pt-14">
+        {/* Flat playful matte geometric confetti framing the headline (zero glows, zero gradients) */}
+        <div aria-hidden="true" className="pointer-events-none hidden md:block">
+          <span className="confetti-a absolute left-[7%] top-[76px] h-14 w-14 rounded-full bg-mustard/90 will-change-transform" />
+          <span className="confetti-b absolute right-[9%] top-[44px] h-14 w-24 rounded-t-full bg-coral will-change-transform" />
+          <span className="confetti-c absolute left-[18%] top-[210px] h-10 w-10 rotate-45 rounded-[3px] bg-sky-chip will-change-transform" />
+          <span className="confetti-d absolute right-[14%] top-[210px] h-12 w-12 will-change-transform">
+            <span className="absolute left-1/2 top-0 h-12 w-3.5 -translate-x-1/2 rotate-12 bg-orchid-chip" />
+            <span className="absolute left-0 top-1/2 h-3.5 w-12 -translate-y-1/2 rotate-12 bg-orchid-chip" />
+          </span>
+          <span className="confetti-e absolute right-[19%] top-[328px] h-8 w-8 -rotate-12 rounded-[3px] bg-mustard will-change-transform" />
+        </div>
+
+        <div className="spread relative z-10 text-center">
+          <h1
+            id="hero-title"
+            className="hero-stagger mx-auto max-w-[20ch] font-display text-[clamp(2.75rem,5.7vw,4.75rem)] font-medium leading-[1.03] tracking-[-0.035em] text-espresso"
+          >
+            Warm, steady, real.{' '}
+            <br />
+            Work that shows up.
+          </h1>
+          <p className="hero-stagger mx-auto mt-6 max-w-[52ch] text-[17px] leading-[1.55] text-ink-2">
+            TCET-EWT Students' Chapter in Kandivali East, Mumbai. Weekend school visits, campus drives, and all 50 pages of Epiphany Vol. 8.1.
+          </p>
+          <div className="hero-stagger mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="#contact" className="btn-arch">
+              Give one Saturday
+            </a>
+            <Link to="/epiphany" className="btn-arch-inv">
+              Read Epiphany 8.1
+            </Link>
+          </div>
+        </div>
+
+        {/* Giant curved hero photograph rising across the bottom of the opening screen */}
+        <div className="spread relative z-10 mt-12 lg:mt-14">
+          <div className="hero-arch-frame cutout-hero aspect-[16/9] w-full max-h-[580px] will-change-transform">
+            <img
+              src="/images/hero-editorial.webp"
+              alt="Thirteen TCET-EWT 2026-27 student volunteers smiling together behind illuminated white EWT letters"
+              width={1200}
+              height={750}
+              fetchPriority="high"
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+        </div>
+
+        {/* 4-step strip */}
+        <div className="spread reveal-band py-20 lg:py-24">
+          <h2 className="text-center font-display text-[clamp(1.75rem,3vw,2.4rem)] tracking-[-0.025em] text-espresso">
+            Come in. Here&apos;s how a Saturday goes.
+          </h2>
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s) => (
+              <div key={s.step} className="border-t border-rule pt-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-label text-[13px] text-ink-2">{s.step}</span>
+                  <StepMark shape={s.shape} color={s.color} />
+                </div>
+                <h3 className="mt-4 font-display text-[21px] leading-snug tracking-[-0.015em] text-espresso">
+                  {s.title}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+                  {s.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. TWO WORLDS: Arch photo | Center arch mark + headline + 3 rows | Arch photo */}
+      <section id="doors" aria-labelledby="doors-heading" className="py-20 lg:py-28">
+        <div className="spread grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <figure className="door-left lg:col-span-4 will-change-transform">
+            <div className="cutout-arch aspect-[4/5] w-full">
+              <img
+                src="/images/p35_x2858.webp"
+                alt="Two Matrubhumi School students holding up open alphabet practice notebooks"
+                loading="lazy"
+                className="h-full w-full object-cover object-[50%_18%]"
+              />
+            </div>
+            <figcaption className="mt-4 text-center text-[14px] font-medium text-ink-2">
+              Weekend schools, Vidya Vikas &amp; Matrubhumi
+            </figcaption>
+          </figure>
+
+          <div className="text-center lg:col-span-4">
+            <span aria-hidden="true" className="mx-auto mb-6 block h-11 w-9 rounded-t-full bg-coral" />
+            <h2
+              id="doors-heading"
+              className="font-display text-[clamp(2.25rem,3.8vw,3.1rem)] font-medium leading-[1.03] tracking-[-0.03em] text-espresso"
+            >
+              Two worlds.
+              <br />
+              One team
+              <br />
+              every Saturday.
+            </h2>
+            <p className="mx-auto mt-5 max-w-[36ch] text-[15px] leading-relaxed text-ink-2">
+              Half our work happens inside partner low-income schools. The other half fills TCET&apos;s campus, lobby stalls, and annual magazine.
+            </p>
+
+            <dl className="mt-8 divide-y divide-espresso/80 border-y border-espresso/80 text-left">
+              <div className="flex items-start gap-4 py-4">
+                <span aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-mustard" />
+                <div>
+                  <dt className="text-[16px] font-medium text-espresso">Weekend schools</dt>
+                  <dd className="mt-1 text-[14px] text-ink-2">
+                    Homework help, reading practice, art mornings, and classroom games.
+                  </dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 py-4">
+                <span aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 rounded-[3px] bg-sky-chip" />
+                <div>
+                  <dt className="text-[16px] font-medium text-espresso">Campus drives</dt>
+                  <dd className="mt-1 text-[14px] text-ink-2">
+                    Karnival, Pen &amp; Pixel, the Seva Vivek rakhi stall, and TSDW plays.
+                  </dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 py-4">
+                <span aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 rounded-tr-full bg-sage-chip" />
+                <div>
+                  <dt className="text-[16px] font-medium text-espresso">In print &amp; city</dt>
+                  <dd className="mt-1 text-[14px] text-ink-2">
+                    50-page Epiphany Vol. 8.1 and Mumbai University&apos;s Bhajan Sandhya.
+                  </dd>
+                </div>
+              </div>
+            </dl>
+          </div>
+
+          <figure className="door-right lg:col-span-4 will-change-transform">
+            <div className="cutout-arch aspect-[4/5] w-full">
+              <img
+                src="/images/p37_x2873.webp"
+                alt="TCET volunteers and students browsing handmade rakhis at the lobby stall with Seva Vivek"
+                loading="lazy"
+                className="h-full w-full object-cover object-[50%_20%]"
+              />
+            </div>
+            <figcaption className="mt-4 text-center text-[14px] font-medium text-ink-2">
+              Campus lobby, Seva Vivek rakhi stall
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 3. FOUR FOCUS CUTOUT CARDS (dealt outward on scroll) */}
+      <section id="focus-strip" aria-labelledby="focus-heading" className="py-20 lg:py-28">
+        <div className="spread">
+          <div className="mx-auto max-w-[62ch] text-center">
+            <h2
+              id="focus-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+            >
+              Campus, classroom, stage or city.
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
+              Sixteen named core roles, partner schools, and one printed volume tying every effort together.
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {FOCUS_CARDS.map((card) => (
+              <Link
+                key={card.title}
+                to={card.to}
+                className="deal-card group flex flex-col items-center text-center will-change-transform"
+              >
+                <div className={cn(card.mask, 'aspect-square w-[190px]')}>
+                  <img
+                    src={card.img}
+                    alt={card.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <h3 className="mt-5 font-display text-[22px] tracking-[-0.02em] text-espresso group-hover:text-brass-ink">
+                  {card.title}
+                </h3>
+                <p className="mt-2 max-w-[26ch] text-[15px] leading-relaxed text-ink-2">
+                  {card.body}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. WHAT WE DO HERE: Chapter rows matching Burrow's #care list */}
+      <section id="care" aria-labelledby="care-heading" className="reveal-band py-20 lg:py-28">
+        <div className="spread">
+          <div className="mx-auto max-w-[58ch] text-center">
+            <h2
+              id="care-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+            >
+              What we did this year.
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
+              Ten documented chapters from July to October 2026, each linked to its exact page in Epiphany Vol. 8.1.
+            </p>
+          </div>
+
+          <ul className="mt-14 divide-y divide-rule border-y border-rule">
+            {CHAPTER_ROWS.map((row) => (
+              <li key={row.title}>
+                <Link
+                  to={row.to}
+                  className="group grid items-center gap-6 py-7 transition-colors duration-150 hover:bg-oat/60 sm:grid-cols-12 sm:px-4"
+                >
+                  <div className="sm:col-span-3">
+                    <div className="aspect-[4/3] w-full max-w-[240px] overflow-hidden rounded-[18px] bg-oat">
+                      <img
+                        src={row.img}
+                        alt={row.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    </div>
+                  </div>
+                  <div className="sm:col-span-6">
+                    <h3 className="font-display text-[26px] leading-tight tracking-[-0.02em] text-espresso group-hover:text-brass-ink">
+                      {row.title}
+                    </h3>
+                    <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
+                      {row.body}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-3 sm:text-right">
+                    <p className="font-mono-label text-[13px] text-ink-2">{row.meta}</p>
+                    <span className="mt-1 inline-block text-[14px] font-medium text-brass-ink">
+                      Read chapter →
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-10 flex justify-center">
+            <Link to="/stories" className="btn-arch-inv">
+              Browse all 10 chapters
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. TEAM SPOTLIGHT: 4 iconic geometric cutout frames */}
+      <section id="team" aria-labelledby="team-heading" className="reveal-band py-20 lg:py-28">
+        <div className="spread">
+          <div className="mx-auto max-w-[58ch] text-center">
+            <h2
+              id="team-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+            >
+              Who you&apos;ll meet on campus.
+            </h2>
+            <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
+              Sixteen named core roles from the 25 September 2026 Instagram reveal, cross-checked with faculty officers and Epiphany p.45 to p.46.
+            </p>
+          </div>
+
+          <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {TEAM_SPOTLIGHT.map((person) => {
+              const isDarkCutout = 'cutoutDark' in person && person.cutoutDark;
+              return (
+                <li key={person.name} className="flex flex-col">
+                  <Link to="/team" className="group block">
+                    <div
+                      className={cn(
+                        person.mask,
+                        'aspect-[4/5] w-full',
+                        isDarkCutout && 'flex items-center justify-center bg-espresso px-3',
+                      )}
+                    >
+                      <img
+                        src={person.img}
+                        alt={person.alt}
+                        loading="lazy"
+                        className={cn(
+                          'transition-transform duration-300 group-hover:scale-[1.02]',
+                          isDarkCutout
+                            ? 'h-auto w-full object-contain object-center mix-blend-lighten'
+                            : 'h-full w-full object-cover object-top',
+                        )}
+                      />
+                    </div>
+                    <div className="mt-4 flex items-center gap-2.5">
+                      <span aria-hidden="true" className={cn('h-3 w-3 shrink-0 rounded-full', person.dot)} />
+                      <h3 className="font-display text-[20px] tracking-[-0.015em] text-espresso group-hover:text-brass-ink">
+                        {person.name}
+                      </h3>
+                    </div>
+                    <p className="mt-1 text-[14px] text-ink-2">{person.role}</p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-10 flex justify-center">
+            <Link to="/team" className="btn-arch-inv">
+              Meet all 16 core roles
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. BURROW PARABOLIC SCROLL-WAVE GALLERY: This semester at EWT */}
+      <section
+        id="frames"
+        ref={trackWrapRef}
+        aria-labelledby="frames-heading"
+        className="overflow-hidden bg-cream py-16 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-20"
+      >
+        <div className="spread">
+          <div className="mx-auto max-w-[56ch] text-center">
+            <h2
+              id="frames-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+            >
+              This semester at EWT.
+            </h2>
+            <p className="mt-3 text-[16px] text-ink-2">
+              Real photographs pulled directly from Epiphany Vol. 8.1. Keep scrolling to glide across the issue.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 overflow-x-auto px-5 pb-10 lg:overflow-visible lg:px-11 lg:pb-16">
+          <div
+            ref={trackRef}
+            className="flex snap-x snap-mandatory gap-6 lg:w-max lg:snap-none lg:gap-10 lg:pr-24 will-change-transform"
+          >
+            {FRAME_GALLERY.map((item) => (
+              <Link
+                key={item.src}
+                to={item.to}
+                className="wave-card group block w-[270px] shrink-0 snap-center rounded-[26px] border border-espresso/5 bg-white p-3 shadow-[0_2px_12px_rgba(31,11,8,0.06)] sm:w-[310px] lg:w-[340px] will-change-transform"
+              >
+                <div className="aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-oat">
+                  <img
+                    src={item.src}
+                    alt={item.label}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between px-1 pb-1 text-[14px]">
+                  <span className="font-medium text-espresso">{item.label}</span>
+                  <span className="font-mono-label text-[13px] text-ink-2">{item.meta}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. DARK ESPRESSO BAND: Sourced numbers inside the iconic oat rounded card */}
+      <section
+        id="records"
+        aria-labelledby="records-heading"
+        className="reveal-band bg-espresso py-20 text-cream lg:py-28"
+      >
+        <div className="spread grid items-center gap-12 lg:grid-cols-12">
+          <div className="relative lg:col-span-5">
+            <span
+              aria-hidden="true"
+              className="record-dot-a mb-8 hidden h-12 w-12 rounded-full bg-mustard lg:ml-auto lg:block will-change-transform"
+            />
+            <h2
+              id="records-heading"
+              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-cream"
+            >
+              Numbers you can check before you join.
+            </h2>
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed text-cream/80">
+              Every figure links back to Epiphany Vol. 8.1 or the chapter&apos;s public Instagram reveal. Zero inflated counters.
+            </p>
+
+            <div className="mt-8 flex items-start gap-3.5 rounded-[24px] bg-coral px-5 py-4 text-espresso">
+              <BookOpen aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+              <p className="text-[14px] font-medium leading-snug">
+                All 50 pages of Epiphany Vol. 8.1 are open to read right here or download as a 13.7 MB web PDF.
+              </p>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <Link
+                to="/epiphany"
+                className="inline-flex min-h-[48px] items-center rounded-[26px_26px_10px_10px] bg-cream px-6 text-[15px] font-medium text-espresso transition-colors duration-150 hover:bg-oat"
+              >
+                Open flip reader
+              </Link>
+              <a
+                href="/EWT_Epiphany_8.1_web.pdf"
+                download
+                className="inline-flex min-h-[44px] items-center text-[15px] text-cream underline decoration-cream/50 underline-offset-[5px] hover:text-coral hover:decoration-coral"
+              >
+                Download PDF
+              </a>
+            </div>
+            <span
+              aria-hidden="true"
+              className="record-dot-b mt-8 hidden h-9 w-9 rounded-tr-full bg-orchid-chip lg:ml-40 lg:block will-change-transform"
+            />
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="rounded-[32px] bg-oat p-6 text-espresso sm:p-9">
+              <dl className="divide-y divide-espresso/20">
+                {LEDGER_ROWS.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-6 py-4 first:pt-1 last:pb-1"
+                  >
+                    <div>
+                      <dt className="text-[16px] font-medium text-espresso">{row.label}</dt>
+                      <dd className="mt-0.5 text-[13px] text-ink-2">{row.note}</dd>
+                    </div>
+                    <dd className="shrink-0 font-mono-label text-[20px] font-medium text-espresso tabular-nums">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. VERBATIM VOICES */}
+      <section aria-labelledby="voices-heading" className="reveal-band py-20 lg:py-28">
+        <div className="spread">
+          <h2
+            id="voices-heading"
+            className="text-center font-display text-[clamp(2rem,3.6vw,3rem)] font-medium tracking-[-0.03em] text-espresso"
+          >
+            In their own words.
+          </h2>
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            {[
+              { quote: soumiliQuote, marker: '[p.28]', page: 28, bg: 'bg-oat' },
+              { quote: harshQuote, marker: '[p.42]', page: 42, bg: 'bg-oat' },
+            ].map(({ quote, marker, page, bg }) => (
+              quote && (
+                <figure key={quote.id} className={cn(bg, 'flex flex-col justify-between rounded-[28px] p-8 sm:p-10')}>
+                  <blockquote className="font-display text-[clamp(1.3rem,2.1vw,1.65rem)] leading-[1.35] text-espresso">
+                    &ldquo;{quote.text}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 text-[14px] text-ink-2">
+                    <span className="font-medium text-espresso">
+                      {quote.author} · {quote.role}
+                    </span>
+                    <SourceChip
+                      source={quote.source}
+                      label={marker}
+                      epiphanyPage={page}
+                      note={`Published verbatim in Epiphany Vol. 8.1 (${marker.slice(1, -1)}).`}
+                    />
+                  </figcaption>
+                </figure>
+              )
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. BEFORE YOU JOIN (FAQ) */}
+      <section id="faq" aria-labelledby="faq-heading" className="reveal-band py-16 lg:py-24">
+        <div className="spread max-w-[880px]">
+          <div className="text-center">
+            <h2
+              id="faq-heading"
+              className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium tracking-[-0.03em] text-espresso"
+            >
+              Before you join.
+            </h2>
+            <p className="mt-3 text-[16px] text-ink-2">
+              Anything else, write to tcetewt@gmail.com or open the Contact desk.
+            </p>
+          </div>
+          <div className="mt-10 divide-y divide-rule border-y border-rule">
+            {FAQS.map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-medium text-espresso">
+                  <span>{item.q}</span>
+                  <span
+                    aria-hidden="true"
+                    className="faq-plus flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-oat text-espresso transition-transform duration-200"
+                  >
+                    <Plus className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  </span>
+                </summary>
+                <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. GIANT CORAL ARCH CONTACT / JOIN SECTION */}
+      <section
+        id="contact"
+        aria-labelledby="contact-heading"
+        className="reveal-band relative overflow-hidden pt-16 lg:pt-24"
+      >
+        <div className="spread">
+          <div className="coral-arch-panel relative overflow-hidden rounded-t-[min(42vw,520px)] bg-coral px-5 pb-16 pt-24 sm:px-10 lg:px-20 lg:pt-36 will-change-transform">
+            <div className="mx-auto max-w-[52ch] text-center">
+              <h2
+                id="contact-heading"
+                className="font-display text-[clamp(2.5rem,5vw,4rem)] font-medium leading-[1.0] tracking-[-0.035em] text-espresso"
+              >
+                Come in.
+              </h2>
+              <p className="mt-4 text-[16px] leading-relaxed text-espresso/90">
+                Save your name for the next Saturday drive or campus meeting. Five fields, under a minute on your phone.
+              </p>
+            </div>
+
+            <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <div className="cutout-arch aspect-[4/3] w-full lg:h-full lg:max-h-[460px] lg:aspect-auto">
+                  <img
+                    src="/images/p33_x2847.webp"
+                    alt="EWT volunteers briefing students inside a TCET classroom during Membership Drive"
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[22%_72%]"
+                  />
+                </div>
+              </div>
+              <div className="rounded-[28px] bg-cream p-6 sm:p-8 lg:col-span-7">
+                <JoinForm compact />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,2945 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-27",
+  "sharpAvailable": true,
+  "widths": [
+    480,
+    960,
+    1400
+  ],
+  "hero": {
+    "path": "/images/hero.webp",
+    "source": "public/images/p30_x2815.webp",
+    "crop": {
+      "left": 84,
+      "top": 275,
+      "width": 960,
+      "height": 600
+    },
+    "width": 1200,
+    "height": 750,
+    "bytes": 102110,
+    "withinBudget": true,
+    "fallbackCopy": false
+  },
+  "heroEditorial": {
+    "path": "/images/hero-editorial.webp",
+    "source": "public/images/p30_x2815.webp",
+    "crop": {
+      "left": 84,
+      "top": 275,
+      "width": 960,
+      "height": 600
+    },
+    "width": 1200,
+    "height": 750,
+    "bytes": 102110,
+    "withinBudget": true,
+    "fallbackCopy": false
+  },
+  "portraits": [
+    {
+      "path": "/images/portraits/p46_x2911.webp",
+      "source": "public/images/p46_x2911.webp",
+      "crop": {
+        "left": 94,
+        "top": 38,
+        "width": 414,
+        "height": 518
+      },
+      "width": 480,
+      "height": 600,
+      "bytes": 39100,
+      "aspectRatio": "4:5",
+      "fallbackCopy": false
+    },
+    {
+      "path": "/images/portraits/p46_x2913.webp",
+      "source": "public/images/p46_x2913.webp",
+      "crop": {
+        "left": 94,
+        "top": 38,
+        "width": 414,
+        "height": 518
+      },
+      "width": 480,
+      "height": 600,
+      "bytes": 45578,
+      "aspectRatio": "4:5",
+      "fallbackCopy": false
+    },
+    {
+      "path": "/images/portraits/p46_x2914.webp",
+      "source": "public/images/p46_x2914.webp",
+      "crop": {
+        "left": 94,
+        "top": 38,
+        "width": 414,
+        "height": 518
+      },
+      "width": 480,
+      "height": 600,
+      "bytes": 23928,
+      "aspectRatio": "4:5",
+      "fallbackCopy": false
+    }
+  ],
+  "counts": {
+    "epiphany": 56,
+    "instagram": 35,
+    "totalSources": 91,
+    "consentGated": 35,
+    "portraits": 3,
+    "totalVariantKB": 7744
+  },
+  "assets": [
+    {
+      "id": "epiphany/p01_x2692",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p01_x2692.webp",
+      "section": "cover-toc",
+      "pages": [
+        1
+      ],
+      "consentVerified": true,
+      "width": 455,
+      "height": 305,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p01_x2692-480.webp",
+          "width": 455,
+          "height": 305,
+          "bytes": 22016
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p01_x2692-960.webp",
+          "width": 455,
+          "height": 305,
+          "bytes": 22016
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p01_x2692-1400.webp",
+          "width": 455,
+          "height": 305,
+          "bytes": 23288
+        }
+      }
+    },
+    {
+      "id": "epiphany/p06_x2742",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p06_x2742.webp",
+      "section": "administration",
+      "pages": [
+        6
+      ],
+      "consentVerified": true,
+      "width": 465,
+      "height": 547,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p06_x2742-480.webp",
+          "width": 465,
+          "height": 547,
+          "bytes": 14446
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p06_x2742-960.webp",
+          "width": 465,
+          "height": 547,
+          "bytes": 14446
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p06_x2742-1400.webp",
+          "width": 465,
+          "height": 547,
+          "bytes": 15366
+        }
+      }
+    },
+    {
+      "id": "epiphany/p09_x2753",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p09_x2753.webp",
+      "section": "articles",
+      "pages": [
+        9
+      ],
+      "consentVerified": true,
+      "width": 468,
+      "height": 1013,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p09_x2753-480.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 37194
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p09_x2753-960.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 37194
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p09_x2753-1400.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 39374
+        }
+      }
+    },
+    {
+      "id": "epiphany/p09_x2754",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p09_x2754.webp",
+      "section": "articles",
+      "pages": [
+        9
+      ],
+      "consentVerified": true,
+      "width": 585,
+      "height": 1266,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p09_x2754-480.webp",
+          "width": 480,
+          "height": 1039,
+          "bytes": 42404
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p09_x2754-960.webp",
+          "width": 585,
+          "height": 1266,
+          "bytes": 71394
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p09_x2754-1400.webp",
+          "width": 585,
+          "height": 1266,
+          "bytes": 75198
+        }
+      }
+    },
+    {
+      "id": "epiphany/p10_x2755",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p10_x2755.webp",
+      "section": "articles",
+      "pages": [
+        10
+      ],
+      "consentVerified": true,
+      "width": 647,
+      "height": 1400,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p10_x2755-480.webp",
+          "width": 480,
+          "height": 1039,
+          "bytes": 28322
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p10_x2755-960.webp",
+          "width": 647,
+          "height": 1400,
+          "bytes": 51130
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p10_x2755-1400.webp",
+          "width": 647,
+          "height": 1400,
+          "bytes": 53378
+        }
+      }
+    },
+    {
+      "id": "epiphany/p11_x2756",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p11_x2756.webp",
+      "section": "articles",
+      "pages": [
+        11
+      ],
+      "consentVerified": true,
+      "width": 1400,
+      "height": 787,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p11_x2756-480.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 23558
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p11_x2756-960.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 69218
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p11_x2756-1400.webp",
+          "width": 1400,
+          "height": 787,
+          "bytes": 151878
+        }
+      }
+    },
+    {
+      "id": "epiphany/p12_x2757",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p12_x2757.webp",
+      "section": "articles",
+      "pages": [
+        12
+      ],
+      "consentVerified": true,
+      "width": 468,
+      "height": 1013,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p12_x2757-480.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 36340
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p12_x2757-960.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 36340
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p12_x2757-1400.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 38306
+        }
+      }
+    },
+    {
+      "id": "epiphany/p13_x2760",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p13_x2760.webp",
+      "section": "articles",
+      "pages": [
+        13,
+        17
+      ],
+      "consentVerified": true,
+      "width": 1224,
+      "height": 689,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p13_x2760-480.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 26940
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p13_x2760-960.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 77284
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p13_x2760-1400.webp",
+          "width": 1224,
+          "height": 689,
+          "bytes": 137366
+        }
+      }
+    },
+    {
+      "id": "epiphany/p14_x2763",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p14_x2763.webp",
+      "section": "articles",
+      "pages": [
+        14
+      ],
+      "consentVerified": true,
+      "width": 647,
+      "height": 1400,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p14_x2763-480.webp",
+          "width": 480,
+          "height": 1039,
+          "bytes": 12490
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p14_x2763-960.webp",
+          "width": 647,
+          "height": 1400,
+          "bytes": 19338
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p14_x2763-1400.webp",
+          "width": 647,
+          "height": 1400,
+          "bytes": 20392
+        }
+      }
+    },
+    {
+      "id": "epiphany/p15_x2765",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p15_x2765.webp",
+      "section": "articles",
+      "pages": [
+        15
+      ],
+      "consentVerified": true,
+      "width": 643,
+      "height": 1143,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p15_x2765-480.webp",
+          "width": 480,
+          "height": 853,
+          "bytes": 45386
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p15_x2765-960.webp",
+          "width": 643,
+          "height": 1143,
+          "bytes": 81796
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p15_x2765-1400.webp",
+          "width": 643,
+          "height": 1143,
+          "bytes": 87140
+        }
+      }
+    },
+    {
+      "id": "epiphany/p15_x2766",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p15_x2766.webp",
+      "section": "articles",
+      "pages": [
+        15
+      ],
+      "consentVerified": true,
+      "width": 1210,
+      "height": 908,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p15_x2766-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 24364
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p15_x2766-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 61630
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p15_x2766-1400.webp",
+          "width": 1210,
+          "height": 908,
+          "bytes": 105194
+        }
+      }
+    },
+    {
+      "id": "epiphany/p18_x2772",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p18_x2772.webp",
+      "section": "articles",
+      "pages": [
+        18
+      ],
+      "consentVerified": true,
+      "width": 1224,
+      "height": 918,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p18_x2772-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 28024
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p18_x2772-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 77064
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p18_x2772-1400.webp",
+          "width": 1224,
+          "height": 918,
+          "bytes": 139462
+        }
+      }
+    },
+    {
+      "id": "epiphany/p19_x2773",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p19_x2773.webp",
+      "section": "articles",
+      "pages": [
+        19
+      ],
+      "consentVerified": true,
+      "width": 585,
+      "height": 1266,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p19_x2773-480.webp",
+          "width": 480,
+          "height": 1039,
+          "bytes": 21352
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p19_x2773-960.webp",
+          "width": 585,
+          "height": 1266,
+          "bytes": 31500
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p19_x2773-1400.webp",
+          "width": 585,
+          "height": 1266,
+          "bytes": 33018
+        }
+      }
+    },
+    {
+      "id": "epiphany/p19_x2774",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p19_x2774.webp",
+      "section": "articles",
+      "pages": [
+        19
+      ],
+      "consentVerified": true,
+      "width": 647,
+      "height": 1400,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p19_x2774-480.webp",
+          "width": 480,
+          "height": 1039,
+          "bytes": 23438
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p19_x2774-960.webp",
+          "width": 647,
+          "height": 1400,
+          "bytes": 37450
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p19_x2774-1400.webp",
+          "width": 647,
+          "height": 1400,
+          "bytes": 39494
+        }
+      }
+    },
+    {
+      "id": "epiphany/p20_x2775",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p20_x2775.webp",
+      "section": "articles",
+      "pages": [
+        20
+      ],
+      "consentVerified": true,
+      "width": 468,
+      "height": 1013,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p20_x2775-480.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 28564
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p20_x2775-960.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 28564
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p20_x2775-1400.webp",
+          "width": 468,
+          "height": 1013,
+          "bytes": 30188
+        }
+      }
+    },
+    {
+      "id": "epiphany/p20_x2776",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p20_x2776.webp",
+      "section": "articles",
+      "pages": [
+        20
+      ],
+      "consentVerified": true,
+      "width": 572,
+      "height": 389,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p20_x2776-480.webp",
+          "width": 480,
+          "height": 326,
+          "bytes": 15856
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p20_x2776-960.webp",
+          "width": 572,
+          "height": 389,
+          "bytes": 21718
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p20_x2776-1400.webp",
+          "width": 572,
+          "height": 389,
+          "bytes": 23156
+        }
+      }
+    },
+    {
+      "id": "epiphany/p21_x2777",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p21_x2777.webp",
+      "section": "articles",
+      "pages": [
+        21
+      ],
+      "consentVerified": true,
+      "width": 795,
+      "height": 611,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p21_x2777-480.webp",
+          "width": 480,
+          "height": 369,
+          "bytes": 23874
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p21_x2777-960.webp",
+          "width": 795,
+          "height": 611,
+          "bytes": 54600
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p21_x2777-1400.webp",
+          "width": 795,
+          "height": 611,
+          "bytes": 57582
+        }
+      }
+    },
+    {
+      "id": "epiphany/p21_x2778",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p21_x2778.webp",
+      "section": "articles",
+      "pages": [
+        21
+      ],
+      "consentVerified": true,
+      "width": 702,
+      "height": 503,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p21_x2778-480.webp",
+          "width": 480,
+          "height": 344,
+          "bytes": 24318
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p21_x2778-960.webp",
+          "width": 702,
+          "height": 503,
+          "bytes": 47744
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p21_x2778-1400.webp",
+          "width": 702,
+          "height": 503,
+          "bytes": 50062
+        }
+      }
+    },
+    {
+      "id": "epiphany/p22_x2781",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p22_x2781.webp",
+      "section": "articles",
+      "pages": [
+        22
+      ],
+      "consentVerified": true,
+      "width": 480,
+      "height": 360,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p22_x2781-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 21716
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p22_x2781-960.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 21716
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p22_x2781-1400.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 22652
+        }
+      }
+    },
+    {
+      "id": "epiphany/p23_x2783",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p23_x2783.webp",
+      "section": "articles",
+      "pages": [
+        23
+      ],
+      "consentVerified": true,
+      "width": 468,
+      "height": 623,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p23_x2783-480.webp",
+          "width": 468,
+          "height": 623,
+          "bytes": 33096
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p23_x2783-960.webp",
+          "width": 468,
+          "height": 623,
+          "bytes": 33096
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p23_x2783-1400.webp",
+          "width": 468,
+          "height": 623,
+          "bytes": 35022
+        }
+      }
+    },
+    {
+      "id": "epiphany/p23_x2786",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p23_x2786.webp",
+      "section": "articles",
+      "pages": [
+        23
+      ],
+      "consentVerified": true,
+      "width": 571,
+      "height": 727,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p23_x2786-480.webp",
+          "width": 480,
+          "height": 611,
+          "bytes": 28052
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p23_x2786-960.webp",
+          "width": 571,
+          "height": 727,
+          "bytes": 42008
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p23_x2786-1400.webp",
+          "width": 571,
+          "height": 727,
+          "bytes": 44726
+        }
+      }
+    },
+    {
+      "id": "epiphany/p24_x2787",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p24_x2787.webp",
+      "section": "articles",
+      "pages": [
+        24,
+        26,
+        27,
+        28,
+        29
+      ],
+      "consentVerified": true,
+      "width": 1081,
+      "height": 1400,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p24_x2787-480.webp",
+          "width": 480,
+          "height": 622,
+          "bytes": 1432
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p24_x2787-960.webp",
+          "width": 960,
+          "height": 1243,
+          "bytes": 4740
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p24_x2787-1400.webp",
+          "width": 1081,
+          "height": 1400,
+          "bytes": 6724
+        }
+      }
+    },
+    {
+      "id": "epiphany/p25_x2795",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p25_x2795.webp",
+      "section": "articles",
+      "pages": [
+        25
+      ],
+      "consentVerified": true,
+      "width": 643,
+      "height": 857,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p25_x2795-480.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 40444
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p25_x2795-960.webp",
+          "width": 643,
+          "height": 857,
+          "bytes": 77506
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p25_x2795-1400.webp",
+          "width": 643,
+          "height": 857,
+          "bytes": 81078
+        }
+      }
+    },
+    {
+      "id": "epiphany/p26_x2796",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p26_x2796.webp",
+      "section": "articles",
+      "pages": [
+        26
+      ],
+      "consentVerified": true,
+      "width": 566,
+      "height": 800,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p26_x2796-480.webp",
+          "width": 480,
+          "height": 678,
+          "bytes": 20654
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p26_x2796-960.webp",
+          "width": 566,
+          "height": 800,
+          "bytes": 29622
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p26_x2796-1400.webp",
+          "width": 566,
+          "height": 800,
+          "bytes": 31220
+        }
+      }
+    },
+    {
+      "id": "epiphany/p27_x2799",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p27_x2799.webp",
+      "section": "articles",
+      "pages": [
+        27
+      ],
+      "consentVerified": true,
+      "width": 566,
+      "height": 800,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p27_x2799-480.webp",
+          "width": 480,
+          "height": 678,
+          "bytes": 39730
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p27_x2799-960.webp",
+          "width": 566,
+          "height": 800,
+          "bytes": 58050
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p27_x2799-1400.webp",
+          "width": 566,
+          "height": 800,
+          "bytes": 60632
+        }
+      }
+    },
+    {
+      "id": "epiphany/p29_x2807",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p29_x2807.webp",
+      "section": "president",
+      "pages": [
+        29
+      ],
+      "consentVerified": true,
+      "width": 444,
+      "height": 960,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p29_x2807-480.webp",
+          "width": 444,
+          "height": 960,
+          "bytes": 53662
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p29_x2807-960.webp",
+          "width": 444,
+          "height": 960,
+          "bytes": 53662
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p29_x2807-1400.webp",
+          "width": 444,
+          "height": 960,
+          "bytes": 56676
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2814",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2814.webp",
+      "section": "events-intro",
+      "pages": [
+        30
+      ],
+      "consentVerified": true,
+      "width": 1092,
+      "height": 615,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2814-480.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 26484
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2814-960.webp",
+          "width": 960,
+          "height": 541,
+          "bytes": 70626
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2814-1400.webp",
+          "width": 1092,
+          "height": 615,
+          "bytes": 107110
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2815",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2815.webp",
+      "section": "events-intro",
+      "pages": [
+        30,
+        31
+      ],
+      "consentVerified": true,
+      "width": 1210,
+      "height": 908,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2815-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 22654
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2815-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 54944
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2815-1400.webp",
+          "width": 1210,
+          "height": 908,
+          "bytes": 90898
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2816",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2816.webp",
+      "section": "events-intro",
+      "pages": [
+        30
+      ],
+      "consentVerified": true,
+      "width": 819,
+      "height": 461,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2816-480.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 23482
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2816-960.webp",
+          "width": 819,
+          "height": 461,
+          "bytes": 61142
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2816-1400.webp",
+          "width": 819,
+          "height": 461,
+          "bytes": 63686
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2817",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2817.webp",
+      "section": "events-intro",
+      "pages": [
+        30
+      ],
+      "consentVerified": true,
+      "width": 480,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2817-480.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 61150
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2817-960.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 61150
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2817-1400.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 63988
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2818",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2818.webp",
+      "section": "events-intro",
+      "pages": [
+        30
+      ],
+      "consentVerified": true,
+      "width": 819,
+      "height": 461,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2818-480.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 26196
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2818-960.webp",
+          "width": 819,
+          "height": 461,
+          "bytes": 71220
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2818-1400.webp",
+          "width": 819,
+          "height": 461,
+          "bytes": 74238
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2819",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2819.webp",
+      "section": "events-intro",
+      "pages": [
+        30
+      ],
+      "consentVerified": true,
+      "width": 820,
+      "height": 615,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2819-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 33426
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2819-960.webp",
+          "width": 820,
+          "height": 615,
+          "bytes": 90118
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2819-1400.webp",
+          "width": 820,
+          "height": 615,
+          "bytes": 94160
+        }
+      }
+    },
+    {
+      "id": "epiphany/p30_x2820",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p30_x2820.webp",
+      "section": "events-intro",
+      "pages": [
+        30
+      ],
+      "consentVerified": true,
+      "width": 615,
+      "height": 820,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p30_x2820-480.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 45674
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p30_x2820-960.webp",
+          "width": 615,
+          "height": 820,
+          "bytes": 80276
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p30_x2820-1400.webp",
+          "width": 615,
+          "height": 820,
+          "bytes": 83834
+        }
+      }
+    },
+    {
+      "id": "epiphany/p31_x2827",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p31_x2827.webp",
+      "section": "events",
+      "pages": [
+        31
+      ],
+      "consentVerified": true,
+      "width": 427,
+      "height": 457,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p31_x2827-480.webp",
+          "width": 427,
+          "height": 457,
+          "bytes": 19144
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p31_x2827-960.webp",
+          "width": 427,
+          "height": 457,
+          "bytes": 19144
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p31_x2827-1400.webp",
+          "width": 427,
+          "height": 457,
+          "bytes": 20188
+        }
+      }
+    },
+    {
+      "id": "epiphany/p33_x2847",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p33_x2847.webp",
+      "section": "events",
+      "pages": [
+        33
+      ],
+      "consentVerified": true,
+      "width": 615,
+      "height": 461,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p33_x2847-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 14728
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p33_x2847-960.webp",
+          "width": 615,
+          "height": 461,
+          "bytes": 24406
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p33_x2847-1400.webp",
+          "width": 615,
+          "height": 461,
+          "bytes": 25982
+        }
+      }
+    },
+    {
+      "id": "epiphany/p33_x2848",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p33_x2848.webp",
+      "section": "events",
+      "pages": [
+        33
+      ],
+      "consentVerified": true,
+      "width": 615,
+      "height": 1092,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p33_x2848-480.webp",
+          "width": 480,
+          "height": 852,
+          "bytes": 32436
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p33_x2848-960.webp",
+          "width": 615,
+          "height": 1092,
+          "bytes": 51636
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p33_x2848-1400.webp",
+          "width": 615,
+          "height": 1092,
+          "bytes": 54996
+        }
+      }
+    },
+    {
+      "id": "epiphany/p33_x2849",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p33_x2849.webp",
+      "section": "events",
+      "pages": [
+        33
+      ],
+      "consentVerified": true,
+      "width": 1024,
+      "height": 768,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p33_x2849-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 34022
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p33_x2849-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 95838
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p33_x2849-1400.webp",
+          "width": 1024,
+          "height": 768,
+          "bytes": 135080
+        }
+      }
+    },
+    {
+      "id": "epiphany/p34_x2850",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p34_x2850.webp",
+      "section": "events",
+      "pages": [
+        34
+      ],
+      "consentVerified": true,
+      "width": 826,
+      "height": 347,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p34_x2850-480.webp",
+          "width": 480,
+          "height": 202,
+          "bytes": 19154
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p34_x2850-960.webp",
+          "width": 826,
+          "height": 347,
+          "bytes": 41382
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p34_x2850-1400.webp",
+          "width": 826,
+          "height": 347,
+          "bytes": 43882
+        }
+      }
+    },
+    {
+      "id": "epiphany/p34_x2851",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p34_x2851.webp",
+      "section": "events",
+      "pages": [
+        34
+      ],
+      "consentVerified": true,
+      "width": 768,
+      "height": 1024,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p34_x2851-480.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 17900
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p34_x2851-960.webp",
+          "width": 768,
+          "height": 1024,
+          "bytes": 37194
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p34_x2851-1400.webp",
+          "width": 768,
+          "height": 1024,
+          "bytes": 40668
+        }
+      }
+    },
+    {
+      "id": "epiphany/p36_x2868",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p36_x2868.webp",
+      "section": "events",
+      "pages": [
+        36
+      ],
+      "consentVerified": true,
+      "width": 547,
+      "height": 347,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p36_x2868-480.webp",
+          "width": 480,
+          "height": 304,
+          "bytes": 21238
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p36_x2868-960.webp",
+          "width": 547,
+          "height": 347,
+          "bytes": 30184
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p36_x2868-1400.webp",
+          "width": 547,
+          "height": 347,
+          "bytes": 31920
+        }
+      }
+    },
+    {
+      "id": "epiphany/p36_x2869",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p36_x2869.webp",
+      "section": "events",
+      "pages": [
+        36
+      ],
+      "consentVerified": true,
+      "width": 554,
+      "height": 367,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p36_x2869-480.webp",
+          "width": 480,
+          "height": 318,
+          "bytes": 15004
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p36_x2869-960.webp",
+          "width": 554,
+          "height": 367,
+          "bytes": 20916
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p36_x2869-1400.webp",
+          "width": 554,
+          "height": 367,
+          "bytes": 22214
+        }
+      }
+    },
+    {
+      "id": "epiphany/p36_x2870",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p36_x2870.webp",
+      "section": "events",
+      "pages": [
+        36
+      ],
+      "consentVerified": true,
+      "width": 595,
+      "height": 449,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p36_x2870-480.webp",
+          "width": 480,
+          "height": 362,
+          "bytes": 18434
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p36_x2870-960.webp",
+          "width": 595,
+          "height": 449,
+          "bytes": 26480
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p36_x2870-1400.webp",
+          "width": 595,
+          "height": 449,
+          "bytes": 28012
+        }
+      }
+    },
+    {
+      "id": "epiphany/p37_x2873",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p37_x2873.webp",
+      "section": "events",
+      "pages": [
+        37
+      ],
+      "consentVerified": true,
+      "width": 486,
+      "height": 425,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p37_x2873-480.webp",
+          "width": 480,
+          "height": 420,
+          "bytes": 22400
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p37_x2873-960.webp",
+          "width": 486,
+          "height": 425,
+          "bytes": 26180
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p37_x2873-1400.webp",
+          "width": 486,
+          "height": 425,
+          "bytes": 27228
+        }
+      }
+    },
+    {
+      "id": "epiphany/p40_x2892",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p40_x2892.webp",
+      "section": "events",
+      "pages": [
+        40
+      ],
+      "consentVerified": true,
+      "width": 415,
+      "height": 381,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p40_x2892-480.webp",
+          "width": 415,
+          "height": 381,
+          "bytes": 20730
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p40_x2892-960.webp",
+          "width": 415,
+          "height": 381,
+          "bytes": 20730
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p40_x2892-1400.webp",
+          "width": 415,
+          "height": 381,
+          "bytes": 21764
+        }
+      }
+    },
+    {
+      "id": "epiphany/p41_x2896",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p41_x2896.webp",
+      "section": "events",
+      "pages": [
+        41
+      ],
+      "consentVerified": true,
+      "width": 591,
+      "height": 368,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p41_x2896-480.webp",
+          "width": 480,
+          "height": 299,
+          "bytes": 20726
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p41_x2896-960.webp",
+          "width": 591,
+          "height": 368,
+          "bytes": 32372
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p41_x2896-1400.webp",
+          "width": 591,
+          "height": 368,
+          "bytes": 33832
+        }
+      }
+    },
+    {
+      "id": "epiphany/p42_x2900",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p42_x2900.webp",
+      "section": "managers-pov",
+      "pages": [
+        42
+      ],
+      "consentVerified": true,
+      "width": 445,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p42_x2900-480.webp",
+          "width": 445,
+          "height": 640,
+          "bytes": 11258
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p42_x2900-960.webp",
+          "width": 445,
+          "height": 640,
+          "bytes": 11258
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p42_x2900-1400.webp",
+          "width": 445,
+          "height": 640,
+          "bytes": 12042
+        }
+      }
+    },
+    {
+      "id": "epiphany/p43_x2901",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p43_x2901.webp",
+      "section": "managers-pov",
+      "pages": [
+        43
+      ],
+      "consentVerified": true,
+      "width": 800,
+      "height": 1200,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p43_x2901-480.webp",
+          "width": 480,
+          "height": 720,
+          "bytes": 15054
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p43_x2901-960.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 30548
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p43_x2901-1400.webp",
+          "width": 800,
+          "height": 1200,
+          "bytes": 33544
+        }
+      }
+    },
+    {
+      "id": "epiphany/p43_x2902",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p43_x2902.webp",
+      "section": "managers-pov",
+      "pages": [
+        43
+      ],
+      "consentVerified": true,
+      "width": 408,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p43_x2902-480.webp",
+          "width": 408,
+          "height": 640,
+          "bytes": 35598
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p43_x2902-960.webp",
+          "width": 408,
+          "height": 640,
+          "bytes": 35598
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p43_x2902-1400.webp",
+          "width": 408,
+          "height": 640,
+          "bytes": 37088
+        }
+      }
+    },
+    {
+      "id": "epiphany/p45_x2905",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p45_x2905.webp",
+      "section": "team",
+      "pages": [
+        45
+      ],
+      "consentVerified": true,
+      "width": 864,
+      "height": 456,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p45_x2905-480.webp",
+          "width": 480,
+          "height": 253,
+          "bytes": 9880
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p45_x2905-960.webp",
+          "width": 864,
+          "height": 456,
+          "bytes": 23198
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p45_x2905-1400.webp",
+          "width": 864,
+          "height": 456,
+          "bytes": 25024
+        }
+      }
+    },
+    {
+      "id": "epiphany/p45_x2907",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p45_x2907.webp",
+      "section": "team",
+      "pages": [
+        45
+      ],
+      "consentVerified": true,
+      "width": 864,
+      "height": 535,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p45_x2907-480.webp",
+          "width": 480,
+          "height": 297,
+          "bytes": 10042
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p45_x2907-960.webp",
+          "width": 864,
+          "height": 535,
+          "bytes": 22682
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p45_x2907-1400.webp",
+          "width": 864,
+          "height": 535,
+          "bytes": 24040
+        }
+      }
+    },
+    {
+      "id": "epiphany/p45_x2909",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p45_x2909.webp",
+      "section": "team",
+      "pages": [
+        45
+      ],
+      "consentVerified": true,
+      "width": 601,
+      "height": 324,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p45_x2909-480.webp",
+          "width": 480,
+          "height": 259,
+          "bytes": 7058
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p45_x2909-960.webp",
+          "width": 601,
+          "height": 324,
+          "bytes": 10618
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p45_x2909-1400.webp",
+          "width": 601,
+          "height": 324,
+          "bytes": 11394
+        }
+      }
+    },
+    {
+      "id": "epiphany/p46_x2911",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p46_x2911.webp",
+      "section": "team",
+      "pages": [
+        46
+      ],
+      "consentVerified": true,
+      "width": 602,
+      "height": 720,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p46_x2911-480.webp",
+          "width": 480,
+          "height": 574,
+          "bytes": 23946
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p46_x2911-960.webp",
+          "width": 602,
+          "height": 720,
+          "bytes": 37592
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p46_x2911-1400.webp",
+          "width": 602,
+          "height": 720,
+          "bytes": 40428
+        }
+      }
+    },
+    {
+      "id": "epiphany/p46_x2913",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p46_x2913.webp",
+      "section": "team",
+      "pages": [
+        46
+      ],
+      "consentVerified": true,
+      "width": 602,
+      "height": 720,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p46_x2913-480.webp",
+          "width": 480,
+          "height": 574,
+          "bytes": 27138
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p46_x2913-960.webp",
+          "width": 602,
+          "height": 720,
+          "bytes": 44820
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p46_x2913-1400.webp",
+          "width": 602,
+          "height": 720,
+          "bytes": 46986
+        }
+      }
+    },
+    {
+      "id": "epiphany/p46_x2914",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p46_x2914.webp",
+      "section": "team",
+      "pages": [
+        46
+      ],
+      "consentVerified": true,
+      "width": 602,
+      "height": 720,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p46_x2914-480.webp",
+          "width": 480,
+          "height": 574,
+          "bytes": 12902
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p46_x2914-960.webp",
+          "width": 602,
+          "height": 720,
+          "bytes": 20312
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p46_x2914-1400.webp",
+          "width": 602,
+          "height": 720,
+          "bytes": 22004
+        }
+      }
+    },
+    {
+      "id": "epiphany/p49_x2921",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p49_x2921.webp",
+      "section": "contact",
+      "pages": [
+        49
+      ],
+      "consentVerified": true,
+      "width": 1400,
+      "height": 1400,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p49_x2921-480.webp",
+          "width": 480,
+          "height": 480,
+          "bytes": 1954
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p49_x2921-960.webp",
+          "width": 960,
+          "height": 960,
+          "bytes": 5466
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p49_x2921-1400.webp",
+          "width": 1400,
+          "height": 1400,
+          "bytes": 10412
+        }
+      }
+    },
+    {
+      "id": "epiphany/p50_x2922",
+      "category": "epiphany",
+      "sourceFile": "ewt_assets/epiphany/images/p50_x2922.webp",
+      "section": "contact",
+      "pages": [
+        50
+      ],
+      "consentVerified": true,
+      "width": 481,
+      "height": 473,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/epiphany/p50_x2922-480.webp",
+          "width": 480,
+          "height": 472,
+          "bytes": 12048
+        },
+        "960": {
+          "path": "/images/optimized/epiphany/p50_x2922-960.webp",
+          "width": 481,
+          "height": 473,
+          "bytes": 13154
+        },
+        "1400": {
+          "path": "/images/optimized/epiphany/p50_x2922-1400.webp",
+          "width": 481,
+          "height": 473,
+          "bytes": 13802
+        }
+      }
+    },
+    {
+      "id": "instagram/avatar",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/avatar.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/avatar-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 7282
+        },
+        "960": {
+          "path": "/images/optimized/instagram/avatar-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 7282
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/avatar-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 7608
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_Animal_Care",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_Animal_Care.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_Animal_Care-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 8580
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_Animal_Care-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 8580
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_Animal_Care-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 9140
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_Bhajan_Sandhya",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_Bhajan_Sandhya.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_Bhajan_Sandhya-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 3972
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_Bhajan_Sandhya-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 3972
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_Bhajan_Sandhya-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4260
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_Built_it_ON",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_Built_it_ON.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_Built_it_ON-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 2668
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_Built_it_ON-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 2668
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_Built_it_ON-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 2848
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_Impact",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_Impact.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_Impact-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 6914
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_Impact-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 6914
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_Impact-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 7322
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_Independence_day",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_Independence_day.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_Independence_day-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4862
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_Independence_day-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4862
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_Independence_day-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5242
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_KARNIVAL_26",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_KARNIVAL_26.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_KARNIVAL_26-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5864
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_KARNIVAL_26-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5864
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_KARNIVAL_26-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 6212
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_School_Visit",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_School_Visit.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_School_Visit-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4132
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_School_Visit-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4132
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_School_Visit-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4478
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_Sojourn_26",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_Sojourn_26.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_Sojourn_26-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5278
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_Sojourn_26-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5278
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_Sojourn_26-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5596
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_TRISHOOL_2_0",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_TRISHOOL_2_0.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_TRISHOOL_2_0-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 9070
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_TRISHOOL_2_0-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 9070
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_TRISHOOL_2_0-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 9592
+        }
+      }
+    },
+    {
+      "id": "instagram/cover_TRISHOOL_3_0",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/cover_TRISHOOL_3_0.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 150,
+      "height": 150,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/cover_TRISHOOL_3_0-480.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4822
+        },
+        "960": {
+          "path": "/images/optimized/instagram/cover_TRISHOOL_3_0-960.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 4822
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/cover_TRISHOOL_3_0-1400.webp",
+          "width": 150,
+          "height": 150,
+          "bytes": 5070
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu2-qAoVoM",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu2-qAoVoM.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu2-qAoVoM-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 22376
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu2-qAoVoM-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 24214
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu2-qAoVoM-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 25972
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu28YOocyw",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu28YOocyw.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu28YOocyw-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 15538
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu28YOocyw-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 16810
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu28YOocyw-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 18036
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu2apYIquG",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu2apYIquG.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu2apYIquG-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 23012
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu2apYIquG-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 24548
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu2apYIquG-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 26672
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu2egsIpLt",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu2egsIpLt.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu2egsIpLt-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 17412
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu2egsIpLt-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 19078
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu2egsIpLt-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 20302
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu2hgtIDPJ",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu2hgtIDPJ.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu2hgtIDPJ-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 22526
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu2hgtIDPJ-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 24282
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu2hgtIDPJ-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 26256
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu37vKojL_",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu37vKojL_.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu37vKojL_-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 15572
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu37vKojL_-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 16866
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu37vKojL_-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 18044
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu39DnIBNr",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu39DnIBNr.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu39DnIBNr-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 7010
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu39DnIBNr-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 7442
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu39DnIBNr-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 7984
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3CPdIhyQ",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3CPdIhyQ.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3CPdIhyQ-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 16926
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3CPdIhyQ-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 18402
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3CPdIhyQ-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 19766
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3e7ko_32",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3e7ko_32.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3e7ko_32-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 15480
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3e7ko_32-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 16780
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3e7ko_32-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 18090
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3gU4IHiu",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3gU4IHiu.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3gU4IHiu-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 5738
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3gU4IHiu-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 6030
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3gU4IHiu-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 6496
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3jSEotZ_",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3jSEotZ_.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3jSEotZ_-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 16246
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3jSEotZ_-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 17660
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3jSEotZ_-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 18934
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3NL_oBzm",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3NL_oBzm.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3NL_oBzm-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 21904
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3NL_oBzm-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 23516
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3NL_oBzm-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 25292
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3PDRoYdg",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3PDRoYdg.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3PDRoYdg-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 4232
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3PDRoYdg-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 4504
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3PDRoYdg-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 4868
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3uOTI6Me",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3uOTI6Me.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3uOTI6Me-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 22074
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3uOTI6Me-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 24052
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3uOTI6Me-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 26004
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3UT5owa2",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3UT5owa2.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3UT5owa2-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 21918
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3UT5owa2-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 23638
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3UT5owa2-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 25600
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3wc8IgLx",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3wc8IgLx.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3wc8IgLx-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 2214
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3wc8IgLx-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 2326
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3wc8IgLx-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 2456
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu3yxHofYt",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu3yxHofYt.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu3yxHofYt-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 22706
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu3yxHofYt-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 24256
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu3yxHofYt-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 26302
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu4AF8oPgL",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu4AF8oPgL.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu4AF8oPgL-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 15772
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu4AF8oPgL-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 17320
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu4AF8oPgL-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 18660
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu4OQpIz6D",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu4OQpIz6D.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu4OQpIz6D-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 21940
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu4OQpIz6D-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 23800
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu4OQpIz6D-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 25798
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu4QWXI3hk",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu4QWXI3hk.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu4QWXI3hk-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 2380
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu4QWXI3hk-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 2430
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu4QWXI3hk-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 2564
+        }
+      }
+    },
+    {
+      "id": "instagram/post_Ddu4XCgo_ik",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_Ddu4XCgo_ik.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_Ddu4XCgo_ik-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 22032
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_Ddu4XCgo_ik-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 23912
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_Ddu4XCgo_ik-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 26056
+        }
+      }
+    },
+    {
+      "id": "instagram/post_DdvEE_FCK6I",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_DdvEE_FCK6I.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_DdvEE_FCK6I-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 14260
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_DdvEE_FCK6I-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 15444
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_DdvEE_FCK6I-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 16708
+        }
+      }
+    },
+    {
+      "id": "instagram/post_DdvFQp7IKzp",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_DdvFQp7IKzp.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 360,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_DdvFQp7IKzp-480.webp",
+          "width": 360,
+          "height": 640,
+          "bytes": 12548
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_DdvFQp7IKzp-960.webp",
+          "width": 360,
+          "height": 640,
+          "bytes": 12548
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_DdvFQp7IKzp-1400.webp",
+          "width": 360,
+          "height": 640,
+          "bytes": 13658
+        }
+      }
+    },
+    {
+      "id": "instagram/post_DdvT3fwCJ6Z",
+      "category": "instagram",
+      "sourceFile": "ewt_assets/instagram/post_DdvT3fwCJ6Z.jpg",
+      "section": "instagram",
+      "pages": [],
+      "consentVerified": false,
+      "width": 512,
+      "height": 640,
+      "variants": {
+        "480": {
+          "path": "/images/optimized/instagram/post_DdvT3fwCJ6Z-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 16386
+        },
+        "960": {
+          "path": "/images/optimized/instagram/post_DdvT3fwCJ6Z-960.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 17556
+        },
+        "1400": {
+          "path": "/images/optimized/instagram/post_DdvT3fwCJ6Z-1400.webp",
+          "width": 512,
+          "height": 640,
+          "bytes": 19140
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "generatedAt": "2026-12-26T23:35:00+05:30",
+  "uncaptionedTeamCards": [
+    {
+      "file": "ewt_assets/instagram/post_Ddu4QWXI3hk.jpg",
+      "nameGuess": null,
+      "roleGuess": null,
+      "confidence": "low",
+      "rawTextSeen": "E (single large slate-blue sans-serif letter on white paper with torn grey paper edges top and bottom; Instagram grid teaser tile, not a team member card)"
+    },
+    {
+      "file": "ewt_assets/instagram/post_Ddu39DnIBNr.jpg",
+      "nameGuess": null,
+      "roleGuess": null,
+      "confidence": "low",
+      "rawTextSeen": "W (single large yellow sans-serif letter on slate-blue background with torn white paper edges top and bottom; Instagram grid teaser tile, not a team member card)"
+    },
+    {
+      "file": "ewt_assets/instagram/post_Ddu3wc8IgLx.jpg",
+      "nameGuess": null,
+      "roleGuess": null,
+      "confidence": "low",
+      "rawTextSeen": "T (single large slate-blue sans-serif letter on white paper with torn grey paper edges top and bottom; Instagram grid teaser tile, not a team member card)"
+    },
+    {
+      "file": "ewt_assets/instagram/post_Ddu3gU4IHiu.jpg",
+      "nameGuess": null,
+      "roleGuess": null,
+      "confidence": "low",
+      "rawTextSeen": "CORE (yellow uppercase sans-serif word centered on slate-blue background with torn white paper edges top and bottom; Instagram grid teaser tile, not a team member card)"
+    },
+    {
+      "file": "ewt_assets/instagram/post_Ddu3PDRoYdg.jpg",
+      "nameGuess": null,
+      "roleGuess": null,
+      "confidence": "low",
+      "rawTextSeen": "REVEAL (slate-blue uppercase sans-serif word centered on white paper with torn grey paper edges top and bottom; Instagram grid teaser tile, not a team member card)"
+    }
+  ],
+  "heroRecommendation": {
+    "file": "public/images/p30_x2814.webp",
+    "reason": "PRD candidate public/images/p03_x2708.webp and public/images/hero.webp are both blank torn-edge paper textures, not field photographs. public/images/p30_x2814.webp (1092x615, 111 KB) is the highest-resolution real landscape photograph of EWT college volunteers outdoors on campus. public/images/p30_x2815.webp (1210x908, 101 KB) is a strong backup showing 13 volunteers behind lit EWT stage letters. public/images/p41_x2896.webp (591x368) is too low-resolution for a 1440px hero."
+  },
+  "imageNotes": [
+    {
+      "file": "public/images/p03_x2708.webp",
+      "alt": "Blank off-white handmade paper sheet with torn deckled edges on a black background.",
+      "visible": "Empty textured cream paper rectangle with jagged edges and a black cutout background; contains a stray white sliver along the lower-left edge.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Do not use as hero photo. Replace with real photography (p30_x2814.webp or p30_x2815.webp). Paper grain should come from CSS/SVG turbulence."
+    },
+    {
+      "file": "public/images/hero.webp",
+      "alt": "Blank off-white handmade paper sheet with torn deckled edges on a black background.",
+      "visible": "Duplicate of p03_x2708.webp: blank torn paper texture, not a photograph.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Overwrite hero.webp with a real consented landscape photograph such as p30_x2814.webp before build."
+    },
+    {
+      "file": "public/images/p28_x2806.webp",
+      "alt": "School-age students in yellow plaid uniforms drawing at classroom desks while two adults sit in the background.",
+      "visible": "Mislabelled as President's Desk in IMAGE-MANIFEST.md. Actually shows a school classroom activity with school-age children drawing on sheets, a smartphone on a desk, and two adult volunteers/staff near the back wall.",
+      "consentRisk": "minors-present",
+      "publish": false,
+      "cropHint": "Do not publish and do not use on /about President's Desk. Requires written school consent before any public display."
+    },
+    {
+      "file": "public/images/p30_x2814.webp",
+      "alt": "Group selfie of fifteen college-age EWT team members in formal blazers and shirts smiling outdoors in a brick campus courtyard.",
+      "visible": "15 college-age students wearing blazers and collared shirts outside a brick building with red metal gate and campus notice sign in background; foreground right volunteer holds the camera.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Aspect 16:9 (1092x615). Keep center-left framing at desktop 1440x900; avoid cropping the top heads of the back row."
+    },
+    {
+      "file": "public/images/p30_x2815.webp",
+      "alt": "Thirteen college-age EWT volunteers wearing lanyards standing together on an indoor stage behind white lit EWT letters.",
+      "visible": "Indoor auditorium stage with balloons, popcorn prop on left, and illuminated white EWT letters centered in front of the group.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Aspect 4:3 (1210x908). Good fallback hero or /stories opener; crop slightly from top ceiling to emphasize the group and EWT letters."
+    },
+    {
+      "file": "public/images/p31_x2821.webp",
+      "alt": "Diagonal torn sheet of crumpled grey graph paper against a black background.",
+      "visible": "Canva decorative graph-paper overlay element, not an event photograph.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from /stories/karnival photo slots."
+    },
+    {
+      "file": "public/images/p32_x2839.webp",
+      "alt": "Flat cartoon illustration of a boy holding a controller while playing a platformer game on a television.",
+      "visible": "Canva clipart sticker showing score 3152 on a TV screen on a black cutout background; not a real event photograph.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from editorial photo slots; violates no-filler/editorial photography rule."
+    },
+    {
+      "file": "public/images/p33_x2848.webp",
+      "alt": "College-age students seated in yellow classroom chairs with notebooks and lanyards attending an indoor session.",
+      "visible": "Vertical photo of roughly a dozen students seated facing left-front during a classroom briefing or membership session.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Portrait (615x1092). Best in a 3:4 or 4:5 editorial card; crop upper blank wall and ceiling fan."
+    },
+    {
+      "file": "public/images/p34_x2850.webp",
+      "alt": "Large group of college volunteers and faculty members posed in three rows inside a campus seminar hall.",
+      "visible": "Orientation group photo (~35 adults/college students wearing red lanyards), with a digital display visible at right.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Wide banner crop (826x347). Low vertical resolution; use at modest width or as a full-bleed contact-sheet strip, not zoomed hero."
+    },
+    {
+      "file": "public/images/p34_x2851.webp",
+      "alt": "A volunteer gesturing toward a campus display screen titled University of Mumbai Dept. of Lifelong Learning and Extension.",
+      "visible": "Presentation slide reads: UNIVERSITY OF MUMBAI / DEPT. OF LIFELONG LEARNING & EXTENSION / Vidyapeeth Vidyarthi Bhavan, 'B' Road, Churchgate, Mumbai 400 020 / extension / Issues . Innovation . Impact / EWT A PART OF TCET. Confirms affiliation graphic used in orientation deck.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Portrait (768x1024). Crop top 30 percent ceiling fixture to frame the speaker and the legible slide."
+    },
+    {
+      "file": "public/images/p35_x2854.webp",
+      "alt": "Cartoon clipart illustration of a smiling schoolgirl in a blue skirt waving while holding a yellow book.",
+      "visible": "Vector-style Canva sticker on a black background. Not a real photograph and contains no real minors.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from photo slots. Replace with a consented wide shot or chalkboard/hand photo when available."
+    },
+    {
+      "file": "public/images/p35_x2858.webp",
+      "alt": "Two school-age students in blue uniforms holding open ruled notebooks in a classroom.",
+      "visible": "Real school visit photograph showing minors holding handwritten alphabet practice notebooks. Requires written school consent.",
+      "consentRisk": "minors-present",
+      "publish": false,
+      "cropHint": "Hold behind photos.consent_verified = true in Supabase RLS. Do not ship in static snapshot."
+    },
+    {
+      "file": "public/images/p35_x2859.webp",
+      "alt": "School-age students in yellow plaid uniforms seated at wooden classroom desks during an activity.",
+      "visible": "Real school visit photograph with school-age children visible at desks. Requires written school consent.",
+      "consentRisk": "minors-present",
+      "publish": false,
+      "cropHint": "Hold behind photos.consent_verified = true in Supabase RLS. Do not ship in static snapshot."
+    },
+    {
+      "file": "public/images/p36_x2860.webp",
+      "alt": "Nearly blank cream page containing a small vertical grey-green smudge near the upper center.",
+      "visible": "Broken PDF background/mask layer export reused across pages 36 to 39. Contains no event photography.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Delete from public photo usage; unusable export artifact."
+    },
+    {
+      "file": "public/images/p37_x2871.webp",
+      "alt": "Cartoon illustration of a girl tying a yellow rakhi onto a boy's wrist.",
+      "visible": "Canva decorative illustration on a black background, not a photograph of the Seva Vivek rakhi stall.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from editorial photo slots. Use p37_x2873.webp instead."
+    },
+    {
+      "file": "public/images/p37_x2873.webp",
+      "alt": "College volunteers gathered around a campus table inspecting packaged handmade rakhis.",
+      "visible": "Real candid photo of students and volunteers looking at packaged rakhis on a table outdoors at TCET campus; strong dignity-first editorial action shot.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Near-square (486x425). Keep hands and rakhi packets in frame; avoid upscaling beyond ~480px wide."
+    },
+    {
+      "file": "public/images/p38_x2875.webp",
+      "alt": "Plain off-white fibrous paper texture.",
+      "visible": "Blank background paper texture with no people, objects, or minors. Canva decorative layer from p.38.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from /stories/swachhata-pakhwada photo slots; not an event photo. Check remaining p38 source PDF pages manually if real photos exist."
+    },
+    {
+      "file": "public/images/p39_x2882.webp",
+      "alt": "Torn-edge crumpled pale peach grid-paper sheet on a black background.",
+      "visible": "Decorative torn graph-paper frame with no people, objects, or minors. Canva layer from p.39.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from /stories/save-art-foundation photo slots."
+    },
+    {
+      "file": "public/images/p39_x2884.webp",
+      "alt": "Cartoon illustration of a mouse carrying a large yellow modak.",
+      "visible": "Canva decorative sticker on a black background; not a real photograph.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from editorial photo slots."
+    },
+    {
+      "file": "public/images/p39_x2886.webp",
+      "alt": "Cartoon illustration of Ganesha seated with modaks on a teal rug.",
+      "visible": "Canva decorative sticker on a black background; not a real photograph.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Exclude from editorial photo slots."
+    },
+    {
+      "file": "public/images/p39_x2888.webp",
+      "alt": "Group photograph in a school room showing adult volunteers, faculty, and three school-age students holding Ganesha drawings in front of a whiteboard reading Save Art Foundation.",
+      "visible": "Real school visit group photograph with minors holding artwork in the front row. Requires written school consent.",
+      "consentRisk": "minors-present",
+      "publish": false,
+      "cropHint": "Hold behind photos.consent_verified = true in Supabase RLS. Do not ship in static snapshot."
+    },
+    {
+      "file": "public/images/p40_x2892.webp",
+      "alt": "College students performing a street play in front of an Anti-Ragging Week 2026 backdrop featuring Ministry of Education, TSDW, TCET, and UGC logos.",
+      "visible": "Four students performing a skit outdoors; backdrop shows 12-18 [Aug] 2026 and #YouthAgainstRagging. Properly label TSDW/campus-wide.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Near-square (415x381). Keep max rendered width <=420px to prevent blur."
+    },
+    {
+      "file": "public/images/p41_x2896.webp",
+      "alt": "Group of about twenty-five college-age volunteers standing together in front of the Gateway of India in Mumbai.",
+      "visible": "Outdoor daylight group photo from Bhajan Sandhya (1 Oct). One bystander on far right wears an NSS shirt. Good authentic documentary shot.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Landscape (591x368). Too small for full-bleed 1440px hero; use inside /stories/bhajan-sandhya card at max 600px wide."
+    },
+    {
+      "file": "public/images/p46_x2911.webp",
+      "alt": "Portrait of a smiling college-age team member in a maroon button-down shirt standing on green campus turf inside a white Polaroid-style border.",
+      "visible": "Solo portrait frame (name not printed in image) against TCET building facade and palms. Has outer black strip and thick white Polaroid bottom margin.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Original 602x720. Crop out the black outer edge and white Polaroid frame (~inset 10 percent left/right/top, 24 percent bottom) for clean 4:5 card framing. Confirm person's name against IG captions before publishing."
+    },
+    {
+      "file": "public/images/p46_x2913.webp",
+      "alt": "Portrait of a smiling college-age team member wearing glasses and a striped white shirt outdoors in front of greenery inside a white Polaroid-style border.",
+      "visible": "Solo portrait frame (name not printed in image) with black outer border and white Polaroid margin.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Original 602x720. Crop out black edge and white Polaroid frame; match name to IG reveal captions before publishing."
+    },
+    {
+      "file": "public/images/p46_x2914.webp",
+      "alt": "Portrait of a smiling college-age team member in a dark jacket and white turtleneck standing on campus steps in front of a mural inside a white Polaroid-style border.",
+      "visible": "Solo portrait frame (name not printed in image) with black outer border and white Polaroid margin.",
+      "consentRisk": "volunteers",
+      "publish": true,
+      "cropHint": "Original 602x720. Crop out black edge and white Polaroid frame; match name to IG reveal captions before publishing."
+    },
+    {
+      "file": "public/images/epiphany_cover.png",
+      "alt": "Nearly blank cream page showing a small grey-green smudge and faint ghosted shapes.",
+      "visible": "Broken cover render (1.13 MB PNG). Same smudge artifact seen in p36_x2860.webp with illegible faint ghosting instead of the actual Epiphany Vol. 8.1 cover.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Do not publish. Re-render page 1 directly from EWT_Epiphany_8.1_web.pdf at 1200px height using PyMuPDF/sharp and convert to WebP."
+    },
+    {
+      "file": "public/images/avatar.jpg",
+      "alt": "Circular seasonal Christmas version of the TCET-EWT extension logo with Santa hat, snowman, holly, and string lights.",
+      "visible": "Text reads: TCET-EWT / extension (orange X and arc) / Issues . Innovation . Impact / BE A PART OF TCET. Decorated with red/green holiday frame.",
+      "consentRisk": "none",
+      "publish": false,
+      "cropHint": "Seasonal avatar only (150px class). Do not use as year-round site logo or favicon. Replace with a clean SVG wordmark or non-seasonal logo export."
+    }
+  ],
+  "minorPhotoFlags": [
+    {
+      "file": "public/images/p28_x2806.webp",
+      "reason": "needs written school consent (also mislabelled under president section in IMAGE-MANIFEST.md)",
+      "publish": false
+    },
+    {
+      "file": "public/images/p35_x2858.webp",
+      "reason": "needs written school consent",
+      "publish": false
+    },
+    {
+      "file": "public/images/p35_x2859.webp",
+      "reason": "needs written school consent",
+      "publish": false
+    },
+    {
+      "file": "public/images/p39_x2888.webp",
+      "reason": "needs written school consent",
+      "publish": false
+    }
+  ]
+}
