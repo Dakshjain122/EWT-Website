@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { BrandLockup } from '@/components/BookLogo';
+import { BookLogo } from '@/components/BookLogo';
 import { safeGetStorage, safeSetStorage } from '@/lib/utils';
 
 const STORAGE_KEY = 'ewt_open_book_cover_seen_v1';
@@ -71,7 +71,7 @@ export function CoverPeel({ onComplete }: CoverPeelProps) {
         />
 
         <div className="flex items-center gap-3 pl-3">
-          <BrandLockup size="sm" inverted />
+          <BookLogo inverted className="h-11" />
         </div>
 
         <div className="max-w-2xl pl-3">

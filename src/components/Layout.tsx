@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BrandLockup } from '@/components/BookLogo';
+import { BookLogo, BrandLockup } from '@/components/BookLogo';
 import { BlankLastPage } from '@/components/BlankLastPage';
 import { cn } from '@/lib/utils';
 
@@ -131,10 +131,10 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         <div className="spread flex h-full items-center justify-between gap-4">
           <Link
             to="/"
-            aria-label="Thakur College of Engineering and Technology, EWT Students' Chapter, back to home"
+            aria-label="TCET-EWT Students' Chapter, back to home"
             className="inline-flex min-h-[52px] items-center rounded-2xl px-2 py-1 transition-colors duration-150 hover:bg-oat"
           >
-            <BrandLockup size="sm" />
+            <BookLogo className="h-10 sm:h-11" />
           </Link>
 
           <div className="hidden items-center gap-3 md:flex">
@@ -192,7 +192,10 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
           >
             <div>
               <div className="flex items-center justify-between border-b border-rule pb-4">
-                <BrandLockup size="sm" />
+                <div className="flex items-center gap-2.5">
+                  <BookLogo className="h-9" />
+                  <span className="font-display text-[19px] text-espresso">Menu</span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
