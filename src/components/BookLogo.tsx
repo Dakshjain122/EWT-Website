@@ -6,20 +6,94 @@ interface BookLogoProps {
 }
 
 /**
- * Solid flat terracotta arch mark matching the warm friendly campus chapter identity.
+ * Official TCET-EWT Extension Work Team logo (extracted from Epiphany Vol. 8.1 p.1).
+ * On dark surfaces (`inverted`), mounts cleanly on a warm cream plate so official colors remain unaltered.
  */
 export function BookLogo({ className, inverted = false }: BookLogoProps) {
-  const fill = inverted ? '#F7EFE2' : '#F26B45';
-  return (
-    <svg
-      width="24"
-      height="28"
-      viewBox="0 0 24 28"
-      fill="none"
-      aria-hidden="true"
-      className={cn('shrink-0', className)}
-    >
-      <path d="M0 12C0 5.37258 5.37258 0 12 0C18.6274 0 24 5.37258 24 12V28H0V12Z" fill={fill} />
-    </svg>
+  const img = (
+    <img
+      src="/images/brand/ewt-logo.png"
+      alt=""
+      width={168}
+      height={141}
+      decoding="async"
+      className={cn('h-9 w-auto shrink-0 object-contain', className)}
+    />
   );
+
+  if (inverted) {
+    return (
+      <span className="inline-flex items-center rounded-xl bg-cream px-2 py-1">
+        {img}
+      </span>
+    );
+  }
+  return img;
+}
+
+interface BrandLockupProps {
+  size?: 'sm' | 'md' | 'lg';
+  inverted?: boolean;
+  className?: string;
+}
+
+const LOCKUP_SIZES = {
+  sm: {
+    tcet: 'h-9 sm:h-11',
+    ewt: 'h-8 sm:h-10',
+    divider: 'h-7 sm:h-9',
+    gap: 'gap-2.5 sm:gap-3',
+  },
+  md: {
+    tcet: 'h-12',
+    ewt: 'h-11',
+    divider: 'h-10',
+    gap: 'gap-3',
+  },
+  lg: {
+    tcet: 'h-14 sm:h-16',
+    ewt: 'h-12 sm:h-14',
+    divider: 'h-11 sm:h-12',
+    gap: 'gap-3.5 sm:gap-4',
+  },
+} as const;
+
+/**
+ * Dual official lockup pairing the TCET shield crest with the TCET-EWT Extension Work Team logo.
+ */
+export function BrandLockup({ size = 'sm', inverted = false, className }: BrandLockupProps) {
+  const s = LOCKUP_SIZES[size];
+  const content = (
+    <span className={cn('inline-flex shrink-0 items-center', s.gap, className)}>
+      <img
+        src="/images/brand/tcet-logo.png"
+        alt=""
+        width={167}
+        height={192}
+        decoding="async"
+        className={cn('w-auto shrink-0 object-contain', s.tcet)}
+      />
+      <span
+        aria-hidden="true"
+        className={cn('w-px shrink-0 bg-rule-strong', s.divider)}
+      />
+      <img
+        src="/images/brand/ewt-logo.png"
+        alt=""
+        width={168}
+        height={141}
+        decoding="async"
+        className={cn('w-auto shrink-0 object-contain', s.ewt)}
+      />
+    </span>
+  );
+
+  if (inverted) {
+    return (
+      <span className="inline-flex items-center rounded-2xl bg-cream px-3 py-1.5">
+        {content}
+      </span>
+    );
+  }
+  return content;
 }

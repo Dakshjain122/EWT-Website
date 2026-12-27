@@ -123,8 +123,7 @@ export function ChapterCardModal({
           >
             <div className="flex items-center justify-between border-b border-current/20 pb-3">
               <div className="flex items-center gap-2">
-                <BookLogo inverted={theme === 'ink'} />
-                <span className="font-mono-label text-[13px]">TCET-EWT</span>
+                <BookLogo inverted={theme === 'ink'} className="h-7" />
               </div>
               <span className="font-mono-label text-[13px] opacity-80">26-27</span>
             </div>

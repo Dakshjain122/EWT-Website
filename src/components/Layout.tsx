@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookLogo } from '@/components/BookLogo';
+import { BrandLockup } from '@/components/BookLogo';
 import { BlankLastPage } from '@/components/BlankLastPage';
 import { cn } from '@/lib/utils';
 
@@ -131,18 +131,10 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         <div className="spread flex h-full items-center justify-between gap-4">
           <Link
             to="/"
-            aria-label="TCET-EWT Students' Chapter, back to home"
-            className="inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-cream py-2 pl-2 pr-4 transition-colors duration-150 hover:bg-oat"
+            aria-label="Thakur College of Engineering and Technology, EWT Students' Chapter, back to home"
+            className="inline-flex min-h-[52px] items-center rounded-2xl px-2 py-1 transition-colors duration-150 hover:bg-oat"
           >
-            <BookLogo />
-            <span className="flex flex-col leading-[1.05]">
-              <span className="font-display text-[19px] font-medium tracking-[-0.02em] text-espresso">
-                ewt
-              </span>
-              <span className="text-[13px] font-normal text-ink-2">
-                tcet chapter
-              </span>
-            </span>
+            <BrandLockup size="sm" />
           </Link>
 
           <div className="hidden items-center gap-3 md:flex">
@@ -200,10 +192,7 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
           >
             <div>
               <div className="flex items-center justify-between border-b border-rule pb-4">
-                <div className="flex items-center gap-2.5">
-                  <BookLogo />
-                  <span className="font-display text-[19px] text-espresso">Menu</span>
-                </div>
+                <BrandLockup size="sm" />
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
@@ -251,14 +240,12 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         <div className="spread py-14 lg:py-16">
           <div className="grid gap-10 md:grid-cols-12 md:items-start">
             <div className="md:col-span-5">
-              <Link to="/" className="inline-flex items-center gap-2.5">
-                <BookLogo />
-                <span className="flex flex-col leading-[1.05]">
-                  <span className="font-display text-[21px] font-medium tracking-[-0.02em] text-espresso">
-                    ewt
-                  </span>
-                  <span className="text-[13px] text-ink-2">tcet chapter</span>
-                </span>
+              <Link
+                to="/"
+                aria-label="Thakur College of Engineering and Technology, EWT Students' Chapter, back to home"
+                className="inline-flex items-center"
+              >
+                <BrandLockup size="lg" />
               </Link>
               <p className="mt-4 max-w-[38ch] text-[15px] leading-relaxed text-ink-2">
                 Education Today, Empowerment Tomorrow. A UGC Lifelong Learning and Extension student chapter at Thakur College of Engineering and Technology, Mumbai.

@@ -77,6 +77,8 @@ export function isInstagramWebView(): boolean {
  * Blocks blank paper textures, clipart scraps, and non-existent paths.
  */
 const VERIFIED_SAFE_IMAGES = new Set<string>([
+  '/images/brand/tcet-logo.png',
+  '/images/brand/ewt-logo.png',
   '/images/hero.webp',
   '/images/hero-editorial.webp',
   '/images/avatar.jpg',
