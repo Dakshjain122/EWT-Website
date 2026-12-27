@@ -476,38 +476,39 @@ export default function TeamPage() {
 
   return (
     <div ref={rootRef} className="kf-surface overflow-x-clip bg-[#141414] text-[#ECE6D8]">
-      {/* 1. KILNFIELD OPENING + PANORAMIC FULL-TEAM HUDDLE */}
+      {/* 1. KILNFIELD OPENING + FLOATING PILL CLEARANCE + PANORAMIC FULL-TEAM HUDDLE */}
       <section
         id="team-opening"
-        className="w-full bg-[#141414] pb-12 pt-8 text-[#ECE6D8] lg:pb-16 lg:pt-10"
+        className="w-full bg-[#141414] pb-12 pt-[100px] text-[#ECE6D8] sm:pt-[116px] lg:pb-16 lg:pt-[134px]"
       >
         <div className="spread">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="kf-open-rise lg:col-span-3">
-              <p className="font-mono-label text-[13px] text-[#A7A194]">
-                TCET-EWT · Vol. 2026-27
-              </p>
-              <p className="mt-2 font-mono-label text-[13px] text-[#FF4D1F]">
-                6 leaders · 10 core · 5 mentors
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="kf-open-rise lg:col-span-3 lg:pt-2">
+              <p className="text-[13px] leading-snug text-[#A7A194]">
+                TCET-EWT · Kandivali, Mumbai · 2026-27
               </p>
             </div>
 
             <div className="lg:col-span-9">
-              <h1 className="kf-open-rise max-w-[26ch] font-display text-[clamp(1.75rem,3.9vw,3.3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-[#ECE6D8]">
-                Sixteen named students, five faculty guides, and the working committee showing up every Saturday.
+              <h1 className="kf-open-rise max-w-[23ch] font-kf-sentence text-[clamp(1.75rem,3.85vw,3.35rem)] leading-[1.03] text-[#ECE6D8]">
+                Sixteen named students, five faculty guides, and a working committee showing up every Saturday. Every drive logged. Every issue printed.
               </h1>
-              <div className="kf-open-rise mt-6 flex flex-wrap items-center gap-4 sm:mt-8">
-                <a
-                  href="#leaders"
-                  className="kf-pill bg-[#FF4D1F] text-[#141414] hover:bg-[#E63E12]"
-                >
-                  Meet the 6 leaders
+              <div className="kf-open-rise mt-7 flex flex-wrap items-center gap-6 sm:mt-9">
+                <a href="#leaders" className="kf-cta-btn kf-cta-orange">
+                  <span className="kf-cta-label">
+                    <span>Meet the 6 leaders</span>
+                    <span aria-hidden="true">Meet the 6 leaders</span>
+                  </span>
+                  <span className="kf-cta-circle" aria-hidden="true">
+                    <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-out" strokeWidth={2.2} />
+                    <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-in" strokeWidth={2.2} />
+                  </span>
                 </a>
                 <a
-                  href="#working-committee"
-                  className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-[#ECE6D8] underline decoration-[#A7A194]/60 underline-offset-[6px] hover:text-[#FF4D1F] hover:decoration-[#FF4D1F]"
+                  href="#commitments"
+                  className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-[#ECE6D8] underline decoration-[#ECE6D8]/75 underline-offset-[6px] transition-colors hover:text-[#FF4D1F] hover:decoration-[#FF4D1F]"
                 >
-                  See working committee →
+                  Read our four promises
                 </a>
               </div>
             </div>

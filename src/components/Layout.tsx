@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
+  ArrowUpRight,
   BookOpen,
   BookText,
-  CalendarDays,
-  FileText,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -14,19 +13,17 @@ import { JoinSpreadSection } from '@/components/JoinSpreadSection';
 import { ConnectFlipLinks } from '@/components/ui/flip-links';
 import { NavBar, type NavItem } from '@/components/ui/tubelight-navbar';
 import { useSnapshot } from '@/hooks/useSnapshot';
+import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { cn } from '@/lib/utils';
 
 const TOP_NAV: readonly NavItem[] = [
-  { name: 'Our work', url: '/programmes', icon: BookOpen },
-  { name: 'Stories', url: '/stories', icon: FileText },
+  { name: 'Work & Events', url: '/programmes', icon: BookOpen },
   { name: 'Team', url: '/team', icon: Users },
   { name: 'Epiphany', url: '/epiphany', icon: BookText },
-  { name: 'Calendar', url: '/calendar', icon: CalendarDays },
 ];
 
 const MOBILE_BAR: readonly NavItem[] = [
   { name: 'Work', url: '/programmes', icon: BookOpen },
-  { name: 'Stories', url: '/stories', icon: FileText },
   { name: 'Team', url: '/team', icon: Users },
   { name: 'Epiphany', url: '/epiphany', icon: BookText },
   { name: 'Join', url: '/join', icon: UserPlus },
@@ -86,6 +83,7 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
+  const lenisRef = useSmoothScroll();
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -98,7 +96,11 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
       const tryScroll = () => {
         const el = document.getElementById(targetId);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(el, { duration: 0.9 });
+          } else {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
           return;
         }
         if (attempts < 15) {
@@ -109,8 +111,12 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
       tryScroll();
       return () => window.clearTimeout(timer);
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname, hash]);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [pathname, hash, lenisRef]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -153,45 +159,78 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         Skip to content
       </a>
 
-      {/* Floating Burrow-style header with smart auto-hide on scroll */}
+      {/* Unified floating white pill navbar across every page with real EWT logo & Join us ↗ effect */}
       <header
         data-hidden={navHidden ? 'true' : 'false'}
         data-scrolled={navScrolled ? 'true' : 'false'}
         onFocus={() => setNavHidden(false)}
-        className="smart-header sticky top-0 z-30 h-[68px] bg-cream md:h-[84px]"
+        className="smart-header pointer-events-none fixed inset-x-0 top-3 z-40 border-b-0 px-3 sm:top-4 sm:px-6"
       >
-        <div className="spread flex h-full items-center justify-between gap-4">
+        <div className="pointer-events-auto mx-auto flex h-[56px] max-w-[1000px] items-center justify-between gap-3 rounded-full bg-[#FFFFFF] pl-2.5 pr-1.5 text-[#141414] shadow-[0_14px_40px_rgba(0,0,0,0.22)] ring-1 ring-[#141414]/8 sm:h-[60px] sm:pl-3 sm:pr-2">
           <Link
             to="/"
             aria-label={`${snapshot.site.name}, back to home`}
-            className="inline-flex min-h-[48px] items-center rounded-2xl px-1.5 py-1 transition-colors duration-150 hover:bg-oat md:min-h-[52px] md:px-2"
+            className="inline-flex shrink-0 items-center rounded-full px-2 py-1 transition-opacity hover:opacity-80"
           >
-            <BookLogo className="h-10 sm:h-11 md:h-[52px]" />
+            <img
+              src="/images/brand/ewt-logo.png"
+              alt="EWT TCET Extension Work Team"
+              width={168}
+              height={78}
+              className="h-9 w-auto shrink-0 object-contain sm:h-[42px]"
+            />
           </Link>
 
-          <div className="hidden items-center gap-3 md:flex">
-            <NavBar
-              items={TOP_NAV}
-              variant="inline"
-              layoutId="ewt-tubelight-desktop"
-              labelVisibility="desktop"
-              ariaLabel="Primary navigation"
-            />
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+            {TOP_NAV.map((item) => {
+              const isWorkHub =
+                item.url === '/programmes' &&
+                (pathname === '/programmes' ||
+                  pathname.startsWith('/stories') ||
+                  pathname === '/calendar');
+              const active =
+                isWorkHub ||
+                pathname === item.url ||
+                (item.url !== '/' && pathname.startsWith(`${item.url}/`));
+              return (
+                <Link
+                  key={item.url}
+                  to={item.url}
+                  aria-current={active ? 'page' : undefined}
+                  className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[#141414]/8 text-[#141414]'
+                      : 'text-[#141414]/75 hover:text-[#141414]'
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
 
-            <Link to="/join" className="btn-arch whitespace-nowrap">
-              Join us
+          <div className="flex items-center gap-2">
+            <Link to="/join" className="kf-cta-btn kf-cta-dark hidden md:inline-flex">
+              <span className="kf-cta-label">
+                <span>Join us</span>
+                <span aria-hidden="true">Join us</span>
+              </span>
+              <span className="kf-cta-circle" aria-hidden="true">
+                <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-out" strokeWidth={2.2} />
+                <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-in" strokeWidth={2.2} />
+              </span>
             </Link>
-          </div>
 
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={drawerOpen}
-            className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-oat px-5 text-[14px] font-medium text-espresso md:hidden"
-          >
-            Menu
-          </button>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#141414] px-4 text-[13.5px] font-semibold text-[#ECE6D8] md:hidden"
+            >
+              Menu
+            </button>
+          </div>
         </div>
       </header>
 
@@ -251,8 +290,20 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         </div>
       )}
 
-      {/* Main content */}
-      <main id="main-content">
+      {/* Main content (top padding clears fixed pill navbar on non-dark-hero routes) */}
+      <main
+        id="main-content"
+        className={
+          pathname === '/team' ||
+          pathname === '/about' ||
+          pathname === '/epiphany' ||
+          pathname === '/programmes' ||
+          pathname === '/stories' ||
+          pathname === '/calendar'
+            ? undefined
+            : 'pt-[78px] sm:pt-[90px]'
+        }
+      >
         {children}
         {!hideBlankPage && <BlankLastPage />}
       </main>

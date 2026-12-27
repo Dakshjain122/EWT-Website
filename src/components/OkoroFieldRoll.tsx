@@ -564,7 +564,7 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
               {[
                 ['#album', 'ALBUM'],
                 ['#field-roll', 'FRAMES'],
-                ['#epiphany-flip-reader', 'FLIPBOOK'],
+                ['#epiphany-shelf', '3D SHELF'],
                 ['#article-drive-index', 'INDEX'],
               ].map(([href, label]) => (
                 <a

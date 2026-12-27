@@ -15,9 +15,9 @@ export function BookLogo({ className, inverted = false }: BookLogoProps) {
       src="/images/brand/ewt-logo.png"
       alt=""
       width={168}
-      height={141}
+      height={78}
       decoding="async"
-      className={cn('h-9 w-auto shrink-0 object-contain', className)}
+      className={cn('h-10 w-auto shrink-0 object-contain', className)}
     />
   );
 
@@ -81,7 +81,7 @@ export function BrandLockup({ size = 'sm', inverted = false, className }: BrandL
         src="/images/brand/ewt-logo.png"
         alt=""
         width={168}
-        height={141}
+        height={78}
         decoding="async"
         className={cn('w-auto shrink-0 object-contain', s.ewt)}
       />

@@ -214,7 +214,7 @@ export default function AboutPage() {
       {/* 1. KILNFIELD DARK OPENING STATEMENT + PANORAMIC COHORT PHOTO */}
       <section
         id="about-opening"
-        className="w-full bg-[#141414] pb-14 pt-8 text-[#ECE6D8] lg:pb-20 lg:pt-10"
+        className="w-full bg-[#141414] pb-14 pt-[100px] text-[#ECE6D8] sm:pt-[116px] lg:pb-20 lg:pt-[134px]"
       >
         <div className="spread">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">

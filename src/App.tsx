@@ -4,10 +4,8 @@ import { Layout } from '@/components/Layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import HomePage from '@/pages/HomePage';
 
-const ProgrammesPage = lazy(() => import('@/pages/ProgrammesPage'));
-const StoriesPage = lazy(() => import('@/pages/StoriesPage'));
+const WorkHubPage = lazy(() => import('@/pages/WorkHubPage'));
 const StoryDetailPage = lazy(() => import('@/pages/StoryDetailPage'));
-const CalendarPage = lazy(() => import('@/pages/CalendarPage'));
 const EpiphanyPage = lazy(() => import('@/pages/EpiphanyPage'));
 const WadaPage = lazy(() => import('@/pages/WadaPage'));
 const PassportPage = lazy(() => import('@/pages/PassportPage'));
@@ -47,10 +45,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<PageShell hideBlankPage><HomePage /></PageShell>} />
-        <Route path="/programmes" element={<PageShell><ProgrammesPage /></PageShell>} />
-        <Route path="/stories" element={<PageShell><StoriesPage /></PageShell>} />
+        <Route path="/programmes" element={<PageShell><WorkHubPage /></PageShell>} />
+        <Route path="/stories" element={<PageShell><WorkHubPage initialSection="process" /></PageShell>} />
         <Route path="/stories/:slug" element={<PageShell><StoryDetailPage /></PageShell>} />
-        <Route path="/calendar" element={<PageShell><CalendarPage /></PageShell>} />
+        <Route path="/calendar" element={<PageShell><WorkHubPage initialSection="drops" /></PageShell>} />
         <Route path="/epiphany" element={<PageShell><EpiphanyPage /></PageShell>} />
         <Route path="/wada" element={<PageShell><WadaPage /></PageShell>} />
         <Route path="/passport" element={<PageShell><PassportPage /></PageShell>} />

@@ -1,23 +1,15 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { EpiphanyAlbumScroll } from '@/components/EpiphanyAlbumScroll';
 import { OkoroFieldRoll } from '@/components/OkoroFieldRoll';
+import {
+  BookCarousel3D,
+  type Book,
+  type ShelfJumpRequest,
+} from '@/components/ui/cue-3d-book-carousel-reading-mode';
 import { cn } from '@/lib/utils';
-
-const PageFlip = lazy(() => import('@/components/kokonutui/page-flip'));
-
-interface Issue {
-  key: string;
-  label: string;
-  title: string;
-  totalPages: number;
-  pagesTemplate: string;
-  pdfUrl: string;
-  pdfSizeMB: number | null;
-  coverImage?: string;
-}
 
 function pageUrl(template: string, pageNum: number): string {
   return template.replace('{nn}', String(pageNum).padStart(2, '0'));
@@ -34,120 +26,145 @@ export default function EpiphanyPage() {
   const { epiphany } = snapshot;
   const [searchParams] = useSearchParams();
   const queryPage = Number(searchParams.get('page') ?? '');
-  const initialNum =
-    Number.isFinite(queryPage) && queryPage >= 1 && queryPage <= epiphany.pages ? queryPage : 1;
 
-  const issues = useMemo<Issue[]>(
-    () => [
-      {
-        key: 'current',
-        label: `Vol. ${epiphany.volume}`,
-        title: `Epiphany Vol. ${epiphany.volume}`,
-        totalPages: epiphany.pages,
-        pagesTemplate: '/epiphany/pages/page-{nn}.webp',
-        pdfUrl: `/${epiphany.pdfFilename}`,
-        pdfSizeMB: epiphany.pdfSizeMB,
-        coverImage: epiphany.coverImage,
-      },
-      ...epiphany.archive
-        .map((item, idx) => ({
-          key: `archive-${idx}`,
-          label: item.volume ? `Vol. ${item.volume}` : item.year,
-          title: item.title,
-          totalPages: item.readerPageCount ?? 0,
-          pagesTemplate: item.readerPages ?? '',
-          pdfUrl: item.sourceUrl,
-          pdfSizeMB: item.pdfSizeMB ?? null,
-        }))
-        .filter((issue) => issue.totalPages > 0 && issue.pagesTemplate),
-    ],
-    [epiphany],
+  const shelfBooks = useMemo<Book[]>(() => {
+    const vol71 = epiphany.archive.find((a) => a.volume === '7.1');
+    const vol72 = epiphany.archive.find((a) => a.volume === '7.2');
+
+    const items: Book[] = [];
+
+    if (vol71) {
+      items.push({
+        id: 'archive-1',
+        volume: vol71.volume,
+        title: vol71.title,
+        year: vol71.year,
+        theme: vol71.theme,
+        note: vol71.note,
+        badge: 'Archive · 2025-26',
+        pages: vol71.pages,
+        pagesTemplate: vol71.readerPages ?? '/epiphany/archive/7-1/page-{nn}.webp',
+        pdfSizeMB: vol71.pdfSizeMB ?? null,
+        pdfUrl: vol71.sourceUrl,
+        color: '#2A231E',
+        accentColor: '#DCB155',
+        textColor: '#F7EFE2',
+        spineW: 52,
+        h: 468,
+        rotZ: -2.4,
+        img: vol71.coverImage ?? '/images/epiphany_7_1_cover.webp',
+        insideImg: vol71.readerPages ? pageUrl(vol71.readerPages, 2) : '/epiphany/archive/7-1/page-02.webp',
+        insideEyebrow: `Archive Issue · ${vol71.year}`,
+        chapters: [
+          { label: 'TOC p.2', page: 2 },
+          { label: 'Editorial p.4', page: 4 },
+          { label: 'Midway p.28', page: 28 },
+          { label: 'End p.57', page: vol71.pages ?? 57 },
+        ],
+      });
+    }
+
+    items.push({
+      id: 'current',
+      volume: epiphany.volume,
+      title: `Epiphany Vol. ${epiphany.volume}`,
+      year: epiphany.academicYear,
+      theme: epiphany.theme,
+      note: 'Latest 50-page printed edition featuring weekend schools, Karnival, Pen & Pixel, and 16 core leaders.',
+      badge: `Current Issue · ${epiphany.academicYear}`,
+      pages: epiphany.pages,
+      pagesTemplate: '/epiphany/pages/page-{nn}.webp',
+      pdfSizeMB: epiphany.pdfSizeMB,
+      pdfUrl: `/${epiphany.pdfFilename}`,
+      editor: epiphany.author,
+      color: '#556852',
+      accentColor: '#DCB155',
+      textColor: '#F7EFE2',
+      spineW: 48,
+      h: 482,
+      isMain: true,
+      img: epiphany.coverImage,
+      insideImg: '/epiphany/pages/page-02.webp',
+      insideEyebrow: `Current Issue · ${epiphany.academicYear}`,
+      chapters: [
+        { label: 'TOC p.2', page: 2 },
+        { label: 'About p.3', page: 3 },
+        { label: 'President p.28', page: 28 },
+        { label: 'Karnival p.31', page: 31 },
+        { label: 'Orientation p.34', page: 34 },
+        { label: 'Rakhi p.37', page: 37 },
+        { label: 'Bhajan p.41', page: 41 },
+        { label: 'Team p.45', page: 45 },
+      ],
+    });
+
+    if (vol72) {
+      items.push({
+        id: 'archive-0',
+        volume: vol72.volume,
+        title: vol72.title,
+        year: vol72.year,
+        theme: vol72.theme,
+        note: vol72.note,
+        badge: 'Archive · 2025-26',
+        pages: vol72.pages,
+        pagesTemplate: vol72.readerPages ?? '/epiphany/archive/7-2/page-{nn}.webp',
+        pdfSizeMB: vol72.pdfSizeMB ?? null,
+        pdfUrl: vol72.sourceUrl,
+        color: '#151920',
+        accentColor: '#F26B45',
+        textColor: '#F7EFE2',
+        spineW: 38,
+        h: 454,
+        rotZ: 2.0,
+        img: vol72.coverImage ?? '/images/epiphany_7_2_cover.webp',
+        insideImg: vol72.readerPages ? pageUrl(vol72.readerPages, 2) : '/epiphany/archive/7-2/page-02.webp',
+        insideEyebrow: `Archive Issue · ${vol72.year}`,
+        chapters: [
+          { label: 'TOC p.2', page: 2 },
+          { label: 'Midway p.16', page: 16 },
+          { label: 'End p.33', page: vol72.pages ?? 33 },
+        ],
+      });
+    }
+
+    return items;
+  }, [epiphany]);
+
+  const externalArchive = useMemo(
+    () => epiphany.archive.filter((item) => !item.readerPages || !item.readerPageCount),
+    [epiphany.archive],
   );
 
-  const [issueKey, setIssueKey] = useState('current');
-  const activeIssue = issues.find((i) => i.key === issueKey) ?? issues[0];
-  const totalPages = activeIssue.totalPages;
-
-  const [currentPage, setCurrentPage] = useState(initialNum);
-  const [jumpKey, setJumpKey] = useState(0);
-  const [readerUnavailable, setReaderUnavailable] = useState(false);
+  const [jumpRequest, setJumpRequest] = useState<ShelfJumpRequest | null>(null);
   const [activeRowIndex, setActiveRowIndex] = useState(0);
 
   usePageMeta(
     'Epiphany Vol. 8.1',
-    'Education Today, Empowerment Tomorrow. A Keepsake photo album scroll, EWT Frames 35mm strip, 50-page flipbook reader, and downloadable web PDF.',
+    'Education Today, Empowerment Tomorrow. An interactive 3D Epiphany bookshelf where you open and read Vol. 7.1, 7.2, and 8.1 page by page, EWT Frames 35mm strip, and downloadable web PDFs.',
   );
 
   useEffect(() => {
     if (Number.isFinite(queryPage) && queryPage >= 1 && queryPage <= epiphany.pages) {
-      setIssueKey('current');
-      setCurrentPage(queryPage);
-      setJumpKey((k) => k + 1);
+      setJumpRequest({ key: Date.now(), bookId: 'current', page: queryPage });
+      const shelfEl = document.getElementById('epiphany-shelf');
+      if (shelfEl) {
+        window.setTimeout(() => {
+          shelfEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
     }
   }, [queryPage, epiphany.pages]);
 
-  const flipPages = useMemo(
-    () =>
-      Array.from({ length: totalPages }, (_, idx) => {
-        const num = idx + 1;
-        return (
-          <div
-            key={`${activeIssue.key}-page-${num}`}
-            className="relative flex size-full items-center justify-center overflow-hidden bg-cream"
-          >
-            <img
-              src={pageUrl(activeIssue.pagesTemplate, num)}
-              alt={`${activeIssue.title} page ${num} of ${totalPages}`}
-              loading={num <= 3 ? 'eager' : 'lazy'}
-              width={596}
-              height={843}
-              onError={() => setReaderUnavailable(true)}
-              className="h-full w-full select-none object-contain"
-              draggable={false}
-            />
-            <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-cream/95 px-2.5 py-0.5 font-mono-label text-[13px] text-ink-2">
-              p.{num}
-            </span>
-          </div>
-        );
-      }),
-    [activeIssue, totalPages],
-  );
-
-  function jumpToPage(pageNum: number, nextIssueKey = 'current') {
-    const issue = issues.find((i) => i.key === nextIssueKey) ?? activeIssue;
-    const safe = Math.max(1, Math.min(issue.totalPages, pageNum));
-    setIssueKey(issue.key);
-    setCurrentPage(safe);
-    setReaderUnavailable(false);
-    setJumpKey((k) => k + 1);
-    const readerEl = document.getElementById('epiphany-flip-reader');
-    if (readerEl) readerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function jumpToPage(pageNum: number, bookId = 'current') {
+    const safe = Math.max(1, pageNum);
+    setJumpRequest({ key: Date.now() + Math.random(), bookId, page: safe });
+    const shelfEl = document.getElementById('epiphany-shelf');
+    if (shelfEl) shelfEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (e.key === 'ArrowRight') {
-        setCurrentPage((p) => {
-          const next = Math.min(totalPages, p + 1);
-          if (next !== p) setJumpKey((k) => k + 1);
-          return next;
-        });
-      } else if (e.key === 'ArrowLeft') {
-        setCurrentPage((p) => {
-          const prev = Math.max(1, p - 1);
-          if (prev !== p) setJumpKey((k) => k + 1);
-          return prev;
-        });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [totalPages]);
-
   const activeRow = epiphany.articleDriveIndex[activeRowIndex] ?? epiphany.articleDriveIndex[0];
+  const mainIndex = shelfBooks.findIndex((b) => b.isMain);
 
   return (
     <div className="overflow-x-clip bg-[#F8F5F1] text-espresso">
@@ -164,141 +181,36 @@ export default function EpiphanyPage() {
       {/* 2. Okoro Studio inspired 35mm waving filmstrip gallery for the remaining field photographs */}
       <OkoroFieldRoll onJumpToPage={(pageNum) => jumpToPage(pageNum, 'current')} />
 
-      {/* 3. Studio flipbook spread */}
-      <section
-        id="epiphany-flip-reader"
-        aria-labelledby="reader-heading"
-        className="w-full border-y border-[#E2DBD0] bg-[#F8F5F1] py-14 lg:py-20"
-      >
-        <div className="spread">
-          <div className="rounded-[26px] border border-[#E2DBD0] bg-white p-4 shadow-[0_14px_40px_rgba(31,20,14,0.06)] sm:rounded-[34px] sm:p-10">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#E6DFD5] pb-5 sm:flex-row sm:items-end">
-              <div>
-                <h2 id="reader-heading" className="font-album text-[32px] font-normal leading-tight tracking-[-0.02em] text-[#1A1816]">
-                  In-site flipbook reader
-                </h2>
-                <p className="mt-1 font-mono-label text-[13px] text-ink-2">
-                  {activeIssue.title} · {totalPages} pages · ArrowLeft / ArrowRight or drag a page corner
+      {/* 3. Interactive 3D Epiphany Bookshelf & integrated full-issue spread reader */}
+      <BookCarousel3D
+        books={shelfBooks}
+        initialIndex={mainIndex !== -1 ? mainIndex : 0}
+        jumpRequest={jumpRequest}
+        archiveFooter={
+          externalArchive.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-espresso/12 bg-[#F5EDE0] px-5 py-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-espresso px-3 py-1 font-mono-label text-[12px] text-cream">
+                  Earlier Archive
+                </span>
+                <p className="text-[14px] text-ink-2">
+                  Looking for <strong className="font-medium text-espresso">{externalArchive[0].title}</strong>? {externalArchive[0].note}
                 </p>
               </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => jumpToPage(currentPage - 1, activeIssue.key)}
-                  disabled={currentPage <= 1}
-                  aria-label="Previous page"
-                  className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-cream px-5 font-mono-label text-[13px] text-espresso disabled:opacity-40"
-                >
-                  Prev
-                </button>
-                <span className="min-w-[88px] text-center font-mono-label text-[13px] text-espresso tabular-nums">
-                  p.{currentPage} / {totalPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => jumpToPage(currentPage + 1, activeIssue.key)}
-                  disabled={currentPage >= totalPages}
-                  aria-label="Next page"
-                  className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-cream px-5 font-mono-label text-[13px] text-espresso disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {issues.map((issue) => (
-                <button
-                  key={issue.key}
-                  type="button"
-                  onClick={() => jumpToPage(1, issue.key)}
-                  className={cn(
-                    'min-h-[38px] rounded-full px-4 font-mono-label text-[13px] transition-colors duration-150',
-                    issue.key === activeIssue.key
-                      ? 'bg-espresso text-cream'
-                      : 'bg-cream text-espresso hover:bg-coral/25',
-                  )}
-                >
-                  {issue.label}{issue.key === 'current' ? ' · current' : ''}
-                </button>
-              ))}
               <a
-                href={activeIssue.pdfUrl}
-                download={!activeIssue.pdfUrl.startsWith('http')}
-                target={activeIssue.pdfUrl.startsWith('http') ? '_blank' : undefined}
+                href={externalArchive[0].sourceUrl}
+                target="_blank"
                 rel="noreferrer"
-                className="btn-press inline-flex min-h-[38px] items-center rounded-full bg-coral px-4 font-mono-label text-[13px] text-espresso hover:bg-coral/70"
+                className="btn-press inline-flex min-h-[38px] items-center rounded-full border border-espresso/20 bg-cream px-4 font-mono-label text-[12px] font-medium text-espresso hover:bg-espresso hover:text-cream"
               >
-                {activeIssue.pdfSizeMB
-                  ? `PDF (${activeIssue.pdfSizeMB} MB) ↓`
-                  : 'Open PDF →'}
+                Open 2021 PDF on TCET →
               </a>
             </div>
+          ) : null
+        }
+      />
 
-            {activeIssue.key === 'current' && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {[
-                  { label: 'Cover p.1', page: 1 },
-                  { label: 'About p.3', page: 3 },
-                  { label: 'President p.28', page: 28 },
-                  { label: 'Karnival p.31', page: 31 },
-                  { label: 'Orientation p.34', page: 34 },
-                  { label: 'Rakhi p.37', page: 37 },
-                  { label: 'Bhajan p.41', page: 41 },
-                  { label: 'Team p.45', page: 45 },
-                ].map((chip) => (
-                  <button
-                    key={chip.page}
-                    type="button"
-                    onClick={() => jumpToPage(chip.page)}
-                    className={cn(
-                      'min-h-[38px] rounded-full px-4 font-mono-label text-[13px] transition-colors duration-150',
-                      currentPage === chip.page
-                        ? 'bg-espresso text-cream'
-                        : 'bg-cream text-espresso hover:bg-coral/25',
-                    )}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-8">
-              {readerUnavailable ? (
-                <div className="rounded-[24px] bg-cream p-8">
-                  <p className="font-display text-[26px] text-espresso">Page previews unavailable</p>
-                  <p className="mt-2 max-w-[48ch] text-[15px] text-ink-2">
-                    Download the PDF above or use the article-to-drive index below.
-                  </p>
-                </div>
-              ) : (
-                <Suspense
-                  fallback={
-                    <div
-                      className="flex h-[420px] items-center justify-center rounded-[24px] bg-cream font-mono-label text-[13px] text-ink-2"
-                      aria-busy="true"
-                    >
-                      Loading {totalPages}-page flipbook reader
-                    </div>
-                  }
-                >
-                  <PageFlip
-                    key={jumpKey}
-                    pages={flipPages}
-                    initialPage={currentPage - 1}
-                    onSpreadChange={(s) => setCurrentPage(s === 0 ? 1 : Math.min(totalPages, s * 2))}
-                    className="mx-auto max-w-[860px]"
-                  />
-                </Suspense>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SCRAWL "Drop Calendar" style Article-to-Drive index */}
+      {/* 4. Article-to-drive index (jumps straight into the open 3D book on the shelf above) */}
       <section id="article-drive-index" aria-labelledby="index-heading" className="w-full py-16 lg:py-24">
         <div className="spread grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
@@ -312,7 +224,7 @@ export default function EpiphanyPage() {
               Article-to-drive index
             </h2>
             <p className="mt-2 max-w-[54ch] text-[15px] text-ink-2">
-              Click any PDF page pill to jump the reader above, or open the matching story chapter.
+              Click any PDF page pill to pull Vol. 8.1 off the shelf and turn straight to that spread, or open the matching story chapter.
             </p>
 
             <div className="mt-8 space-y-3">
@@ -379,9 +291,21 @@ export default function EpiphanyPage() {
                   <p className="mt-2 text-[15px] leading-relaxed text-espresso/90">
                     {activeRow.note}
                   </p>
-                  <Link to={activeRow.route} className="btn-arch-dark mt-6 w-full">
-                    Open chapter →
-                  </Link>
+                  <div className="mt-6 flex flex-col gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => jumpToPage(parseFirstPdfPage(activeRow.pdfPages, epiphany.pages))}
+                      className="btn-arch-dark w-full"
+                    >
+                      Open in 3D book →
+                    </button>
+                    <Link
+                      to={activeRow.route}
+                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-espresso/25 px-4 font-mono-label text-[12px] font-medium text-espresso hover:bg-espresso/10"
+                    >
+                      Open story chapter
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
@@ -389,10 +313,10 @@ export default function EpiphanyPage() {
         </div>
       </section>
 
-      {/* Selected writings + Archive shelf */}
-      <section aria-labelledby="archive-heading" className="w-full bg-oat py-16 lg:py-24">
+      {/* Selected writings */}
+      <section aria-labelledby="writings-heading" className="w-full bg-oat py-16 lg:py-24">
         <div className="spread">
-          <h2 className="font-display text-[clamp(1.85rem,3vw,2.5rem)] tracking-[-0.025em] text-espresso">
+          <h2 id="writings-heading" className="font-display text-[clamp(1.85rem,3vw,2.5rem)] tracking-[-0.025em] text-espresso">
             Selected writings (p.8 to p.26)
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -422,77 +346,6 @@ export default function EpiphanyPage() {
                 </Link>
               </div>
             ))}
-          </div>
-
-          <h2 id="archive-heading" className="mt-16 font-display text-[28px] text-espresso">
-            Archive shelf
-          </h2>
-          <p className="mt-2 max-w-[60ch] text-[15px] text-ink-2">{epiphany.archiveNote}</p>
-          <div className="mt-6 space-y-3">
-            {epiphany.archive.map((item, idx) => {
-              const issueKey = `archive-${idx}`;
-              const readable = Boolean(item.readerPages && item.readerPageCount);
-              const external = item.sourceUrl.startsWith('http');
-              return (
-                <div
-                  key={`${item.year}-${item.title}`}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-cream p-6"
-                >
-                  <div className="flex items-center gap-4">
-                    {item.coverImage && (
-                      <img
-                        src={item.coverImage}
-                        alt={`${item.title} cover`}
-                        width={90}
-                        height={127}
-                        loading="lazy"
-                        className="w-[72px] shrink-0 rounded-[6px] object-cover shadow-sm sm:w-[90px]"
-                      />
-                    )}
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-espresso px-3.5 py-1 font-mono-label text-[13px] text-cream">
-                          {item.volume ? `Vol. ${item.volume} · ` : ''}{item.year}
-                        </span>
-                        {item.pages && (
-                          <span className="font-mono-label text-[13px] text-ink-2">
-                            {item.pages} pages{item.pdfSizeMB ? ` · ${item.pdfSizeMB} MB` : ''}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-2 font-display text-[22px] text-espresso">{item.title}</p>
-                      <p className="text-[14px] text-ink-2">{item.note}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {readable && (
-                      <button
-                        type="button"
-                        onClick={() => jumpToPage(1, issueKey)}
-                        className="btn-arch-dark"
-                      >
-                        Read in flipbook →
-                      </button>
-                    )}
-                    <a
-                      href={item.sourceUrl}
-                      download={!external}
-                      target={external ? '_blank' : undefined}
-                      rel="noreferrer"
-                      className={
-                        readable
-                          ? 'btn-press inline-flex min-h-[52px] items-center rounded-[10px_10px_26px_26px] bg-oat px-6 text-[15px] font-medium text-espresso transition-colors duration-150 hover:bg-coral/40'
-                          : 'btn-arch-dark'
-                      }
-                    >
-                      {external
-                        ? 'Open source PDF →'
-                        : `Download PDF${item.pdfSizeMB ? ` (${item.pdfSizeMB} MB)` : ''} →`}
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>

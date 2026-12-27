@@ -248,13 +248,13 @@ export function EpiphanyAlbumScroll({
           },
         );
 
-        // Ink illumination on mobile manifesto
+        // Ink illumination on mobile manifesto (dark studio velvet)
         gsap.utils.toArray<HTMLElement>('[data-m-ink-reveal]', mWrap).forEach((el) => {
           gsap.fromTo(
             el,
-            { color: '#A39C93' },
+            { color: '#6E6A63' },
             {
-              color: '#1A1816',
+              color: '#ECE6D8',
               ease: 'none',
               scrollTrigger: {
                 trigger: el,
@@ -374,14 +374,14 @@ export function EpiphanyAlbumScroll({
         );
       });
 
-      // Ink illumination: muted editorial phrases deepen smoothly to rich ink as you glide past
+      // Ink illumination: muted editorial phrases brighten smoothly to warm cream ink as you glide past
       const inkWords = gsap.utils.toArray<HTMLElement>('[data-ink-reveal]', rail);
       inkWords.forEach((el) => {
         gsap.fromTo(
           el,
-          { color: '#A39C93' },
+          { color: '#6E6A63' },
           {
-            color: '#1A1816',
+            color: '#ECE6D8',
             ease: 'none',
             scrollTrigger: {
               trigger: el,
@@ -441,18 +441,18 @@ export function EpiphanyAlbumScroll({
     <section
       id="album"
       aria-labelledby="album-title"
-      className="relative w-full overflow-x-clip bg-[#F8F5F1] text-[#1A1816]"
+      className="relative w-full overflow-x-clip bg-[#141414] text-[#ECE6D8]"
     >
-      {/* DESKTOP: Keepsake pinned horizontal photo album scroll */}
+      {/* DESKTOP: Keepsake pinned horizontal photo album scroll on deep dark studio canvas */}
       {isDesktop && (
       <div
         ref={pinRef}
         className="relative flex min-h-[min(100svh,820px)] flex-col justify-between overflow-hidden"
       >
-        {/* Solid calm sky-wash layer that fades in smoothly as you finish the album (zero gradients) */}
+        {/* Subtle dark charcoal-slate wash that fades in smoothly as you finish the album (zero gradients) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#E6EDF1] transition-opacity duration-150"
+          className="pointer-events-none absolute inset-0 bg-[#1B1F22] transition-opacity duration-150"
           style={{ opacity: skyWashOpacity }}
         />
 
@@ -460,19 +460,19 @@ export function EpiphanyAlbumScroll({
         <div
           aria-hidden="true"
           data-album-watermark
-          className="pointer-events-none absolute bottom-16 left-8 select-none font-album text-[clamp(8rem,18vw,16rem)] font-normal leading-none tracking-[-0.04em] text-[#1A1816]/[0.035] will-change-transform"
+          className="pointer-events-none absolute bottom-16 left-8 select-none font-album text-[clamp(8rem,18vw,16rem)] font-normal leading-none tracking-[-0.04em] text-[#ECE6D8]/[0.04] will-change-transform"
         >
           Vol. {volume}
         </div>
 
-        {/* Top quiet album masthead */}
-        <div className="pointer-events-none relative z-20 flex items-center justify-between px-12 pt-8">
+        {/* Top quiet album masthead cleared below floating white pill navbar */}
+        <div className="pointer-events-none relative z-20 flex items-center justify-between px-12 pt-[96px]">
           <div data-album-enter className="flex items-center gap-3">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#B3401F]" aria-hidden="true" />
-            <span className="font-album text-[19px] font-medium tracking-[-0.015em] text-[#1A1816]">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF4D1F]" aria-hidden="true" />
+            <span className="font-album text-[19px] font-medium tracking-[-0.015em] text-[#ECE6D8]">
               Epiphany Vol. {volume}
             </span>
-            <span className="font-mono-label text-[13px] text-[#7A746C]">
+            <span className="font-mono-label text-[13px] text-[#A7A194]">
               · {pages} pages · Edited by {editor}
             </span>
           </div>
@@ -480,7 +480,7 @@ export function EpiphanyAlbumScroll({
             data-album-enter
             href={`/${pdfFilename}`}
             download
-            className="pointer-events-auto inline-flex min-h-[42px] items-center rounded-full border border-[#D8D1C7] bg-white px-5 font-album text-[15px] text-[#1A1816] shadow-[0_2px_10px_rgba(31,20,14,0.06)] transition-all hover:-translate-y-0.5 hover:bg-[#1A1816] hover:text-[#F8F5F1]"
+            className="pointer-events-auto inline-flex min-h-[42px] items-center rounded-full border border-[#ECE6D8]/25 bg-[#1F1F1D] px-5 font-album text-[15px] text-[#ECE6D8] shadow-[0_6px_18px_rgba(0,0,0,0.3)] transition-all hover:-translate-y-0.5 hover:bg-[#ECE6D8] hover:text-[#141414]"
           >
             Download PDF{pdfSizeMB ? ` (${pdfSizeMB} MB)` : ''}
           </a>
@@ -490,35 +490,35 @@ export function EpiphanyAlbumScroll({
         <div className="relative z-10 flex flex-1 items-center">
           <div
             ref={railRef}
-            className="flex h-[620px] w-max items-center gap-20 pl-16 pr-28 will-change-transform"
+            className="flex h-[580px] w-max items-center gap-20 pl-16 pr-28 will-change-transform"
           >
             {/* Beat 1: Opening calm statement */}
             <div className="relative flex w-[348px] shrink-0 flex-col justify-center">
               <h1
                 id="album-title"
                 data-album-enter
-                className="font-album text-[42px] font-normal leading-[1.14] tracking-[-0.018em] text-[#1A1816]"
+                className="font-album text-[42px] font-normal leading-[1.14] tracking-[-0.018em] text-[#ECE6D8]"
               >
                 Collect and keep your memories{' '}
-                <span className="text-[#857F76]">in a calm and printed place.</span>
+                <span className="text-[#8E887C]">in a calm and printed place.</span>
               </h1>
               <div data-album-enter className="mt-9 flex flex-wrap items-center gap-3">
                 <a
-                  href="#epiphany-flip-reader"
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-[#D8D1C7] bg-white px-6 font-album text-[16px] text-[#1A1816] shadow-[0_4px_14px_rgba(31,20,14,0.07)] transition-all hover:-translate-y-0.5 hover:bg-[#1A1816] hover:text-[#F8F5F1]"
+                  href="#epiphany-shelf"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-[#ECE6D8] px-6 font-album text-[16px] text-[#141414] shadow-[0_6px_18px_rgba(0,0,0,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#FF4D1F] hover:text-[#141414]"
                 >
-                  Open flipbook
+                  Open 3D shelf
                 </a>
                 <a
                   href="#field-roll"
-                  className="inline-flex min-h-[46px] items-center px-2 font-album text-[15px] text-[#6E6860] underline decoration-[#C8C0B4] underline-offset-[5px] hover:text-[#1A1816]"
+                  className="inline-flex min-h-[46px] items-center px-2 font-album text-[15px] text-[#A7A194] underline decoration-[#ECE6D8]/35 underline-offset-[5px] hover:text-[#ECE6D8]"
                 >
                   EWT Frames
                 </a>
               </div>
-              <div data-album-enter className="mt-12 flex items-center gap-3 self-end text-[#1A1816]/78">
+              <div data-album-enter className="mt-12 flex items-center gap-3 self-end text-[#ECE6D8]/80">
                 <span className="font-hand text-[21px] leading-none">Read more</span>
-                <CurvedArrow className="h-9 w-12 translate-y-2 text-[#1A1816]/78" />
+                <CurvedArrow className="h-9 w-12 translate-y-2 text-[#FF4D1F]" />
               </div>
             </div>
 
@@ -561,19 +561,19 @@ export function EpiphanyAlbumScroll({
 
             {/* Beat 3: Handwritten note + ink-illuminating two-tone manifesto */}
             <div className="relative flex w-[350px] shrink-0 flex-col justify-center">
-              <div className="mb-5 flex items-start gap-2 self-start text-[#1A1816]/78">
+              <div className="mb-5 flex items-start gap-2 self-start text-[#FF4D1F]">
                 <span className="font-hand -rotate-3 text-[22px] leading-[1.15]">
                   A new kind of
                   <br />
                   student issue
                 </span>
               </div>
-              <p className="font-album text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#1A1816]">
+              <p className="font-album text-[36px] font-normal leading-[1.2] tracking-[-0.015em] text-[#ECE6D8]">
                 Fifty printed pages{' '}
                 <span data-ink-reveal>
                   holding weekend schools, campus drives, essays,
                 </span>{' '}
-                <span className="text-[#857F76]">
+                <span className="text-[#8E887C]">
                   and the faces behind our odd semester at TCET.
                 </span>
               </p>
@@ -581,7 +581,7 @@ export function EpiphanyAlbumScroll({
 
             {/* Beat 4: Trio of tilted field prints with self-drawing curved arrows */}
             <div className="relative h-[540px] w-[710px] shrink-0">
-              <div className="absolute left-6 top-8 z-20 flex flex-col items-center text-[#433E38]">
+              <div className="absolute left-6 top-8 z-20 flex flex-col items-center text-[#ECE6D8]/90">
                 <span className="font-hand text-[21px]">Weekend schools</span>
               </div>
               <div
@@ -617,8 +617,8 @@ export function EpiphanyAlbumScroll({
                   imgClass="object-cover object-[50%_20%]"
                 />
               </div>
-              <div className="absolute bottom-5 left-[250px] flex items-center gap-2 text-[#433E38]">
-                <CurvedArrowUp className="h-10 w-8 text-[#433E38]" />
+              <div className="absolute bottom-5 left-[250px] flex items-center gap-2 text-[#ECE6D8]/85">
+                <CurvedArrowUp className="h-10 w-8 text-[#FF4D1F]" />
                 <span className="font-hand text-[20px] leading-tight">
                   Handmade rakhis
                   <br />
@@ -626,8 +626,8 @@ export function EpiphanyAlbumScroll({
                 </span>
               </div>
 
-              <div className="absolute right-8 top-2 flex items-center gap-2 text-[#433E38]">
-                <CurvedArrowDownLeft className="h-12 w-10 translate-y-4 text-[#433E38]" />
+              <div className="absolute right-8 top-2 flex items-center gap-2 text-[#ECE6D8]/85">
+                <CurvedArrowDownLeft className="h-12 w-10 translate-y-4 text-[#FF4D1F]" />
                 <span className="font-hand rotate-2 text-[21px]">Gateway of India</span>
               </div>
               <div
@@ -650,14 +650,14 @@ export function EpiphanyAlbumScroll({
 
             {/* Beat 5: Ink-illuminating archive statement */}
             <div className="relative flex w-[380px] shrink-0 flex-col justify-center">
-              <p className="font-album text-[34px] font-normal leading-[1.24] tracking-[-0.015em] text-[#857F76]">
+              <p className="font-album text-[34px] font-normal leading-[1.24] tracking-[-0.015em] text-[#8E887C]">
                 No inflated counters. No stock photos.{' '}
                 <span data-ink-reveal>
                   Every single frame comes straight from the printed pages of Epiphany Vol. {volume}.
                 </span>
               </p>
-              <div className="mt-8 flex items-start gap-2 self-end text-[#433E38]">
-                <CurvedArrowUp className="h-12 w-9 text-[#433E38]" />
+              <div className="mt-8 flex items-start gap-2 self-end text-[#ECE6D8]/85">
+                <CurvedArrowUp className="h-12 w-9 text-[#FF4D1F]" />
                 <span className="font-hand mt-6 rotate-[-4deg] text-[21px] leading-tight">
                   100% student
                   <br />
@@ -666,26 +666,26 @@ export function EpiphanyAlbumScroll({
               </div>
             </div>
 
-            {/* Beat 6: Closing calm callout */}
-            <div className="flex w-[336px] shrink-0 flex-col justify-center rounded-[28px] border border-[#D4DDE2] bg-white p-9 shadow-[0_14px_38px_rgba(31,20,14,0.08)]">
-              <h2 className="font-album text-[36px] font-normal leading-[1.12] tracking-[-0.02em] text-[#1A1816]">
+            {/* Beat 6: Closing cream callout card popping vividly off dark studio ground */}
+            <div className="flex w-[336px] shrink-0 flex-col justify-center rounded-[28px] bg-[#ECE6D8] p-9 text-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+              <h2 className="font-album text-[36px] font-normal leading-[1.12] tracking-[-0.02em] text-[#141414]">
                 Turn through all {pages} pages.
               </h2>
-              <p className="mt-4 font-album text-[17px] leading-relaxed text-[#6E6860]">
+              <p className="mt-4 font-album text-[17px] leading-relaxed text-[#5C5A55]">
                 Scroll through EWT Frames right below, flip the full issue in-site, or keep the web PDF on your phone.
               </p>
               <div className="mt-7 flex flex-col gap-2.5">
                 <a
                   href="#field-roll"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#1A1816] px-6 font-album text-[15px] text-[#F8F5F1] transition-colors hover:bg-[#332E29]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#141414] px-6 font-album text-[15px] text-[#ECE6D8] transition-colors hover:bg-[#FF4D1F] hover:text-[#141414]"
                 >
                   Explore EWT Frames ↓
                 </a>
                 <a
-                  href="#epiphany-flip-reader"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#D8D1C7] bg-[#F8F5F1] px-6 font-album text-[15px] text-[#1A1816] transition-colors hover:bg-[#EFEAE2]"
+                  href="#epiphany-shelf"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#141414]/20 bg-white/70 px-6 font-album text-[15px] text-[#141414] transition-colors hover:bg-white"
                 >
-                  Open {pages}-page flipbook
+                  Open {pages}-page 3D shelf
                 </a>
               </div>
             </div>
@@ -702,8 +702,8 @@ export function EpiphanyAlbumScroll({
                 onClick={() => jumpToBeat(i)}
                 className={`inline-flex min-h-[36px] items-center rounded-full px-3.5 font-mono-label text-[12px] transition-colors ${
                   i === activeBeat
-                    ? 'bg-[#1A1816] text-[#F8F5F1]'
-                    : 'text-[#6E6860] hover:bg-[#1A1816]/10 hover:text-[#1A1816]'
+                    ? 'bg-[#FF4D1F] text-[#141414] font-semibold'
+                    : 'text-[#A7A194] hover:bg-[#ECE6D8]/12 hover:text-[#ECE6D8]'
                 }`}
               >
                 {label}
@@ -711,13 +711,13 @@ export function EpiphanyAlbumScroll({
             ))}
           </div>
           <div className="flex items-center gap-3">
-            <div aria-hidden="true" className="relative h-1 w-32 overflow-hidden rounded-full bg-[#1A1816]/15">
+            <div aria-hidden="true" className="relative h-1 w-32 overflow-hidden rounded-full bg-[#ECE6D8]/18">
               <span
-                className="block h-full rounded-full bg-[#1A1816] transition-[width] duration-75"
+                className="block h-full rounded-full bg-[#FF4D1F] transition-[width] duration-75"
                 style={{ width: `${Math.max(8, progress * 100)}%` }}
               />
             </div>
-            <span className="w-10 text-right font-mono-label text-[13px] text-[#5C564E]">
+            <span className="w-10 text-right font-mono-label text-[13px] text-[#A7A194]">
               {Math.round(progress * 100)}%
             </span>
           </div>
@@ -725,22 +725,22 @@ export function EpiphanyAlbumScroll({
       </div>
       )}
 
-      {/* MOBILE / TABLET: Crisp editorial vertical scrapbook flow with 3D parallax & swipe-wave */}
+      {/* MOBILE / TABLET: Dark studio vertical scrapbook flow with 3D parallax & swipe-wave */}
       {!isDesktop && (
-      <div ref={mobileWrapRef} className="relative overflow-hidden px-5 py-10 sm:px-8 sm:py-14">
+      <div ref={mobileWrapRef} className="relative overflow-hidden px-5 pb-12 pt-[96px] sm:px-8 sm:pb-14 sm:pt-[108px]">
         <div
           aria-hidden="true"
           data-m-sky-wash
-          className="pointer-events-none absolute inset-0 bg-[#E6EDF1] opacity-0"
+          className="pointer-events-none absolute inset-0 bg-[#1B1F22] opacity-0"
         />
 
         <div className="relative z-10">
           <div data-m-album-enter className="flex flex-wrap items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#B3401F]" aria-hidden="true" />
-            <span className="font-album text-[17px] font-medium text-[#1A1816]">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF4D1F]" aria-hidden="true" />
+            <span className="font-album text-[17px] font-medium text-[#ECE6D8]">
               Epiphany Vol. {volume}
             </span>
-            <span className="font-mono-label text-[13px] text-[#7A746C]">
+            <span className="font-mono-label text-[13px] text-[#A7A194]">
               · {pages} pages
             </span>
           </div>
@@ -748,23 +748,23 @@ export function EpiphanyAlbumScroll({
           <h1
             id="album-title"
             data-m-album-enter
-            className="mt-4 font-album text-[clamp(2rem,8.5vw,3rem)] font-normal leading-[1.12] tracking-[-0.02em] text-[#1A1816]"
+            className="mt-4 font-album text-[clamp(2rem,8.5vw,3rem)] font-normal leading-[1.12] tracking-[-0.02em] text-[#ECE6D8]"
           >
             Collect and keep your memories{' '}
-            <span className="text-[#857F76]">in a calm and printed place.</span>
+            <span className="text-[#8E887C]">in a calm and printed place.</span>
           </h1>
 
           <div data-m-album-enter className="mt-6 flex flex-wrap items-center gap-2.5">
             <a
-              href="#epiphany-flip-reader"
-              className="btn-press inline-flex min-h-[46px] items-center rounded-full bg-[#1A1816] px-5 font-album text-[15px] text-[#F8F5F1]"
+              href="#epiphany-shelf"
+              className="btn-press inline-flex min-h-[46px] items-center rounded-full bg-[#FF4D1F] px-5 font-album text-[15px] font-medium text-[#141414]"
             >
-              Open flipbook
+              Open 3D shelf
             </a>
             <a
               href={`/${pdfFilename}`}
               download
-              className="btn-press inline-flex min-h-[46px] items-center rounded-full border border-[#D8D1C7] bg-white px-5 font-album text-[15px] text-[#1A1816] shadow-[0_2px_10px_rgba(31,20,14,0.06)]"
+              className="btn-press inline-flex min-h-[46px] items-center rounded-full border border-[#ECE6D8]/25 bg-[#1F1F1D] px-5 font-album text-[15px] text-[#ECE6D8]"
             >
               PDF{pdfSizeMB ? ` (${pdfSizeMB} MB)` : ''}
             </a>
@@ -804,17 +804,17 @@ export function EpiphanyAlbumScroll({
           </div>
 
           <div data-m-draw className="mt-8 flex items-center justify-between gap-3">
-            <p className="font-hand -rotate-1 text-[21px] text-[#433E38]">
+            <p className="font-hand -rotate-1 text-[21px] text-[#ECE6D8]/85">
               Edited by {editor} · 100% student documented
             </p>
-            <CurvedArrow className="h-8 w-11 shrink-0 text-[#433E38]" />
+            <CurvedArrow className="h-8 w-11 shrink-0 text-[#FF4D1F]" />
           </div>
-          <p className="mt-3 font-album text-[22px] leading-[1.3] text-[#1A1816]">
+          <p className="mt-3 font-album text-[22px] leading-[1.3] text-[#ECE6D8]">
             Fifty printed pages{' '}
             <span data-m-ink-reveal>
               holding weekend schools, lobby stalls, street plays, and portraits
             </span>{' '}
-            <span className="text-[#857F76]">
+            <span className="text-[#8E887C]">
               from our odd semester at TCET.
             </span>
           </p>
@@ -830,7 +830,7 @@ export function EpiphanyAlbumScroll({
                 { src: '/images/p41_x2896.webp', alt: 'Bhajan Sandhya at Gateway of India', label: 'Gateway of India', page: 41 },
               ].map((item) => (
                 <div key={item.src} data-m-print-slot className="w-[228px] shrink-0 snap-center will-change-transform">
-                  <p className="mb-2 text-center font-hand text-[19px] text-[#433E38]">{item.label}</p>
+                  <p className="mb-2 text-center font-hand text-[19px] text-[#ECE6D8]/85">{item.label}</p>
                   <div className={item.page === 41 ? 'aspect-[3/2] w-full' : 'aspect-[4/5] w-full'}>
                     <PrintCard
                       src={item.src}
