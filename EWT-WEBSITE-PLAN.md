@@ -1,4 +1,4 @@
-# EWT TCET, The Open Book
+# Plan: EWT TCET, The Open Book
 
 Plan for A.Y. 2026-27 by Harsh Singh, Vice President, TCET-EWT Students' Chapter.
 
@@ -34,7 +34,7 @@ Six gaps we can beat:
 | --- | --- | --- |
 | Empty upcoming events | `/events` renders "More events coming soon! Check back later" | Populated 12 dated drives and 16 tentative rows with RSVP and `.ics` export |
 | Uncited impact bullets | "150+ participants, 50+ new memberships" and "40+ primary school students" sit as bare bullets | Inline `[p.xx]`, `[IG]`, `[PDF]`, `[TCET]`, and `[IDX]` markers link to exact sources |
-| External magazine dead ends | Six outbound `heyzine.com` links disconnect reading from drives | In-site 50-page flip reader at `/epiphany` paired with an article to drive index |
+| External magazine dead ends | Six outbound `heyzine.com` links disconnect reading from drives | In-site 50-page flip reader at `/epiphany` paired with an article-to-drive index |
 | Passive reading flow | Visitors read, scroll, and fill a long form | Volunteer passport with 10 chapter stamps, local signature pad, Margin Wall, and 9:16 Chapter Card |
 | Heavy bundle | About 574 KB of JS and CSS before photos | Initial JS entry measured at 127.36 kB gzip on 27 Dec 2026, clothbound press identity |
 | Form friction | `/join` step one of five asks DOB, gender, blood group, and GSuite ID | Five-field join form with Zod validation and direct confirmation |
@@ -106,7 +106,7 @@ Twelve dated 2026-27 events documented in Epiphany p.31-41:
 | 3 Jul | Karnival | Games, karaoke, stand-up comedy | `/stories/karnival` |
 | 13-15 Jul | Membership Drive | Odd-semester recruitment | `/join` |
 | 17-18 Jul | Trishool 3.0 | BGMI, Chess, Free Fire, Scribble | `/stories/trishool-3` |
-| 24 Jul | Orientation | Dr. Ela Agarkar chief guest, with Dr. Nidhi Tiwari and Mr. Mahesh Biradar | `/stories/orientation` |
+| 24 Jul | Orientation | Dr. Ela Agarkar chief guest; Nidhi Tiwari, Mahesh Biradar | `/stories/orientation` |
 | Weekends | School Visits | Vidya Vikas School and Matrubhumi School | `/programmes`, `/stories/school-visits` |
 | 7 Aug | Pen & Pixel | Article writing and digital poster making | `/stories/pen-and-pixel` |
 | 14 Aug | TSDW Tiranga Rally and Anti-Ragging Week | Campus-wide rally, EWT role play | `/stories/awareness` |
@@ -126,7 +126,7 @@ Confirmed leadership and contact facts from the PDF and orientation slide `p34_x
 
 ### Publishing red lines
 
-- Wada five municipal schools from 2017-2020 lack a public paper. Never conflate them with the separate DST-funded Katkari grant in Kambare, Wada, Palghar under PI Dr. Vinitkumar Dongre. `/wada` stays unpublished until names, dates, citations, and written consent arrive.
+- The Wada five municipal schools from 2017-2020 lack a public paper. Never conflate them with the separate DST-funded Katkari grant in Kambare, Wada, Palghar under PI Dr. Vinitkumar Dongre. `/wada` stays unpublished until names, dates, citations, and written consent arrive.
 - `100+ Events / 170+ Volunteers / 50+ Projects` came from an unverified student repo. Never publish them. Print verified counts only: 12 dated drives, 16 tentative calendar rows, 16 confirmed core roles, and 50 magazine pages.
 - Trishool 3.0 is confirmed at p.32, while Trishool 2.0 remains unverified. The Tiranga Rally at p.40 belongs to TSDW campus-wide programming.
 - Child photographs require written school consent logged with `consent_verified = true` in Supabase RLS and the static `VERIFIED_SAFE_IMAGES` list.
@@ -154,23 +154,23 @@ The current design system lives in `DESIGN.md`. It replaces the first Fraunces, 
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--cloth` | `#143225` | Hero cover field, colophon footer, mobile bottom bar, 12px desktop cloth seam |
+| `--cloth` | `#143225` | Hero cover field, colophon footer, mobile bottom bar, `12px` desktop cloth seam |
 | `--cloth-mid` | `#1E4635` | Primary button on paper, hover accents, active row marks |
 | `--paper` | `#F7F3EA` | Main reading spreads and tables |
 | `--newsprint` | `#EAE3D2` | Alternating full-bleed bands, flip reader stage, Blank Last Page |
-| `--ink` | `#161B17` | Headings, body copy, strong 1px rules |
+| `--ink` | `#161B17` | Headings, body copy, strong `1px` rules |
 | `--ink-2` | `#434D46` | Secondary metadata and dates |
 | `--rule` | `#C7BEAA` | Printed hairlines |
 | `--brass` | `#E5B53D` | Gilt accent on cloth, active marginalia highlight, nav underline |
 | `--stamp-ink` | `#8E2C23` | Tentative calendar stamps and consent-gated plates |
 
-Type roles: `Spectral` 400 upright for display headings with italic 400 reserved for verbatim published quotes; `Public Sans` 400 and 500 for body and controls; `Chivo Mono` 400 and 500 with `tabular-nums` for dates, page numbers, figures, and citations; subsetted `Noto Sans Devanagari` where Devanagari appears. Minimum text size is 13px everywhere. Headings and labels use sentence case with straight quotes and omit trailing periods.
+Type roles: `Spectral` 400 upright for display headings with italic `400` reserved for verbatim published quotes; `Public Sans` 400 and 500 for body and controls; `Chivo Mono` 400 and 500 with `tabular-nums` for dates, page numbers, figures, and citations; subsetted `Noto Sans Devanagari` where Devanagari appears. Minimum text size is 13px everywhere. Headings and labels use sentence case with straight quotes and omit trailing periods.
 
-Geometry: 0px radius on photos, tables, dialogs, and full-bleed bands; 2px radius on buttons and inputs. A single fixed 12px `#143225` seam runs from `y=0` to the bottom on desktop viewports.
+Geometry: `0px` radius on photos, tables, dialogs, and full-bleed bands; `2px` radius on buttons and inputs. A single fixed `12px` `#143225` seam runs from `y=0` to the bottom on desktop viewports.
 
-Inline marginalia: `SourceChip` renders as `[p.xx]`, `[IG]`, `[PDF]`, `[TCET]`, or `[IDX]` with a dotted underline and a 44px touch target. On desktop it opens a sharp bordered footnote slip; on mobile it opens a bottom drawer with a direct jump link to `/epiphany?page=N`.
+Inline marginalia: `SourceChip` renders as `[p.xx]`, `[IG]`, `[PDF]`, `[TCET]`, or `[IDX]` with a dotted underline and a `44px` touch target. On desktop it opens a sharp bordered footnote slip; on mobile it opens a bottom drawer with a direct jump link to `/epiphany?page=N`.
 
-Motion stays restrained. On first visit to `/`, the cloth cover leaf turns off the left binding seam (`rotateY(-102deg)`, 750ms, `cubic-bezier(0.2,0,0,1)`), with a visible Skip button and full bypass under `prefers-reduced-motion: reduce`. Other transitions stay under 180ms for link underlines, press feedback, and flat row tint shifts.
+Motion stays restrained. On first visit to `/`, the cloth cover leaf turns off the left binding seam (`rotateY(-102deg)`, `750ms`, `cubic-bezier(0.2,0,0,1)`), with a visible Skip button and full bypass under `prefers-reduced-motion: reduce`. Other transitions stay under `180ms` for link underlines, press feedback, and flat row tint shifts.
 
 ## Stack
 

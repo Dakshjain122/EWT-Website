@@ -1,11 +1,11 @@
-# Copy audit ($unslop and design-taste copy-lint)
+# Copy audit
 
 Applied to the rendered copy of all 13 public routes on 27 Dec 2026. The mechanical scan found 0 em dashes, 0 flagged AI words, 0 `0+` placeholders, 0 decorative emojis in headings, and 0 ASCII arrows. A second pass on 27 Dec 2026 also cleared internal build notes from `public/data/snapshot.json` and gated six Epiphany pages showing school-age children. The remaining tells sat in sentence phrasing rather than isolated keywords.
 
 ## Rewrites applied
 
 | Route | Before | After | Why |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `/epiphany` | "Compressed from 134.31 MB to 13.7 MB for fast web reading." | "A 50-page web edition of the 2026-27 issue." | Build detail a reader does not need |
 | `/epiphany` | "Archive: Epiphany 2021 PDF (~31.8 MB on tcetmumbai.in, needs compression below 25 MiB before Cloudflare Pages hosting). A 2023 pubhtml5 edition is indexed externally (direct request returns 403)." | "Epiphany 2021. The earlier issue lives on the TCET website." | Internal hosting notes leaked into public UI |
 | `/join` | "Skip login-walled forms and 20-field surveys." | "Five fields. Tell us who you are, how to reach you, and whether you can give one Saturday this semester." | Defensive comparison to other sites |
@@ -18,6 +18,7 @@ Applied to the rendered copy of all 13 public routes on 27 Dec 2026. The mechani
 | `/passport` | "Private preview", "Moderated queue" | "On this device", "After faculty review" | UI stamp jargon |
 
 ## Deliberate exceptions
+
 - Verbatim quotes from Soumili Das (Epiphany p.28) and Harsh Singh (p.42), plus the published article title "Education for All: Not Just a Right, But a Lifeline" (p.24), stay exactly as printed because they are primary sources.
 - `[p.xx]`, `[IG]`, and `[PDF]` are citation markers, not decorative labels.
 - `Chivo Mono` renders only dates, figures, page numbers, and citations.
