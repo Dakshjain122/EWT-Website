@@ -159,15 +159,7 @@ export default function ContactPage() {
               <p className="mt-2 max-w-[54ch] text-[18px] leading-snug text-espresso">
                 {snapshot.site.address}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-4">
-                <a
-                  href={snapshot.site.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center font-mono-label text-[14px] font-medium text-espresso underline decoration-coral decoration-2 underline-offset-[5px] hover:text-brass-ink"
-                >
-                  Instagram {snapshot.site.instagram}
-                </a>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <SourceChip
                   source="Epiphany 8.1 p.49"
                   label="[p.49]"

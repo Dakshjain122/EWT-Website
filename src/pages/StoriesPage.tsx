@@ -80,6 +80,30 @@ export default function StoriesPage() {
           );
         });
       });
+
+      mm.add('(max-width: 767px)', () => {
+        const cards = gsap.utils.toArray<HTMLElement>('.zine-card');
+        const fromRot = [-6, 5.5, -5, 6, -5.5];
+        cards.forEach((card, i) => {
+          gsap.fromTo(
+            card,
+            { y: 34, rotation: fromRot[i % fromRot.length], scale: 0.94, opacity: 0.55 },
+            {
+              y: 0,
+              rotation: i % 2 === 0 ? -1 : 1,
+              scale: 1,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 95%',
+                end: 'top 60%',
+                scrub: 0.55,
+              },
+            },
+          );
+        });
+      });
     }, rootRef);
     return () => ctx.revert();
   }, [filter]);
@@ -105,7 +129,7 @@ export default function StoriesPage() {
                 note="Opener photo and event spreads from pages 30 to 41."
               />
             </p>
-            <div className="mt-7 flex flex-wrap gap-2" role="group" aria-label="Filter stories by category">
+            <div className="mt-7 flex flex-wrap gap-1.5" role="group" aria-label="Filter stories by category">
               {CATEGORIES.map((category) => (
                 <button
                   key={category}
@@ -113,7 +137,7 @@ export default function StoriesPage() {
                   aria-pressed={filter === category}
                   onClick={() => setFilter(category)}
                   className={cn(
-                    'min-h-[40px] rounded-full px-4 text-[14px] font-medium transition-colors duration-150',
+                    'min-h-[40px] rounded-full px-3.5 text-[13.5px] font-medium transition-colors duration-150',
                     filter === category
                       ? 'bg-espresso text-cream'
                       : 'bg-oat text-espresso hover:bg-coral/25',

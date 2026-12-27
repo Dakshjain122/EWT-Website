@@ -47,26 +47,24 @@ export default function JoinPage() {
     if (reduce || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1024px)', () => {
-        gsap.utils.toArray<HTMLElement>('.join-step-card').forEach((card, i) => {
-          const fromRot = i % 2 === 0 ? -4 : 4;
-          gsap.fromTo(
-            card,
-            { rotation: fromRot, y: 20 },
-            {
-              rotation: 0,
-              y: 0,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '.join-steps-row',
-                start: 'top 92%',
-                end: 'top 52%',
-                scrub: 0.6,
-              },
+      gsap.utils.toArray<HTMLElement>('.join-step-card').forEach((card, i) => {
+        const fromRot = i % 2 === 0 ? -3.5 : 3.5;
+        gsap.fromTo(
+          card,
+          { rotation: fromRot, y: 20, scale: 0.95 },
+          {
+            rotation: 0,
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 94%',
+              end: 'top 56%',
+              scrub: 0.55,
             },
-          );
-        });
+          },
+        );
       });
 
       gsap.fromTo(
@@ -156,16 +154,22 @@ export default function JoinPage() {
                   </p>
                 </div>
 
-                <div className="cutout-arch mt-7 max-w-[360px]">
-                  <img
-                    src="/images/p33_x2847.webp"
-                    alt="TCET-EWT classroom briefing during the July 2026 membership drive"
-                    width={360}
-                    height={270}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover object-center"
-                  />
-                </div>
+                <figure className="mt-7 max-w-[380px]">
+                  <div className="cutout-arch aspect-[4/5] w-full bg-cream ring-1 ring-inset ring-espresso/10">
+                    <img
+                      src="/images/p35_x2859.webp"
+                      alt="Smiling Vidya Vikas School student seated in the classroom during an EWT weekend learning visit"
+                      width={380}
+                      height={475}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-[50%_20%]"
+                    />
+                  </div>
+                  <figcaption className="mt-3 flex items-center justify-between gap-3 px-1 font-mono-label text-[13px] text-espresso/80">
+                    <span>Vidya Vikas School · Weekend visit</span>
+                    <span>p.35</span>
+                  </figcaption>
+                </figure>
               </div>
 
               <div className="rounded-[32px] bg-cream p-6 sm:p-9 lg:col-span-7">

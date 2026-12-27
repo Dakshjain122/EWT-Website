@@ -27,6 +27,8 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 ## 3. Magazine
 `ewt_assets/epiphany/EWT_Epiphany_8.1_web.pdf` (50 pages, 13.70 MB) is the master source and stays out of `public/` until written consent is recorded for the spreads showing school-age children. The in-site reader loads `public/epiphany/pages/page-XX.webp` and shows a consent plate on pages 1, 28, 30, 35, 38, and 39. No external Heyzine account is required. Publish those six pages and the master PDF only after written school consent is logged.
 
+Archive issues Vol. 7.1 (57 pages) and Vol. 7.2 (33 pages) ship as compressed web PDFs under `public/epiphany/` with page renders under `public/epiphany/archive/7-1/` and `7-2/` and cover thumbnails in `public/images/`. They are selectable in the same flipbook reader and downloadable from the archive shelf; review their school-visit photos under the same consent policy before publication.
+
 ## 4. Optional free services
 - Resend (3,000 emails/month) sends Join and RSVP confirmation emails.
 - Umami Cloud (100,000 events/month) handles privacy-friendly analytics.

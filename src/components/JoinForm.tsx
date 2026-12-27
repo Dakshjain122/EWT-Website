@@ -163,9 +163,9 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
       className="w-full"
       aria-label="Join TCET-EWT in 5 fields"
     >
-      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${formId}-name`} className="text-[14px] font-medium text-espresso">
+          <label htmlFor={`${formId}-name`} className="text-[13px] font-medium text-espresso">
             Full name
           </label>
           <input
@@ -177,7 +177,7 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
             onChange={(e) => setName(e.target.value)}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${formId}-name-err` : undefined}
-            className="register-input"
+            className="min-h-[46px] w-full rounded-[10px] border border-rule-strong/70 bg-[#FFFBF5] px-3.5 text-[15px] text-espresso placeholder:text-ink-2/60 transition-colors duration-150 focus:border-espresso focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
             placeholder="Your name"
           />
           {errors.name && (
@@ -188,7 +188,7 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${formId}-contact`} className="text-[14px] font-medium text-espresso">
+          <label htmlFor={`${formId}-contact`} className="text-[13px] font-medium text-espresso">
             Email or phone
           </label>
           <input
@@ -200,7 +200,7 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
             onChange={(e) => setContact(e.target.value)}
             aria-invalid={Boolean(errors.contact)}
             aria-describedby={errors.contact ? `${formId}-contact-err` : undefined}
-            className="register-input"
+            className="min-h-[46px] w-full rounded-[10px] border border-rule-strong/70 bg-[#FFFBF5] px-3.5 text-[15px] text-espresso placeholder:text-ink-2/60 transition-colors duration-150 focus:border-espresso focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
             placeholder="you@college.edu or 10 digits"
           />
           {errors.contact && (
@@ -211,7 +211,7 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label htmlFor={`${formId}-interest`} className="text-[14px] font-medium text-espresso">
+          <label htmlFor={`${formId}-interest`} className="text-[13px] font-medium text-espresso">
             Where would you like to help first
           </label>
           <select
@@ -219,7 +219,7 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
             name="interest"
             value={interest}
             onChange={(e) => setInterest(e.target.value as JoinValues['interest'])}
-            className="register-input"
+            className="min-h-[46px] w-full rounded-[10px] border border-rule-strong/70 bg-[#FFFBF5] px-3.5 text-[15px] text-espresso transition-colors duration-150 focus:border-espresso focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
           >
             {INTEREST_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -229,26 +229,9 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
           </select>
         </div>
 
-        <div className="sm:col-span-2">
-          <label
-            htmlFor={`${formId}-saturday`}
-            className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-[14px] bg-oat px-4 py-2 text-[15px] text-espresso"
-          >
-            <input
-              id={`${formId}-saturday`}
-              name="oneSaturday"
-              type="checkbox"
-              checked={oneSaturday}
-              onChange={(e) => setOneSaturday(e.target.checked)}
-              className="h-4 w-4 rounded accent-coral"
-            />
-            <span>I can give one Saturday this semester</span>
-          </label>
-        </div>
-
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label htmlFor={`${formId}-message`} className="text-[14px] font-medium text-espresso">
-            Optional note
+          <label htmlFor={`${formId}-message`} className="text-[13px] font-medium text-espresso">
+            Note <span className="font-normal text-ink-2">(optional)</span>
           </label>
           <textarea
             id={`${formId}-message`}
@@ -258,7 +241,7 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
             onChange={(e) => setMessage(e.target.value)}
             aria-invalid={Boolean(errors.message)}
             aria-describedby={errors.message ? `${formId}-message-err` : undefined}
-            className="register-input min-h-[64px] resize-y"
+            className="min-h-[76px] w-full resize-y rounded-[10px] border border-rule-strong/70 bg-[#FFFBF5] px-3.5 py-2.5 text-[15px] text-espresso placeholder:text-ink-2/60 transition-colors duration-150 focus:border-espresso focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
             placeholder="Department, year, or question"
           />
           {errors.message && (
@@ -267,12 +250,29 @@ export function JoinForm({ compact = false, defaultInterest = 'Weekend school vi
             </p>
           )}
         </div>
+
+        <div className="sm:col-span-2">
+          <label
+            htmlFor={`${formId}-saturday`}
+            className="inline-flex min-h-[36px] cursor-pointer items-center gap-2.5 text-[14px] text-espresso"
+          >
+            <input
+              id={`${formId}-saturday`}
+              name="oneSaturday"
+              type="checkbox"
+              checked={oneSaturday}
+              onChange={(e) => setOneSaturday(e.target.checked)}
+              className="h-4 w-4 rounded border-rule-strong accent-coral"
+            />
+            <span>I can give one Saturday this semester</span>
+          </label>
+        </div>
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 border-t border-rule/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="submit"
-          className="btn-arch-dark"
+          className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-espresso px-6 text-[15px] font-medium text-cream transition-colors duration-150 hover:bg-cloth-mid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
         >
           Ask to join a Saturday
         </button>

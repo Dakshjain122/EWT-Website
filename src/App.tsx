@@ -55,7 +55,7 @@ export default function App() {
         <Route path="/wada" element={<PageShell><WadaPage /></PageShell>} />
         <Route path="/passport" element={<PageShell><PassportPage /></PageShell>} />
         <Route path="/about" element={<PageShell><AboutPage /></PageShell>} />
-        <Route path="/team" element={<PageShell><TeamPage /></PageShell>} />
+        <Route path="/team" element={<PageShell hideBlankPage><TeamPage /></PageShell>} />
         <Route path="/contact" element={<PageShell><ContactPage /></PageShell>} />
         <Route path="/join" element={<PageShell><JoinPage /></PageShell>} />
         <Route path="/admin" element={<PageShell hideBlankPage><AdminPage /></PageShell>} />

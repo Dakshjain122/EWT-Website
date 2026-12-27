@@ -56,6 +56,22 @@ export default function ProgrammesPage() {
           );
         });
       });
+
+      mm.add('(max-width: 767px)', () => {
+        gsap.utils.toArray<HTMLElement>('.crew-cut').forEach((card, i) => {
+          gsap.fromTo(
+            card,
+            { y: 26, rotation: i % 2 === 0 ? -5.5 : 5.5, scale: 0.94 },
+            {
+              y: 0,
+              rotation: i % 2 === 0 ? -1.4 : 1.4,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 62%', scrub: 0.55 },
+            },
+          );
+        });
+      });
     }, rootRef);
     return () => ctx.revert();
   }, []);
@@ -218,7 +234,7 @@ export default function ProgrammesPage() {
                     frame.tilt,
                   )}
                 >
-                  <div className="aspect-[4/5] overflow-hidden rounded-[14px] bg-oat">
+                  <div className="aspect-square overflow-hidden rounded-[14px] bg-oat">
                     <img
                       src={safe}
                       alt={frame.alt}

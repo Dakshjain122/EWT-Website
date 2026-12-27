@@ -208,12 +208,12 @@ export default function StoryDetailPage() {
                           idx % 2 === 0 ? 'sm:-rotate-[1deg]' : 'sm:rotate-[1deg]'
                         }`}
                       >
-                        <div className="aspect-[16/10] overflow-hidden rounded-[14px] bg-oat">
+                        <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[14px] bg-oat p-2">
                           <img
                             src={item.src}
                             alt={item.alt}
                             loading="lazy"
-                            className="h-full w-full object-cover object-[50%_18%]"
+                            className="h-full w-full rounded-[8px] object-contain"
                           />
                         </div>
                       </div>
@@ -374,7 +374,7 @@ export default function StoryDetailPage() {
                 <p className="font-mono-label text-[13px]">Primary publication</p>
                 <Link
                   to={`/epiphany?page=${pdfPageNum}`}
-                  className="mt-1.5 inline-flex items-center font-display text-[20px] underline decoration-espresso/50 underline-offset-[5px] hover:decoration-espresso"
+                  className="mt-1 inline-flex min-h-[40px] items-center font-display text-[20px] underline decoration-espresso/50 underline-offset-[5px] hover:decoration-espresso"
                 >
                   Open Epiphany {chapter.epiphanyPage} →
                 </Link>

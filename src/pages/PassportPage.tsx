@@ -116,24 +116,22 @@ export default function PassportPage() {
         },
       });
 
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1024px)', () => {
-        gsap.fromTo(
-          '.sig-sticker',
-          { rotation: -2.6, y: 26 },
-          {
-            rotation: -0.6,
-            y: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '#margin-wall-heading',
-              start: 'top 88%',
-              end: 'top 38%',
-              scrub: 0.6,
-            },
+      gsap.fromTo(
+        '.sig-sticker',
+        { rotation: -2.4, y: 24, scale: 0.96 },
+        {
+          rotation: -0.5,
+          y: 0,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#margin-wall-heading',
+            start: 'top 90%',
+            end: 'top 42%',
+            scrub: 0.6,
           },
-        );
-      });
+        },
+      );
     }, rootRef);
 
     return () => ctx.revert();
@@ -245,9 +243,9 @@ export default function PassportPage() {
       <section className="w-full bg-cream graph-paper text-espresso">
         <div className="spread py-14 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="rounded-[32px] border border-rule bg-cream p-6 sm:p-8 lg:col-span-7">
+            <div className="min-w-0 rounded-[28px] border border-rule bg-cream p-5 sm:rounded-[32px] sm:p-8 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-[28px] leading-tight text-espresso">
+                <h2 className="font-display text-[24px] leading-tight text-espresso sm:text-[28px]">
                   Odd-semester stamp graph
                 </h2>
                 <span className="stamp-tentative">On this device</span>
@@ -256,13 +254,13 @@ export default function PassportPage() {
                 Your stamps and drafted notes stay locally in this browser.
               </p>
 
-              <div className="mt-6 overflow-x-auto pb-2">
+              <div className="mt-5 overflow-x-auto pb-2 sm:mt-6">
                 <ContributionGraph
                   data={activities}
-                  blockSize={16}
-                  blockMargin={4}
-                  blockRadius={4}
-                  fontSize={13}
+                  blockSize={13}
+                  blockMargin={3}
+                  blockRadius={3}
+                  fontSize={12}
                   labels={{
                     totalCount: '{{count}} recorded marks in {{year}}',
                     legend: { less: 'Open', more: 'Stamped' },
@@ -278,7 +276,7 @@ export default function PassportPage() {
                       />
                     )}
                   </ContributionGraphCalendar>
-                  <ContributionGraphFooter className="mt-4 font-mono-label text-[13px]">
+                  <ContributionGraphFooter className="mt-4 flex-wrap gap-2 font-mono-label text-[13px]">
                     <ContributionGraphTotalCount />
                     <ContributionGraphLegend />
                   </ContributionGraphFooter>
@@ -286,9 +284,10 @@ export default function PassportPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-center rounded-[32px] bg-oat p-6 sm:p-8 lg:col-span-5">
+            <div className="flex min-w-0 items-center justify-center overflow-x-auto rounded-[28px] bg-oat p-4 sm:rounded-[32px] sm:p-8 lg:col-span-5">
               <Suspense fallback={<div className="h-64 w-full rounded-3xl bg-cream" aria-busy="true" />}>
                 <BoardingPass
+                  className="min-w-0"
                   flight={{
                     airline: 'TCET-EWT',
                     number: 'VOL 8.1',
@@ -381,7 +380,7 @@ export default function PassportPage() {
                         <Link
                           to={`/stories/${chapter.id}`}
                           className={cn(
-                            'underline-offset-[4px] hover:underline',
+                            'inline-flex min-h-[36px] items-center underline-offset-[4px] hover:underline',
                             active ? 'text-cream' : 'text-espresso',
                           )}
                         >

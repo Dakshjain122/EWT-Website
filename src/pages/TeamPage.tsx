@@ -1,39 +1,47 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  CHAPTER_PROMISES,
   CORE_MANAGERS,
   CORE_MEMBERS,
   FACULTY_PROFILES,
+  VOLUNTEER_FAQS,
   WORKING_COMMITTEE_EDITORS,
   WORKING_COMMITTEE_TRACKS,
   type CoreManagerProfile,
 } from '@/data/teamMedia';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
+import { useSnapshot } from '@/hooks/useSnapshot';
 import { SourceChip } from '@/components/SourceChip';
 import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MANAGER_CARD_TONES: Record<CoreManagerProfile['tone'], { card: string; slot: string; muted: string; chip: 'paper' | 'dark' | 'orange' }> = {
+const MANAGER_CARD_TONES: Record<
+  CoreManagerProfile['tone'],
+  { card: string; slot: string; muted: string; igClass: string }
+> = {
   orange: {
     card: 'bg-[#FF4D1F] text-[#141414]',
     slot: 'bg-[#141414]/12',
     muted: 'text-[#141414]/85',
-    chip: 'orange',
+    igClass: 'border-[#141414]/35 bg-[#141414]/10 text-[#141414] hover:bg-[#141414] hover:text-[#ECE6D8]',
   },
   black: {
     card: 'bg-[#141414] text-[#ECE6D8]',
     slot: 'bg-[#262624]',
     muted: 'text-[#A7A194]',
-    chip: 'dark',
+    igClass: 'border-[#ECE6D8]/30 bg-[#ECE6D8]/10 text-[#ECE6D8] hover:bg-[#FF4D1F] hover:border-[#FF4D1F] hover:text-[#141414]',
   },
   cream: {
     card: 'bg-[#ECE6D8] text-[#141414]',
     slot: 'bg-[#141414]/8',
     muted: 'text-[#5C5A55]',
-    chip: 'paper',
+    igClass: 'border-[#141414]/25 bg-white/60 text-[#141414] hover:bg-[#141414] hover:text-[#ECE6D8]',
   },
 };
 
@@ -44,23 +52,114 @@ const MEMBER_SLOT_BG: Record<string, string> = {
   orange: 'bg-[#FF4D1F]',
 };
 
+const MARQUEE_VOICES = [
+  ...CORE_MANAGERS.map((m) => ({
+    quote: m.povQuote,
+    who: m.name,
+    role: `${m.role} · Epiphany p.${m.povPage}`,
+  })),
+  ...FACULTY_PROFILES.slice(0, 3).map((f) => ({
+    quote: f.quote,
+    who: f.fullName,
+    role: `Faculty Mentor · Epiphany p.${f.epiphanyPage}`,
+  })),
+];
+
+const applyTilt3D = (e: MouseEvent<HTMLElement>, maxDeg = 8, liftPx = 10) => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  el.style.transform = `perspective(900px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(${liftPx}px)`;
+};
+
+const resetTilt3D = (e: MouseEvent<HTMLElement>) => {
+  e.currentTarget.style.transform = '';
+};
+
 export default function TeamPage() {
+  const snapshot = useSnapshot();
   const rootRef = useRef<HTMLDivElement>(null);
   const weekWrapRef = useRef<HTMLElement>(null);
   const weekTrackRef = useRef<HTMLDivElement>(null);
+  const memberScrollRef = useRef<HTMLDivElement>(null);
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
+
+  // Mobile 3D perspective carousel + clipped drifting role words across all 10 core members
+  useMobileRibbon3D(memberScrollRef, {
+    itemSelector: '.kf-member-card',
+    parallaxSelector: '.kf-member-outline',
+    parallaxPx: 8,
+    arcY: 18,
+    depthZ: 56,
+    tiltY: 18,
+    tiltZ: 3.4,
+    centerScale: 0.055,
+    maxWidth: 1024,
+  });
 
   usePageMeta(
     'Core team 2026-27',
     'Six managers, ten core members, five faculty mentors, the Epiphany editorial team, and the TCET-EWT working committee.',
   );
 
+  const editorialCredits = [
+    { name: 'Bhumi Sodagara', role: 'Magazine Head · Gamification in Education' },
+    { name: 'Rishita Upadhyay', role: 'What if Talent Had No Address?' },
+    { name: 'Sakshi Vishwakarma', role: 'Odyssey of Digital Learning' },
+  ];
+  const essayCredits = [
+    { name: 'Tanishka Rai', role: 'One Chance to Learn, A Lifetime to Grow' },
+    { name: 'Zoya Khan', role: 'Policy & Practice in Indian Education' },
+    { name: 'Anushka Gawate', role: 'AI in Education: Boon or Challenge' },
+    { name: 'Kirti Yadav', role: 'Khuli Kitabein, Khulte Darwaze' },
+  ];
+  const featureCredits = [
+    { name: 'Mrs. Ritika Tiwari', role: 'Faculty · Education for All' },
+    { name: 'Mr. Mahesh Biradar', role: 'Faculty · Bridging the Gap' },
+    { name: 'Rudra Patel', role: 'Poster · Hidden Cost of Addiction' },
+    { name: 'Simran Chauhan', role: 'Poster · Where Curiosity Leads' },
+  ];
+  const contributorColumns = [
+    {
+      id: 'editorial',
+      eyebrow: 'Editorial team',
+      count: String(editorialCredits.length).padStart(2, '0'),
+      unit: 'editors',
+      tone: 'orange' as const,
+      items: editorialCredits,
+    },
+    {
+      id: 'articles',
+      eyebrow: 'Selected essays',
+      count: String(essayCredits.length).padStart(2, '0'),
+      unit: 'essays',
+      tone: 'black' as const,
+      items: essayCredits,
+    },
+    {
+      id: 'features',
+      eyebrow: 'Posters & faculty',
+      count: String(featureCredits.length).padStart(2, '0'),
+      unit: 'features',
+      tone: 'cream' as const,
+      items: featureCredits,
+    },
+  ];
+  const workingCommitteeGallery = [
+    { src: '/images/p30_x2814.webp', label: 'Stage & crew', alt: 'TCET-EWT volunteers smiling behind EWT stage letters during Karnival' },
+    { src: '/images/p38_swachhata_1.webp', label: 'School volunteers', alt: 'Working committee volunteers with Matrubhumi School students during Swachhata Pakhwada' },
+    { src: '/images/p39_x2888.webp', label: 'Save Art morning', alt: 'Volunteers and students holding Ganesha drawings at Save Art Foundation' },
+    { src: '/images/p41_x2896.webp', label: 'Bhajan Sandhya', alt: 'Eight TCET-EWT student singers at Gateway of India for Bhajan Sandhya' },
+  ];
+
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 1. Opening statement rise + panoramic huddle shutter reveal (Kilnfield scene:opening)
+      // 1. Opening statement rise + panoramic huddle shutter reveal
       gsap.from('.kf-open-rise', {
         y: 26,
         opacity: 0,
@@ -97,7 +196,7 @@ export default function TeamPage() {
       // Desktop scroll scenes
       const mm = gsap.matchMedia();
       mm.add('(min-width: 1024px)', () => {
-        // 2. Core Leaders dealing deck (Kilnfield scene:squads)
+        // 2. Core Leaders dealing deck
         const leaderCards = gsap.utils.toArray<HTMLElement>('.kf-leader-card');
         const deckX = [160, 0, -160, 160, 0, -160];
         const deckRot = [-7, 4, 6, -5, -3, 7];
@@ -126,22 +225,36 @@ export default function TeamPage() {
           );
         });
 
-        // 3. Pinned horizontal rail for 10 Core Members with hollow outline drift (Kilnfield scene:week)
+        // 3. Pinned horizontal rail for 10 Core Members with real 3D cylindrical ribbon + clipped outline parallax
         const wrap = weekWrapRef.current;
         const track = weekTrackRef.current;
         if (wrap && track) {
-          const bigLabels = gsap.utils.toArray<HTMLElement>('.kf-member-outline', track);
+          const cards = gsap.utils.toArray<HTMLElement>('.kf-member-card', track);
           const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 88);
 
-          const driftLabels = () => {
+          const drift3D = () => {
             const half = window.innerWidth / 2;
-            bigLabels.forEach((label) => {
-              const card = label.closest('.kf-member-card') as HTMLElement | null;
-              if (!card) return;
+            cards.forEach((card) => {
               const r = card.getBoundingClientRect();
               const center = r.left + r.width / 2;
               const norm = Math.max(-1.4, Math.min(1.4, (center - half) / half));
-              gsap.set(label, { x: norm * -34 });
+              const abs = Math.abs(norm);
+              const scale = 1 + 0.065 * Math.max(0, 1 - abs * 1.1);
+
+              gsap.set(card, {
+                rotateY: -norm * 14,
+                rotateX: -abs * 2.5,
+                rotateZ: norm * 2.2,
+                z: -abs * abs * 64 + 34,
+                y: abs * abs * 14,
+                scale,
+                zIndex: Math.round(100 - abs * 40),
+              });
+
+              const label = card.querySelector('.kf-member-outline');
+              if (label) {
+                gsap.set(label, { x: norm * -8 });
+              }
             });
           };
 
@@ -151,60 +264,120 @@ export default function TeamPage() {
             scrollTrigger: {
               trigger: wrap,
               start: 'top top',
-              end: () => `+=${Math.max(1100, getDistance())}`,
+              end: () => `+=${Math.max(1200, getDistance())}`,
               scrub: 0.75,
               pin: true,
               invalidateOnRefresh: true,
-              onUpdate: driftLabels,
-              onRefresh: driftLabels,
+              onUpdate: drift3D,
+              onRefresh: drift3D,
             },
           });
-          driftLabels();
+          drift3D();
         }
 
-        // 4. Faculty split inward names + center clip-path portrait unclip (Kilnfield scene:coaches)
-        gsap.utils.toArray<HTMLElement>('.kf-coach-row').forEach((row) => {
+        // 4. Faculty split outward-to-home names + 3D perspective portrait turn (zero overlap ever!)
+        gsap.utils.toArray<HTMLElement>('.kf-coach-row').forEach((row, i) => {
           const first = row.querySelector('.kf-coach-first');
           const last = row.querySelector('.kf-coach-last');
           const photo = row.querySelector('.kf-coach-photo');
+          const turnDir = i % 2 === 0 ? -24 : 24;
 
           if (first) {
             gsap.fromTo(
               first,
-              { x: 96 },
+              { x: -64, opacity: 0.35 },
               {
                 x: 0,
+                opacity: 1,
                 ease: 'none',
-                scrollTrigger: { trigger: row, start: 'top 90%', end: 'center 55%', scrub: 0.7 },
+                scrollTrigger: { trigger: row, start: 'top 95%', end: 'center 58%', scrub: 0.7 },
               },
             );
           }
           if (last) {
             gsap.fromTo(
               last,
-              { x: -96 },
+              { x: 64, opacity: 0.35 },
               {
                 x: 0,
+                opacity: 1,
                 ease: 'none',
-                scrollTrigger: { trigger: row, start: 'top 90%', end: 'center 55%', scrub: 0.7 },
+                scrollTrigger: { trigger: row, start: 'top 95%', end: 'center 58%', scrub: 0.7 },
               },
             );
           }
           if (photo) {
             gsap.fromTo(
               photo,
-              { clipPath: 'inset(0% 48% 0% 48% round 18px)' },
               {
+                rotateY: turnDir,
+                z: -56,
+                scale: 0.9,
+                clipPath: 'inset(0% 24% 0% 24% round 18px)',
+              },
+              {
+                rotateY: 0,
+                z: 0,
+                scale: 1,
                 clipPath: 'inset(0% 0% 0% 0% round 18px)',
                 ease: 'none',
-                scrollTrigger: { trigger: row, start: 'top 86%', end: 'center 52%', scrub: 0.7 },
+                scrollTrigger: { trigger: row, start: 'top 95%', end: 'center 58%', scrub: 0.7 },
               },
             );
           }
         });
       });
 
-      // Gentle entrance on Working Committee cards
+      // Mobile & tablet scroll choreography: dealing deck leaders + faculty shutter unclips
+      mm.add('(max-width: 1023px)', () => {
+        gsap.utils.toArray<HTMLElement>('.kf-leader-card').forEach((card, i) => {
+          const fromX = i % 2 === 0 ? -24 : 24;
+          const fromRot = i % 2 === 0 ? -3.4 : 3.4;
+          gsap.fromTo(
+            card,
+            { x: fromX, y: 28, rotate: fromRot, scale: 0.94 },
+            {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top 94%', end: 'top 54%', scrub: 0.6 },
+            },
+          );
+        });
+
+        gsap.utils.toArray<HTMLElement>('.kf-coach-row').forEach((row) => {
+          const photo = row.querySelector('.kf-coach-photo');
+          const heading = row.querySelector('h3');
+          if (heading) {
+            gsap.fromTo(
+              heading,
+              { x: -24, opacity: 0.5 },
+              {
+                x: 0,
+                opacity: 1,
+                ease: 'none',
+                scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 56%', scrub: 0.6 },
+              },
+            );
+          }
+          if (photo) {
+            gsap.fromTo(
+              photo,
+              { clipPath: 'inset(0% 42% 0% 42% round 14px)', scale: 0.92 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 14px)',
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 54%', scrub: 0.6 },
+              },
+            );
+          }
+        });
+      });
+
+      // Gentle entrance on Working Committee & Promises items
       gsap.from('.kf-wc-item', {
         y: 22,
         opacity: 0,
@@ -214,6 +387,88 @@ export default function TeamPage() {
         clearProps: 'transform,opacity',
         scrollTrigger: { trigger: '#working-committee', start: 'top 84%', once: true },
       });
+
+      // Kilnfield monumental 3-column spread ("WHAT IT COSTS" layout) fanning smoothly inward on scroll
+      const contribCards = gsap.utils.toArray<HTMLElement>('.kf-contrib-col');
+      if (contribCards.length === 3) {
+        const mmContrib = gsap.matchMedia();
+        mmContrib.add('(min-width: 1024px)', () => {
+          gsap.fromTo(
+            contribCards[0],
+            { x: -72, y: 48, rotate: -3.2, rotateY: 12 },
+            {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              rotateY: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: '#contributors', start: 'top 86%', end: 'center 52%', scrub: 0.65 },
+            },
+          );
+          gsap.fromTo(
+            contribCards[1],
+            { y: 60, scale: 0.96 },
+            {
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: '#contributors', start: 'top 86%', end: 'center 52%', scrub: 0.65 },
+            },
+          );
+          gsap.fromTo(
+            contribCards[2],
+            { x: 72, y: 48, rotate: 3.2, rotateY: -12 },
+            {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              rotateY: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: '#contributors', start: 'top 86%', end: 'center 52%', scrub: 0.65 },
+            },
+          );
+        });
+        mmContrib.add('(max-width: 1023px)', () => {
+          contribCards.forEach((card, i) => {
+            gsap.fromTo(
+              card,
+              { y: 36, x: i % 2 === 0 ? -16 : 16, opacity: 0.45 },
+              {
+                y: 0,
+                x: 0,
+                opacity: 1,
+                ease: 'none',
+                scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 56%', scrub: 0.6 },
+              },
+            );
+          });
+        });
+      }
+
+      // Kilnfield electric-orange black wipe reveal across every promise headline (alternating L->R / R->L)
+      gsap.utils.toArray<HTMLElement>('.kf-promise-row').forEach((row, i) => {
+        const wipe = row.querySelector<HTMLElement>('.kf-promise-wipe');
+        if (!wipe) return;
+        const fromRight = i % 2 === 1;
+        gsap.fromTo(
+          wipe,
+          {
+            clipPath: fromRight
+              ? 'inset(0% 0% 0% 100% round 4px)'
+              : 'inset(0% 100% 0% 0% round 4px)',
+          },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 4px)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: row,
+              start: 'top 86%',
+              end: 'center 46%',
+              scrub: 0.45,
+            },
+          },
+        );
+      });
     }, rootRef);
 
     return () => ctx.revert();
@@ -221,7 +476,7 @@ export default function TeamPage() {
 
   return (
     <div ref={rootRef} className="kf-surface overflow-x-clip bg-[#141414] text-[#ECE6D8]">
-      {/* 1. KILNFIELD OPENING + PANORAMIC FULL-TEAM HUDDLE (Uploaded Screenshot 4) */}
+      {/* 1. KILNFIELD OPENING + PANORAMIC FULL-TEAM HUDDLE */}
       <section
         id="team-opening"
         className="w-full bg-[#141414] pb-12 pt-8 text-[#ECE6D8] lg:pb-16 lg:pt-10"
@@ -238,10 +493,10 @@ export default function TeamPage() {
             </div>
 
             <div className="lg:col-span-9">
-              <h1 className="kf-open-rise max-w-[26ch] font-display text-[clamp(2rem,3.9vw,3.3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-[#ECE6D8]">
+              <h1 className="kf-open-rise max-w-[26ch] font-display text-[clamp(1.75rem,3.9vw,3.3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-[#ECE6D8]">
                 Sixteen named students, five faculty guides, and the working committee showing up every Saturday.
               </h1>
-              <div className="kf-open-rise mt-8 flex flex-wrap items-center gap-4">
+              <div className="kf-open-rise mt-6 flex flex-wrap items-center gap-4 sm:mt-8">
                 <a
                   href="#leaders"
                   className="kf-pill bg-[#FF4D1F] text-[#141414] hover:bg-[#E63E12]"
@@ -258,14 +513,14 @@ export default function TeamPage() {
             </div>
           </div>
 
-          <figure className="mt-8 lg:mt-10">
-            <div className="kf-huddle-frame h-[clamp(250px,46svh,440px)] w-full overflow-hidden rounded-[18px] bg-[#242422]">
+          <figure className="mt-7 sm:mt-8 lg:mt-10">
+            <div className="kf-huddle-frame aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[#242422] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(250px,46svh,440px)]">
               <img
                 src="/images/p34_x2850.webp"
                 alt="Full TCET-EWT 2026-27 volunteer cohort and faculty guides seated and standing together during orientation"
                 width={1200}
                 height={520}
-                className="kf-huddle-img h-full w-full object-cover object-[50%_28%] will-change-transform"
+                className="kf-huddle-img h-full w-full object-cover object-[50%_24%] will-change-transform"
               />
             </div>
             <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-label text-[13px] text-[#A7A194]">
@@ -282,11 +537,11 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* 2. SIX LEADERS IN THE CORE — ALTERNATING ORANGE / BLACK / CREAM CARDS (Uploaded Screenshot 1) */}
+      {/* 2. SIX LEADERS IN THE CORE — ALTERNATING ORANGE / BLACK / CREAM CARDS WITH DIRECT INSTAGRAM LINKS */}
       <section
         id="leaders"
         aria-labelledby="leaders-heading"
-        className="w-full bg-[#F6F3EC] py-20 text-[#141414] lg:py-28"
+        className="scroll-mt-24 w-full bg-[#F6F3EC] py-20 text-[#141414] lg:py-28"
       >
         <div className="spread">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -299,7 +554,7 @@ export default function TeamPage() {
               </h2>
             </div>
             <p className="max-w-[38ch] text-[16px] leading-relaxed text-[#5C5A55] lg:col-span-5 lg:justify-self-end">
-              Six managers running strategy, campus events, technical systems, socials, and Epiphany Vol. 8.1. Select any card to read their verbatim POV from pages 42 to 44.
+              Six managers running strategy, campus events, technical systems, socials, and Epiphany Vol. 8.1. Tap any portrait to read their POV, or tap IG to open their Instagram post.
             </p>
           </div>
 
@@ -311,20 +566,27 @@ export default function TeamPage() {
                 <article
                   key={person.slug}
                   className={cn(
-                    'kf-leader-card flex flex-col gap-3 rounded-[18px] p-5 pb-6 will-change-transform',
+                    'kf-leader-card touch-card-spring flex flex-col gap-3 rounded-[18px] p-5 pb-6 will-change-transform',
                     style.card,
                   )}
                 >
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <span className={cn('text-[14px] font-medium', style.muted)}>
                       {person.role} · {person.number}
                     </span>
-                    <SourceChip
-                      tone={style.chip}
-                      source={person.source}
-                      label="[IG]"
-                      epiphanyPage={person.epiphanyPage}
-                    />
+                    <a
+                      href={person.instagramUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${person.name}'s core reveal post on Instagram`}
+                      className={cn(
+                        'inline-flex min-h-[30px] items-center gap-1 rounded-full border px-2.5 font-mono-label text-[12px] font-medium transition-colors',
+                        style.igClass,
+                      )}
+                    >
+                      <span>IG</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+                    </a>
                   </div>
 
                   <h3 className="font-kf text-[clamp(1.6rem,2.3vw,2.05rem)] leading-[0.96] sm:min-h-[2.02em]">
@@ -370,9 +632,7 @@ export default function TeamPage() {
                   <p className={cn('pt-1 font-mono-label text-[13px]', style.muted)}>
                     {person.scheduleMeta}
                   </p>
-                  <p className="text-[15px] leading-snug">
-                    {person.summary}
-                  </p>
+                  <p className="text-[15px] leading-snug">{person.summary}</p>
 
                   <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
                     {person.tags.map((tag) => (
@@ -388,12 +648,12 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* 3. TEN CORE MEMBERS — PINNED HORIZONTAL RAIL WITH HOLLOW OUTLINE CODES (Uploaded Screenshot 2) */}
+      {/* 3. TEN CORE MEMBERS — 3D PERSPECTIVE PINNED RAIL WITH ROLE-MATCHED HOLLOW OUTLINE WORDS */}
       <section
         id="core-members"
         ref={weekWrapRef}
         aria-labelledby="members-heading"
-        className="w-full overflow-hidden bg-[#141414] py-16 text-[#ECE6D8] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pb-12 lg:pt-[96px]"
+        className="scroll-mt-24 w-full overflow-hidden bg-[#141414] py-14 text-[#ECE6D8] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pb-8 lg:pt-[82px]"
       >
         <div className="spread">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -408,33 +668,40 @@ export default function TeamPage() {
               </h2>
             </div>
             <p className="max-w-[38ch] text-[16px] leading-relaxed text-[#A7A194] lg:col-span-5 lg:justify-self-end">
-              Deputy heads and portfolio leads running documentation, creative, sponsorship, tech, culture, and logistics. Keep scrolling to glide across the roster.
+              Deputy heads and portfolio leads running records, visuals, partnerships, tech, culture, and logistics. Scroll or swipe to glide in 3D across the roster.
             </p>
           </div>
         </div>
 
-        <div className="mt-8 overflow-x-auto px-5 pb-4 lg:mt-8 lg:overflow-visible lg:px-11">
+        <div
+          ref={memberScrollRef}
+          className="kf-stage-3d rail-3d no-scrollbar mt-6 overflow-x-auto px-5 pb-10 pt-2 lg:mt-5 lg:overflow-visible lg:px-11 lg:pb-6 lg:pt-2"
+        >
           <div
             ref={weekTrackRef}
-            className="flex snap-x snap-mandatory gap-6 lg:w-max lg:snap-none lg:gap-7 lg:pr-24 will-change-transform"
+            className="kf-preserve-3d rail-3d-track flex snap-x snap-mandatory gap-7 lg:w-max lg:snap-none lg:gap-14 lg:pr-28 will-change-transform"
           >
             {CORE_MEMBERS.map((member, idx) => {
               const isEven = idx % 2 === 1;
               return (
                 <article
                   key={member.slug}
-                  className="kf-member-card relative grid w-[256px] shrink-0 snap-center content-start gap-2 pt-10 sm:w-[272px] lg:pt-12"
+                  className="kf-member-card kf-preserve-3d relative grid w-[268px] shrink-0 snap-center content-start gap-2 sm:w-[284px] lg:w-[290px] will-change-transform"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="kf-member-outline kf-outline pointer-events-none absolute -left-1 top-0 z-0 select-none text-[66px] leading-[0.8] lg:text-[84px] will-change-transform"
-                  >
-                    {member.bgCode}
-                  </span>
+                  <div className="relative h-[40px] w-full overflow-hidden px-3 sm:h-[42px] lg:h-[44px]">
+                    <span
+                      aria-hidden="true"
+                      className="kf-member-outline kf-outline-card pointer-events-none block select-none text-center text-[28px] leading-[1.1] sm:text-[32px] lg:text-[35px] will-change-transform"
+                    >
+                      {member.bgCode}
+                    </span>
+                  </div>
 
                   <div
+                    onMouseMove={(e) => applyTilt3D(e, 7, 14)}
+                    onMouseLeave={resetTilt3D}
                     className={cn(
-                      'relative z-10 w-full overflow-hidden rounded-[18px]',
+                      'kf-tilt-3d relative z-10 w-full overflow-hidden rounded-[18px] shadow-[0_28px_60px_rgba(0,0,0,0.52)] hover:shadow-[0_38px_72px_rgba(0,0,0,0.65)]',
                       isEven ? 'aspect-square' : 'aspect-[4/5]',
                       MEMBER_SLOT_BG[member.photoTone] ?? 'bg-[#242422]',
                     )}
@@ -446,7 +713,7 @@ export default function TeamPage() {
                       height={640}
                       loading="lazy"
                       className={cn(
-                        'h-full w-full object-cover',
+                        'h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]',
                         isEven ? 'object-[50%_22%]' : 'object-top',
                       )}
                     />
@@ -456,7 +723,16 @@ export default function TeamPage() {
                     <span className="font-mono-label text-[13px] font-medium text-[#FF4D1F]">
                       {member.number} · {member.deskLabel}
                     </span>
-                    <SourceChip tone="dark" source={member.source} label="[IG]" />
+                    <a
+                      href={member.instagramUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${member.name}'s core reveal post on Instagram`}
+                      className="inline-flex min-h-[28px] items-center gap-0.5 rounded-full border border-[#ECE6D8]/25 bg-[#ECE6D8]/10 px-2 font-mono-label text-[12px] text-[#ECE6D8] transition-colors hover:border-[#FF4D1F] hover:bg-[#FF4D1F] hover:text-[#141414]"
+                    >
+                      <span>IG</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
+                    </a>
                   </div>
                   <h3 className="relative z-10 font-kf text-[22px] leading-[0.98] text-[#ECE6D8]">
                     {member.name}
@@ -474,11 +750,11 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* 4. TEACHERS & FACULTY — SPLIT NAMES + CENTER PORTRAIT UNCLIP (Uploaded Screenshot 3) */}
+      {/* 4. TEACHERS & FACULTY — STAGGERED LEFT/RIGHT SPLIT NAMES + CENTER PORTRAIT UNCLIP */}
       <section
         id="faculty"
         aria-labelledby="faculty-heading"
-        className="w-full border-t border-[#A7A194]/25 bg-[#141414] py-20 text-[#ECE6D8] lg:py-28"
+        className="scroll-mt-24 w-full border-t border-[#A7A194]/25 bg-[#141414] py-20 text-[#ECE6D8] lg:py-28"
       >
         <div className="spread">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -501,81 +777,89 @@ export default function TeamPage() {
             {FACULTY_PROFILES.map((teacher) => (
               <article
                 key={teacher.slug}
-                className="kf-coach-row grid items-center gap-x-6 gap-y-5 border-b border-[#A7A194]/30 py-10 lg:grid-cols-[1fr_auto_1fr] lg:py-14"
+                className="kf-coach-row flex flex-col gap-6 border-b border-[#A7A194]/30 py-10 lg:py-14"
               >
-                <div className="hidden lg:flex lg:justify-end">
-                  <span className="kf-coach-first font-kf text-[clamp(2.5rem,4.4vw,4.25rem)] leading-[0.9] text-[#ECE6D8] will-change-transform">
+                {/* Unified asymmetric lockup so names and portrait NEVER collide at any width */}
+                <div
+                  className={cn(
+                    'kf-stage-3d flex items-center justify-between gap-4 lg:justify-center lg:gap-10 xl:gap-12',
+                    teacher.offsetClass,
+                  )}
+                >
+                  <span className="kf-coach-first hidden whitespace-nowrap font-kf text-[clamp(1.85rem,3.6vw,3.75rem)] leading-[0.92] text-[#ECE6D8] will-change-transform lg:inline-block">
                     {teacher.firstName}
                   </span>
-                </div>
 
-                <div className="flex items-center justify-between gap-4 lg:block">
-                  <div className="lg:hidden">
-                    <h3 className="font-kf text-[clamp(1.75rem,7vw,2.6rem)] leading-[0.94] text-[#ECE6D8]">
-                      {teacher.firstName}
-                      <br />
-                      {teacher.lastName}
-                    </h3>
+                  <h3 className="font-kf text-[clamp(1.75rem,7vw,2.6rem)] leading-[0.94] text-[#ECE6D8] lg:hidden">
+                    {teacher.firstName}
+                    <br />
+                    {teacher.lastName}
+                  </h3>
+
+                  <div className="kf-coach-photo shrink-0 will-change-transform">
+                    <div
+                      onMouseMove={(e) => applyTilt3D(e, 9, 18)}
+                      onMouseLeave={resetTilt3D}
+                      className="kf-tilt-3d aspect-[4/5] w-[104px] overflow-hidden rounded-[14px] bg-[#242422] shadow-[0_24px_48px_rgba(0,0,0,0.45)] lg:w-[196px] lg:rounded-[18px]"
+                    >
+                      {teacher.image ? (
+                        <img
+                          src={teacher.image}
+                          alt={`${teacher.fullName}, ${teacher.role}`}
+                          width={196}
+                          height={245}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-[50%_18%]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-[#232321] text-[#ECE6D8]">
+                          <span className="font-kf text-[34px] text-[#FF4D1F] lg:text-[52px]">
+                            {teacher.monogram}
+                          </span>
+                          <span className="mt-2 font-mono-label text-[13px] text-[#A7A194]">
+                            p.{teacher.epiphanyPage}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="kf-coach-photo aspect-[4/5] w-[104px] shrink-0 overflow-hidden rounded-[14px] bg-[#242422] lg:w-[200px] lg:rounded-[18px]">
-                    {teacher.image ? (
-                      <img
-                        src={teacher.image}
-                        alt={`${teacher.fullName}, ${teacher.role}`}
-                        width={200}
-                        height={250}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-[50%_18%]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-[#232321] text-[#ECE6D8]">
-                        <span className="font-kf text-[34px] text-[#FF4D1F] lg:text-[52px]">
-                          {teacher.monogram}
-                        </span>
-                        <span className="mt-2 font-mono-label text-[13px] text-[#A7A194]">
-                          p.{teacher.epiphanyPage}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="hidden lg:flex lg:justify-start">
-                  <span className="kf-coach-last font-kf text-[clamp(2.5rem,4.4vw,4.25rem)] leading-[0.9] text-[#ECE6D8] will-change-transform">
+                  <span className="kf-coach-last hidden whitespace-nowrap font-kf text-[clamp(1.85rem,3.6vw,3.75rem)] leading-[0.92] text-[#ECE6D8] will-change-transform lg:inline-block">
                     {teacher.lastName}
                   </span>
                 </div>
 
-                <p className="text-[14px] leading-relaxed text-[#A7A194] lg:col-span-2 lg:max-w-[44ch]">
-                  <span className="font-medium text-[#ECE6D8]">{teacher.fullName}</span> · {teacher.role}{' '}
-                  <SourceChip
-                    tone="dark"
-                    source={teacher.source}
-                    label={`[p.${teacher.epiphanyPage}]`}
-                    epiphanyPage={teacher.epiphanyPage}
-                  />
-                </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+                  <p className="text-[14px] leading-relaxed text-[#A7A194] sm:max-w-[44ch]">
+                    <span className="font-medium text-[#ECE6D8]">{teacher.fullName}</span> · {teacher.role}{' '}
+                    <SourceChip
+                      tone="dark"
+                      source={teacher.source}
+                      label={`[p.${teacher.epiphanyPage}]`}
+                      epiphanyPage={teacher.epiphanyPage}
+                    />
+                  </p>
 
-                <blockquote className="text-[15px] leading-relaxed text-[#ECE6D8] lg:justify-self-end lg:max-w-[38ch] lg:text-right">
-                  &ldquo;{teacher.quote}&rdquo;
-                </blockquote>
+                  <blockquote className="text-[15px] leading-relaxed text-[#ECE6D8] sm:max-w-[40ch] sm:text-right">
+                    &ldquo;{teacher.quote}&rdquo;
+                  </blockquote>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. WORKING COMMITTEE — ELECTRIC ORANGE BAND */}
+      {/* 5. WORKING COMMITTEE — ELECTRIC ORANGE BAND + FULL CONTRIBUTORS DIRECTORY */}
       <section
         id="working-committee"
         aria-labelledby="wc-heading"
-        className="w-full bg-[#FF4D1F] py-20 text-[#141414] lg:py-28"
+        className="scroll-mt-24 w-full bg-[#FF4D1F] py-20 text-[#141414] lg:py-28"
       >
         <div className="spread">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="font-mono-label text-[13px] font-medium text-[#141414]/80">
+              <p className="font-mono-label text-[13px] font-semibold text-[#141414]/85">
                 Behind every drive &amp; issue
               </p>
               <h2
@@ -587,22 +871,22 @@ export default function TeamPage() {
                 committee
               </h2>
             </div>
-            <p className="max-w-[40ch] text-[16px] leading-relaxed text-[#141414]/90 lg:col-span-5 lg:justify-self-end">
-              Student editors, weekend volunteers, Pen &amp; Pixel contributors, and stage performers who turn plans into Saturdays.
+            <p className="max-w-[42ch] text-[16px] leading-relaxed text-[#141414]/90 lg:col-span-5 lg:justify-self-end">
+              Beyond the 16 core roles, a full working committee of student writers, designers, school volunteers, street-play actors, and Bhajan Sandhya singers powers every TCET-EWT drive.
             </p>
           </div>
 
           <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-start">
-            {/* Editorial team portraits from Epiphany p.46 */}
+            {/* Editorial team portraits + cohort card */}
             <div className="lg:col-span-7">
-              <p className="font-mono-label text-[13px] font-medium text-[#141414]/80">
-                Editorial team · Printed in Epiphany Vol. 8.1 p.46
+              <p className="font-mono-label text-[13px] font-semibold text-[#141414]/85">
+                Editorial team · Led by Magazine Head Bhumi Sodagara (Core leader above) · Epiphany p.46
               </p>
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {WORKING_COMMITTEE_EDITORS.map((editor) => (
                   <figure
                     key={editor.name}
-                    className="kf-wc-item flex flex-col overflow-hidden rounded-[18px] bg-[#141414] p-3 text-[#ECE6D8]"
+                    className="kf-wc-item touch-card-spring flex flex-col overflow-hidden rounded-[18px] bg-[#141414] p-3 text-[#ECE6D8]"
                   >
                     <div className="aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-[#242422]">
                       <img
@@ -623,11 +907,59 @@ export default function TeamPage() {
                   </figure>
                 ))}
               </div>
+
+              {/* Cohort card representing all working-committee volunteers photographed on p.34 */}
+              <Link
+                to="/epiphany?page=34"
+                className="kf-wc-item group mt-5 grid overflow-hidden rounded-[18px] bg-[#141414] text-[#ECE6D8] sm:grid-cols-12"
+              >
+                <div className="aspect-[16/9] overflow-hidden bg-[#242422] sm:col-span-5 sm:aspect-auto">
+                  <img
+                    src="/images/p34_x2850.webp"
+                    alt="Working committee volunteers and faculty at TCET-EWT orientation"
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[50%_24%] transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex flex-col justify-center p-5 sm:col-span-7">
+                  <span className="font-mono-label text-[13px] text-[#FF4D1F]">
+                    Full cohort · Epiphany p.34 &amp; p.41
+                  </span>
+                  <p className="mt-2 font-kf text-[20px] leading-tight text-[#ECE6D8]">
+                    Every Saturday volunteer &amp; eight singers
+                  </p>
+                  <p className="mt-2 text-[14px] leading-snug text-[#A7A194]">
+                    See the entire orientation room on p.34 and our Gateway of India Bhajan Sandhya group on p.41.
+                  </p>
+                </div>
+              </Link>
+
+              {/* Additional real working committee photographs across drives */}
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {workingCommitteeGallery.map((shot) => (
+                  <figure
+                    key={shot.src}
+                    className="kf-wc-item overflow-hidden rounded-[14px] bg-[#141414] p-2 text-[#ECE6D8]"
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden rounded-[9px] bg-[#242422]">
+                      <img
+                        src={shot.src}
+                        alt={shot.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-[1.04]"
+                      />
+                    </div>
+                    <figcaption className="mt-2 px-1 pb-0.5 font-mono-label text-[12px] text-[#ECE6D8]/85">
+                      {shot.label}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
 
             {/* 4 Working Committee volunteer crews */}
             <div className="lg:col-span-5">
-              <p className="font-mono-label text-[13px] font-medium text-[#141414]/80">
+              <p className="font-mono-label text-[13px] font-semibold text-[#141414]/85">
                 Four open volunteer crews
               </p>
               <ol className="mt-5 divide-y divide-[#141414]/25 border-y border-[#141414]/25">
@@ -649,14 +981,291 @@ export default function TeamPage() {
               </ol>
 
               <div className="mt-7">
-                <Link
-                  to="/join"
+                <a
+                  href="#join-team"
                   className="kf-pill bg-[#141414] text-[#ECE6D8] hover:bg-[#2A2A28]"
                 >
                   Join the working committee →
-                </Link>
+                </a>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5B. KILNFIELD MONUMENTAL 3-COLUMN "PRINTED CREDITS" BAND (ORANGE / BLACK / CREAM) */}
+      <section
+        id="contributors"
+        aria-labelledby="contributors-heading"
+        className="w-full overflow-x-clip bg-[#141414] pb-0 pt-20 text-[#ECE6D8] lg:pt-28"
+      >
+        <div className="spread pb-14 lg:pb-16">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <h2
+              id="contributors-heading"
+              className="font-kf text-[clamp(2.5rem,5.8vw,4.9rem)] leading-[0.88] text-[#ECE6D8] lg:col-span-7"
+            >
+              Printed
+              <br />
+              credits
+            </h2>
+            <p className="max-w-[38ch] text-[16px] leading-relaxed text-[#A7A194] lg:col-span-5 lg:justify-self-end">
+              Selected editors, student essayists, poster makers, and faculty authors published in Epiphany Vol. 8.1.
+            </p>
+          </div>
+        </div>
+
+        <div className="kf-stage-3d grid w-full grid-cols-1 gap-4 px-5 pb-16 sm:px-8 lg:grid-cols-3 lg:gap-0 lg:px-0 lg:pb-0">
+          {contributorColumns.map((col) => {
+            const isOrange = col.tone === 'orange';
+            const isCream = col.tone === 'cream';
+            const bgClass = isOrange
+              ? 'bg-[#FF4D1F] text-[#141414]'
+              : isCream
+                ? 'bg-[#ECE6D8] text-[#141414]'
+                : 'bg-[#141414] text-[#ECE6D8] border border-[#ECE6D8]/12 lg:border-y lg:border-x-0';
+            const eyebrowClass = isOrange
+              ? 'text-[#141414]/85'
+              : isCream
+                ? 'text-[#5C5A55]'
+                : 'text-[#ECE6D8]/80';
+            const ruleClass = isOrange
+              ? 'border-[#141414]/35'
+              : isCream
+                ? 'border-[#141414]/25'
+                : 'border-[#ECE6D8]/22';
+            const subClass = isOrange
+              ? 'text-[#141414]/80'
+              : isCream
+                ? 'text-[#5C5A55]'
+                : 'text-[#A7A194]';
+
+            return (
+              <article
+                key={col.id}
+                className={cn(
+                  'kf-contrib-col flex flex-col justify-start rounded-[6px] px-6 py-8 sm:px-8 sm:py-10 lg:min-h-[540px] lg:rounded-none lg:px-10 lg:py-12 will-change-transform',
+                  bgClass,
+                )}
+              >
+                <div>
+                  <p className={cn('text-[14px] font-semibold tracking-[-0.01em]', eyebrowClass)}>
+                    {col.eyebrow}
+                  </p>
+                </div>
+
+                <div className="mt-10 lg:mt-24">
+                  <div className="flex items-baseline gap-3 pb-6">
+                    <span className="font-kf text-[clamp(3.6rem,6.2vw,5.4rem)] leading-[0.86] tabular-nums">
+                      {col.count}
+                    </span>
+                    <span className={cn('text-[15px] font-medium', eyebrowClass)}>
+                      {col.unit}
+                    </span>
+                  </div>
+
+                  <ul className={cn('divide-y border-t', ruleClass, isOrange ? 'divide-[#141414]/35' : isCream ? 'divide-[#141414]/25' : 'divide-[#ECE6D8]/22')}>
+                    {col.items.map((person) => (
+                      <li key={person.name} className="py-3.5">
+                        <p className="text-[15.5px] font-semibold leading-tight">
+                          {person.name}
+                        </p>
+                        <p className={cn('mt-1 text-[13.5px] leading-snug', subClass)}>
+                          {person.role}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. KILNFIELD "FROM THE TOUCHLINE" INFINITE MARQUEE OF VERBATIM VOICES */}
+      <section
+        id="voices"
+        aria-labelledby="voices-heading"
+        className="w-full overflow-hidden bg-[#F6F3EC] py-20 text-[#141414] lg:py-24"
+      >
+        <div className="spread">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2
+              id="voices-heading"
+              className="font-kf text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[0.9] text-[#141414]"
+            >
+              Voices from
+              <br />
+              the chapter
+            </h2>
+            <p className="max-w-[36ch] text-[15px] leading-relaxed text-[#5C5A55]">
+              Verbatim reflections from all six managers and three faculty mentors printed in Epiphany Vol. 8.1. Hover or focus to pause.
+            </p>
+          </div>
+        </div>
+
+        <div className="kf-marquee-wrap mt-12 overflow-hidden">
+          <ul className="kf-marquee-track gap-5 pr-5">
+            {[...MARQUEE_VOICES, ...MARQUEE_VOICES].map((v, idx) => (
+              <li
+                key={`${v.who}-${idx}`}
+                aria-hidden={idx >= MARQUEE_VOICES.length}
+                className="flex w-[310px] shrink-0 flex-col justify-between rounded-[18px] bg-[#141414] p-6 text-[#ECE6D8] sm:w-[370px]"
+              >
+                <blockquote className="font-display text-[19px] leading-[1.35]">
+                  &ldquo;{v.quote}&rdquo;
+                </blockquote>
+                <div className="mt-6 border-t border-[#ECE6D8]/15 pt-4">
+                  <p className="font-kf text-[16px] text-[#ECE6D8]">{v.who}</p>
+                  <p className="mt-0.5 font-mono-label text-[12px] text-[#FF4D1F]">{v.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 7. KILNFIELD ELECTRIC-ORANGE "FOUR PROMISES" — FULL EDGE-TO-EDGE BLACK SCROLL-WIPE */}
+      <section
+        id="commitments"
+        aria-labelledby="commitments-heading"
+        className="w-full overflow-x-clip bg-[#FF4D1F] py-20 text-[#141414] lg:py-28"
+      >
+        <div className="w-full px-4 sm:px-8 lg:px-10">
+          <div className="grid gap-6 pb-10 lg:grid-cols-12 lg:items-end lg:pb-14">
+            <h2
+              id="commitments-heading"
+              className="font-kf text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[0.9] text-[#141414] lg:col-span-7"
+            >
+              Four
+              <br />
+              promises
+            </h2>
+            <p className="max-w-[38ch] text-[16px] leading-relaxed text-[#141414]/90 lg:col-span-5 lg:justify-self-end">
+              How TCET-EWT runs every odd and even semester under the UGC Lifelong Learning &amp; Extension mandate.
+            </p>
+          </div>
+
+          <ol className="divide-y divide-[#141414] border-y border-[#141414]">
+            {CHAPTER_PROMISES.map((item) => (
+              <li
+                key={item.headline}
+                className="kf-promise-row py-8 sm:py-10 lg:py-12"
+              >
+                <div className="relative inline-block max-w-full align-top">
+                  {/* Base layer: giant edge-to-edge black headline directly on orange */}
+                  <p className="font-kf px-2 py-2 text-[clamp(1.85rem,5.4vw,5.4rem)] leading-[0.86] tracking-[-0.045em] text-[#141414] sm:whitespace-nowrap sm:px-3.5 sm:py-2.5">
+                    {item.headline}
+                  </p>
+                  {/* Scroll-wiped overlay: solid black band inverting letters to cream */}
+                  <p
+                    aria-hidden="true"
+                    className="kf-promise-wipe pointer-events-none absolute inset-0 rounded-[4px] bg-[#141414] px-2 py-2 font-kf text-[clamp(1.85rem,5.4vw,5.4rem)] leading-[0.86] tracking-[-0.045em] text-[#ECE6D8] sm:whitespace-nowrap sm:px-3.5 sm:py-2.5"
+                  >
+                    {item.headline}
+                  </p>
+                </div>
+
+                <p className="mt-5 max-w-[36ch] text-[15px] leading-snug text-[#141414]/90 sm:ml-auto lg:mr-[14%]">
+                  {item.detail}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 8. "VOLUNTEERS ASK" FAQ ACCORDION */}
+      <section
+        id="faq"
+        aria-labelledby="faq-heading"
+        className="w-full bg-[#ECE6D8] py-20 text-[#141414] lg:py-28"
+      >
+        <div className="spread grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div className="min-w-0 lg:col-span-5">
+            <h2
+              id="faq-heading"
+              className="font-kf text-[clamp(1.9rem,3.1vw,2.85rem)] leading-[0.96] break-words text-[#141414]"
+            >
+              Volunteers
+              <br />
+              ask
+            </h2>
+            <p className="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-[#5C5A55]">
+              Straight answers on joining the working committee, Saturday timings, credits, and writing for Epiphany.
+            </p>
+          </div>
+
+          <div className="min-w-0 divide-y divide-[#141414]/20 border-y border-[#141414]/20 lg:col-span-7">
+            {VOLUNTEER_FAQS.map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-[18px] font-medium leading-snug text-[#141414] marker:hidden">
+                  <span>{item.q}</span>
+                  <span
+                    aria-hidden="true"
+                    className="faq-plus flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#141414]/25 transition-transform duration-200"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2} />
+                  </span>
+                </summary>
+                <p className="mt-3 max-w-[60ch] pr-10 text-[15.5px] leading-relaxed text-[#5C5A55]">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. KILNFIELD GIANT 3-ROW KINETIC MARQUEE CTA + QUICK 5-FIELD JOIN */}
+      <section
+        id="join-team"
+        aria-labelledby="join-team-heading"
+        className="w-full overflow-hidden bg-[#141414] pb-20 pt-16 text-[#ECE6D8] lg:pb-28 lg:pt-24"
+      >
+        <h2 id="join-team-heading" className="sr-only">
+          Join TCET-EWT Students&apos; Chapter
+        </h2>
+
+        <div aria-hidden="true" className="select-none space-y-1 overflow-hidden border-b border-[#A7A194]/20 pb-12 lg:pb-16">
+          <div className="kf-cta-marquee kf-cta-row-a font-kf text-[clamp(2.8rem,7.8vw,6.8rem)] leading-[0.9] text-[#ECE6D8]">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="pr-10">Show up Saturday.</span>
+            ))}
+          </div>
+          <div className="kf-cta-marquee kf-cta-row-b font-kf text-[clamp(2.8rem,7.8vw,6.8rem)] leading-[0.9] text-[#FF4D1F]">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="pr-10">Write for Epiphany.</span>
+            ))}
+          </div>
+          <div className="kf-cta-marquee kf-cta-row-c font-kf text-[clamp(2.8rem,7.8vw,6.8rem)] leading-[0.9] text-[#ECE6D8]">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="pr-10">Own the journey.</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="spread mt-12 grid gap-6 border-t border-[#ECE6D8]/12 pt-10 md:grid-cols-3 md:items-start">
+          <div>
+            <p className="font-mono-label text-[13px] text-[#FF4D1F]">The campus desk</p>
+            <p className="mt-2 text-[15.5px] leading-relaxed text-[#ECE6D8]">
+              A Block, Thakur Educational Campus, Kandivali East, Mumbai 400101
+            </p>
+          </div>
+          <div>
+            <p className="font-mono-label text-[13px] text-[#FF4D1F]">Active cycle</p>
+            <p className="mt-2 text-[15.5px] leading-relaxed text-[#A7A194]">
+              Odd &amp; Even Semesters · {snapshot.site.volume}
+            </p>
+          </div>
+          <div className="md:justify-self-end">
+            <a
+              href="#contact"
+              className="kf-pill bg-[#FF4D1F] text-[#141414] hover:bg-[#E63E12]"
+            >
+              Join in five fields ↓
+            </a>
           </div>
         </div>
       </section>

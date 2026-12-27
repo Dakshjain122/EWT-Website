@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getSafePublicImage, safeParseJson } from '../src/lib/utils';
+import { applySnapshot, loadDraft, resetSnapshot } from '../src/lib/snapshot-loader';
+import { FALLBACK_SNAPSHOT } from '../src/data/snapshot';
 
 describe('consent-gated image whitelist', () => {
   it('allows verified real Epiphany assets', () => {
@@ -38,6 +40,13 @@ describe('consent-gated image whitelist', () => {
     expect(getSafePublicImage(undefined)).toBeNull();
     expect(getSafePublicImage('')).toBeNull();
   });
+
+  it('allows admin-uploaded WebP data URLs but blocks other data schemes', () => {
+    const webp = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4';
+    expect(getSafePublicImage(webp)).toBe(webp);
+    expect(getSafePublicImage('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull();
+    expect(getSafePublicImage('data:text/html;base64,PGgxPg==')).toBeNull();
+  });
 });
 
 describe('safe storage parsing', () => {
@@ -57,5 +66,32 @@ describe('safe storage parsing', () => {
     });
     expect(() => getSafePublicImage('/images/hero-editorial.webp')).not.toThrow();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('admin draft snapshot', () => {
+  it('validates, persists edits, and resets back to the published snapshot', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => void store.set(key, value),
+      },
+    });
+    try {
+      expect(loadDraft()).toBeNull();
+      const edited = {
+        ...FALLBACK_SNAPSHOT,
+        site: { ...FALLBACK_SNAPSHOT.site, tagline: 'Edited tagline' },
+      };
+      expect(applySnapshot(edited)).toEqual({ ok: true });
+      expect(loadDraft()?.site.tagline).toBe('Edited tagline');
+      expect(applySnapshot({ broken: true }).ok).toBe(false);
+      const fresh = await resetSnapshot();
+      expect(loadDraft()).toBeNull();
+      expect(fresh.site.tagline).toBe(FALLBACK_SNAPSHOT.site.tagline);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

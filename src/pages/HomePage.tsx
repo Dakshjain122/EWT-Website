@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { JoinForm } from '@/components/JoinForm';
+import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
 import { SourceChip } from '@/components/SourceChip';
 import { cn } from '@/lib/utils';
 
@@ -61,11 +61,11 @@ const FOCUS_CARDS = [
   },
   {
     title: 'Art and livelihoods',
-    body: 'Ganesha sketching with Save Art Foundation and handmade rakhis with Seva Vivek.',
-    img: '/images/p39_x2888.webp',
-    alt: 'Save Art Foundation volunteers and students holding Ganesha drawings',
+    body: 'Handmade rakhis with Seva Vivek and Ganesha sketching with Save Art Foundation.',
+    img: '/images/p37_x2873.webp',
+    alt: 'TCET volunteers browsing handmade rakhis at the Seva Vivek lobby stall',
     mask: 'cutout-qtr-tr',
-    to: '/stories/save-art-foundation',
+    to: '/stories/rakhi-stall',
   },
   {
     title: 'City and campus',
@@ -135,6 +135,7 @@ interface TeamSpotlightItem {
   alt: string;
   mask: string;
   dot: string;
+  to: string;
   imgClass?: string;
   lightFrame?: boolean;
 }
@@ -147,6 +148,7 @@ const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
     alt: 'Dr. Nidhi Tiwari, TCET-EWT Programme Officer and Assistant Professor',
     mask: 'cutout-circle',
     dot: 'bg-orchid-chip',
+    to: '/team#faculty',
     imgClass: 'object-cover object-[50%_16%]',
   },
   {
@@ -156,6 +158,7 @@ const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
     alt: 'Mr. Mahesh Biradar, TCET-EWT Programme Officer and Assistant Professor',
     mask: 'cutout-qtr-tl',
     dot: 'bg-sky-chip',
+    to: '/team#faculty',
     imgClass: 'object-cover object-[50%_18%]',
     lightFrame: true,
   },
@@ -166,6 +169,7 @@ const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
     alt: 'Soumili Das, TCET-EWT President 2026-27 official Instagram reveal card',
     mask: 'cutout-qtr-tr',
     dot: 'bg-coral',
+    to: '/team#leaders',
     imgClass: 'object-cover object-center',
   },
   {
@@ -175,6 +179,7 @@ const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
     alt: 'Harsh Singh, TCET-EWT Vice President 2026-27 official Instagram reveal card',
     mask: 'cutout-arch',
     dot: 'bg-mustard',
+    to: '/team#leaders',
     imgClass: 'object-cover object-center',
   },
 ];
@@ -186,7 +191,7 @@ const FRAME_GALLERY = [
   { src: '/images/p38_swachhata_2.webp', label: 'Swachhata slides', meta: 'p.38', to: '/stories/swachhata-pakhwada' },
   { src: '/images/p40_x2892.webp', label: 'TSDW street play', meta: 'p.40', to: '/stories/awareness' },
   { src: '/images/p35_x2858.webp', label: 'Alphabet notebooks', meta: 'p.35', to: '/stories/school-visits' },
-  { src: '/images/p39_x2888.webp', label: 'Save Art Foundation', meta: 'p.39', to: '/stories/save-art-foundation' },
+  { src: '/images/p34_x2851.webp', label: 'Orientation cohort', meta: 'p.34', to: '/stories/orientation' },
 ] as const;
 
 const LEDGER_ROWS = [
@@ -236,6 +241,28 @@ export default function HomePage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackWrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const teamRailRef = useRef<HTMLUListElement>(null);
+  const framesScrollRef = useRef<HTMLDivElement>(null);
+
+  // Mobile 3D perspective carousel physics for horizontal snap rails
+  useMobileRibbon3D(teamRailRef, {
+    itemSelector: '.team-rail-card',
+    arcY: 14,
+    depthZ: 28,
+    tiltY: 11,
+    tiltZ: 2.4,
+    centerScale: 0.04,
+    maxWidth: 1024,
+  });
+  useMobileRibbon3D(framesScrollRef, {
+    itemSelector: '.wave-card',
+    arcY: 22,
+    depthZ: 34,
+    tiltY: 13,
+    tiltZ: 4.2,
+    centerScale: 0.045,
+    maxWidth: 1024,
+  });
 
   usePageMeta(
     'The Open Book',
@@ -380,6 +407,50 @@ export default function HomePage() {
         }
       });
 
+      // Mobile & tablet tuned scroll choreography (doors swing, 2x2 focus fan-out)
+      mm.add('(max-width: 1023px)', () => {
+        gsap.fromTo(
+          '.door-left',
+          { x: 34, rotate: -3.5, scale: 0.95 },
+          {
+            x: 0,
+            rotate: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: '.door-left', start: 'top 92%', end: 'top 42%', scrub: 0.6 },
+          },
+        );
+        gsap.fromTo(
+          '.door-right',
+          { x: -34, rotate: 3.5, scale: 0.95 },
+          {
+            x: 0,
+            rotate: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: '.door-right', start: 'top 92%', end: 'top 42%', scrub: 0.6 },
+          },
+        );
+
+        const cards = gsap.utils.toArray<HTMLElement>('.deal-card');
+        cards.forEach((card, i) => {
+          const fromX = i % 2 === 0 ? -24 : 24;
+          const fromRot = i % 2 === 0 ? -5 : 5;
+          gsap.fromTo(
+            card,
+            { x: fromX, y: 26, rotate: fromRot, scale: 0.92 },
+            {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 58%', scrub: 0.55 },
+            },
+          );
+        });
+      });
+
       // 6. Floating espresso shapes + rising giant coral arch
       gsap.to('.record-dot-a', {
         y: -50,
@@ -393,16 +464,6 @@ export default function HomePage() {
         ease: 'none',
         scrollTrigger: { trigger: '#records', start: 'top bottom', end: 'bottom top', scrub: 0.8 },
       });
-      gsap.fromTo(
-        '.coral-arch-panel',
-        { scale: 0.94, y: 40 },
-        {
-          scale: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: { trigger: '#contact', start: 'top 90%', end: 'top 35%', scrub: 0.7 },
-        },
-      );
 
       // Gentle entrance on remaining editorial sections
       gsap.utils.toArray<HTMLElement>('.reveal-band').forEach((el) => {
@@ -430,7 +491,7 @@ export default function HomePage() {
   return (
     <div ref={rootRef} className="overflow-x-clip bg-cream text-espresso">
       {/* 1. OPENING HERO + RISING ARCH PHOTO + 4-STEP ROW */}
-      <section id="opening" aria-labelledby="hero-title" className="relative pt-10 lg:pt-14">
+      <section id="opening" aria-labelledby="hero-title" className="relative pt-5 sm:pt-10 lg:pt-14">
         {/* Flat playful matte geometric confetti framing the headline (zero glows, zero gradients) */}
         <div aria-hidden="true" className="pointer-events-none hidden md:block">
           <span className="confetti-a absolute left-[7%] top-[76px] h-14 w-14 rounded-full bg-mustard/90 will-change-transform" />
@@ -446,55 +507,55 @@ export default function HomePage() {
         <div className="spread relative z-10 text-center">
           <h1
             id="hero-title"
-            className="hero-stagger mx-auto max-w-[20ch] font-display text-[clamp(2.75rem,5.7vw,4.75rem)] font-medium leading-[1.03] tracking-[-0.035em] text-espresso"
+            className="hero-stagger mx-auto max-w-[20ch] font-display text-[clamp(2rem,8.6vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-espresso lg:leading-[1.03]"
           >
             Warm, steady, real.{' '}
             <br />
             Work that shows up.
           </h1>
-          <p className="hero-stagger mx-auto mt-6 max-w-[52ch] text-[17px] leading-[1.55] text-ink-2">
+          <p className="hero-stagger mx-auto mt-4 max-w-[52ch] text-[15.5px] leading-[1.52] text-ink-2 sm:mt-6 sm:text-[17px] sm:leading-[1.55]">
             TCET-EWT Students' Chapter in Kandivali East, Mumbai. Weekend school visits, campus drives, and all 50 pages of Epiphany Vol. 8.1.
           </p>
-          <div className="hero-stagger mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a href="#contact" className="btn-arch">
+          <div className="hero-stagger mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3">
+            <a href="#contact" className="btn-arch !min-h-[48px] !px-5 text-[14.5px] sm:!min-h-[52px] sm:!px-[26px] sm:text-[15px]">
               Give one Saturday
             </a>
-            <Link to="/epiphany" className="btn-arch-inv">
+            <Link to="/epiphany" className="btn-arch-inv !min-h-[48px] !px-5 text-[14.5px] sm:!min-h-[52px] sm:!px-[26px] sm:text-[15px]">
               Read Epiphany 8.1
             </Link>
           </div>
         </div>
 
         {/* Giant curved hero photograph rising across the bottom of the opening screen */}
-        <div className="spread relative z-10 mt-12 lg:mt-14">
-          <div className="hero-arch-frame cutout-hero aspect-[16/9] w-full max-h-[580px] will-change-transform">
+        <div className="spread relative z-10 mt-7 sm:mt-12 lg:mt-14">
+          <div className="hero-arch-frame cutout-hero aspect-[16/10] w-full max-h-[600px] sm:aspect-[16/9] will-change-transform">
             <img
-              src="/images/hero-editorial.webp"
+              src={snapshot.site.heroEditorial || snapshot.site.heroImage}
               alt="Thirteen TCET-EWT 2026-27 student volunteers smiling together behind illuminated white EWT letters"
               width={1200}
               height={750}
               fetchPriority="high"
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-[50%_10%]"
             />
           </div>
         </div>
 
         {/* 4-step strip */}
-        <div className="spread reveal-band py-20 lg:py-24">
-          <h2 className="text-center font-display text-[clamp(1.75rem,3vw,2.4rem)] tracking-[-0.025em] text-espresso">
+        <div className="spread reveal-band py-12 sm:py-16 lg:py-24">
+          <h2 className="text-center font-kf text-[clamp(1.55rem,2.9vw,2.5rem)] leading-[1.02] text-espresso">
             Come in. Here&apos;s how a Saturday goes.
           </h2>
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
             {STEPS.map((s) => (
-              <div key={s.step} className="border-t border-rule pt-5">
+              <div key={s.step} className="border-t border-rule pt-4 sm:pt-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono-label text-[13px] text-ink-2">{s.step}</span>
                   <StepMark shape={s.shape} color={s.color} />
                 </div>
-                <h3 className="mt-4 font-display text-[21px] leading-snug tracking-[-0.015em] text-espresso">
+                <h3 className="mt-3 font-kf text-[15.5px] leading-[1.12] tracking-[-0.025em] text-espresso sm:mt-4 sm:text-[16.5px]">
                   {s.title}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2 sm:mt-2">
                   {s.body}
                 </p>
               </div>
@@ -504,27 +565,13 @@ export default function HomePage() {
       </section>
 
       {/* 2. TWO WORLDS: Arch photo | Center arch mark + headline + 3 rows | Arch photo */}
-      <section id="doors" aria-labelledby="doors-heading" className="py-20 lg:py-28">
-        <div className="spread grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          <figure className="door-left lg:col-span-4 will-change-transform">
-            <div className="cutout-arch aspect-[4/5] w-full">
-              <img
-                src="/images/p35_x2858.webp"
-                alt="Two Matrubhumi School students holding up open alphabet practice notebooks"
-                loading="lazy"
-                className="h-full w-full object-cover object-[50%_18%]"
-              />
-            </div>
-            <figcaption className="mt-4 text-center text-[14px] font-medium text-ink-2">
-              Weekend schools, Vidya Vikas &amp; Matrubhumi
-            </figcaption>
-          </figure>
-
-          <div className="text-center lg:col-span-4">
-            <span aria-hidden="true" className="mx-auto mb-6 block h-11 w-9 rounded-t-full bg-coral" />
+      <section id="doors" aria-labelledby="doors-heading" className="py-12 sm:py-16 lg:py-28">
+        <div className="spread grid items-center gap-8 lg:grid-cols-12 lg:gap-8">
+          <div className="order-1 min-w-0 text-center lg:order-2 lg:col-span-4">
+            <span aria-hidden="true" className="mx-auto mb-5 block h-10 w-8 rounded-t-full bg-coral sm:mb-6 sm:h-11 sm:w-9" />
             <h2
               id="doors-heading"
-              className="font-display text-[clamp(2.25rem,3.8vw,3.1rem)] font-medium leading-[1.03] tracking-[-0.03em] text-espresso"
+              className="font-kf text-[clamp(1.65rem,2.6vw,2.3rem)] leading-[0.98] text-espresso"
             >
               Two worlds.
               <br />
@@ -532,33 +579,33 @@ export default function HomePage() {
               <br />
               every Saturday.
             </h2>
-            <p className="mx-auto mt-5 max-w-[36ch] text-[15px] leading-relaxed text-ink-2">
+            <p className="mx-auto mt-4 max-w-[36ch] text-[15px] leading-relaxed text-ink-2 sm:mt-5">
               Half our work happens inside partner low-income schools. The other half fills TCET&apos;s campus, lobby stalls, and annual magazine.
             </p>
 
-            <dl className="mt-8 divide-y divide-espresso/80 border-y border-espresso/80 text-left">
-              <div className="flex items-start gap-4 py-4">
+            <dl className="mt-6 divide-y divide-espresso/80 border-y border-espresso/80 text-left sm:mt-8">
+              <div className="flex items-start gap-4 py-3.5 sm:py-4">
                 <span aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 rounded-full bg-mustard" />
                 <div>
-                  <dt className="text-[16px] font-medium text-espresso">Weekend schools</dt>
+                  <dt className="font-kf text-[14.5px] leading-tight tracking-[-0.02em] text-espresso">Weekend schools</dt>
                   <dd className="mt-1 text-[14px] text-ink-2">
                     Homework help, reading practice, art mornings, and classroom games.
                   </dd>
                 </div>
               </div>
-              <div className="flex items-start gap-4 py-4">
+              <div className="flex items-start gap-4 py-3.5 sm:py-4">
                 <span aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 rounded-[3px] bg-sky-chip" />
                 <div>
-                  <dt className="text-[16px] font-medium text-espresso">Campus drives</dt>
+                  <dt className="font-kf text-[14.5px] leading-tight tracking-[-0.02em] text-espresso">Campus drives</dt>
                   <dd className="mt-1 text-[14px] text-ink-2">
                     Karnival, Pen &amp; Pixel, the Seva Vivek rakhi stall, and TSDW plays.
                   </dd>
                 </div>
               </div>
-              <div className="flex items-start gap-4 py-4">
+              <div className="flex items-start gap-4 py-3.5 sm:py-4">
                 <span aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 rounded-tr-full bg-sage-chip" />
                 <div>
-                  <dt className="text-[16px] font-medium text-espresso">In print &amp; city</dt>
+                  <dt className="font-kf text-[14.5px] leading-tight tracking-[-0.02em] text-espresso">In print &amp; city</dt>
                   <dd className="mt-1 text-[14px] text-ink-2">
                     50-page Epiphany Vol. 8.1 and Mumbai University&apos;s Bhajan Sandhya.
                   </dd>
@@ -567,45 +614,61 @@ export default function HomePage() {
             </dl>
           </div>
 
-          <figure className="door-right lg:col-span-4 will-change-transform">
-            <div className="cutout-arch aspect-[4/5] w-full">
-              <img
-                src="/images/p37_x2873.webp"
-                alt="TCET volunteers and students browsing handmade rakhis at the lobby stall with Seva Vivek"
-                loading="lazy"
-                className="h-full w-full object-cover object-[50%_20%]"
-              />
-            </div>
-            <figcaption className="mt-4 text-center text-[14px] font-medium text-ink-2">
-              Campus lobby, Seva Vivek rakhi stall
-            </figcaption>
-          </figure>
+          <div className="order-2 grid grid-cols-2 gap-3.5 sm:gap-5 lg:contents">
+            <figure className="door-left lg:order-1 lg:col-span-4 will-change-transform">
+              <div className="cutout-arch aspect-[4/5] w-full">
+                <img
+                  src="/images/p35_x2858.webp"
+                  alt="Two Matrubhumi School students holding up open alphabet practice notebooks"
+                  loading="lazy"
+                  className="h-full w-full object-cover object-[50%_18%]"
+                />
+              </div>
+              <figcaption className="mt-2.5 text-center text-[13px] font-medium text-ink-2 sm:mt-4 sm:text-[14px]">
+                Weekend schools, Vidya Vikas &amp; Matrubhumi
+              </figcaption>
+            </figure>
+
+            <figure className="door-right lg:order-3 lg:col-span-4 will-change-transform">
+              <div className="cutout-arch aspect-[4/5] w-full">
+                <img
+                  src="/images/p37_x2873.webp"
+                  alt="TCET volunteers and students browsing handmade rakhis at the lobby stall with Seva Vivek"
+                  loading="lazy"
+                  className="h-full w-full object-cover object-[50%_20%]"
+                />
+              </div>
+              <figcaption className="mt-2.5 text-center text-[13px] font-medium text-ink-2 sm:mt-4 sm:text-[14px]">
+                Campus lobby, Seva Vivek rakhi stall
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
       {/* 3. FOUR FOCUS CUTOUT CARDS (dealt outward on scroll) */}
-      <section id="focus-strip" aria-labelledby="focus-heading" className="py-20 lg:py-28">
+      <section id="focus-strip" aria-labelledby="focus-heading" className="py-12 sm:py-16 lg:py-28">
         <div className="spread">
           <div className="mx-auto max-w-[62ch] text-center">
             <h2
               id="focus-heading"
-              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
             >
               Campus, classroom, stage or city.
             </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
+            <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[16px]">
               Sixteen named core roles, partner schools, and one printed volume tying every effort together.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-14 sm:gap-8 lg:grid-cols-4">
             {FOCUS_CARDS.map((card) => (
               <Link
                 key={card.title}
                 to={card.to}
                 className="deal-card group flex flex-col items-center text-center will-change-transform"
               >
-                <div className={cn(card.mask, 'aspect-square w-[190px]')}>
+                <div className={cn(card.mask, 'aspect-square w-full max-w-[168px] sm:max-w-[216px] lg:max-w-[248px]')}>
                   <img
                     src={card.img}
                     alt={card.alt}
@@ -613,10 +676,10 @@ export default function HomePage() {
                     className="h-full w-full object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
-                <h3 className="mt-5 font-display text-[22px] tracking-[-0.02em] text-espresso group-hover:text-brass-ink">
+                <h3 className="mt-3.5 font-display text-[18px] leading-snug tracking-[-0.02em] text-espresso group-hover:text-brass-ink sm:mt-5 sm:text-[22px]">
                   {card.title}
                 </h3>
-                <p className="mt-2 max-w-[26ch] text-[15px] leading-relaxed text-ink-2">
+                <p className="mt-1.5 max-w-[26ch] text-[13.5px] leading-snug text-ink-2 sm:mt-2 sm:text-[15px] sm:leading-relaxed">
                   {card.body}
                 </p>
               </Link>
@@ -626,29 +689,29 @@ export default function HomePage() {
       </section>
 
       {/* 4. WHAT WE DO HERE: Chapter rows matching Burrow's #care list */}
-      <section id="care" aria-labelledby="care-heading" className="reveal-band py-20 lg:py-28">
+      <section id="care" aria-labelledby="care-heading" className="reveal-band py-12 sm:py-16 lg:py-28">
         <div className="spread">
           <div className="mx-auto max-w-[58ch] text-center">
             <h2
               id="care-heading"
-              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
             >
               What we did this year.
             </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
+            <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[16px]">
               Ten documented chapters from July to October 2026, each linked to its exact page in Epiphany Vol. 8.1.
             </p>
           </div>
 
-          <ul className="mt-14 divide-y divide-rule border-y border-rule">
+          <ul className="mt-10 divide-y divide-rule border-y border-rule sm:mt-14">
             {CHAPTER_ROWS.map((row) => (
               <li key={row.title}>
                 <Link
                   to={row.to}
-                  className="group grid items-center gap-6 py-7 transition-colors duration-150 hover:bg-oat/60 sm:grid-cols-12 sm:px-4"
+                  className="group grid items-center gap-3.5 py-5 transition-colors duration-150 hover:bg-oat/60 sm:grid-cols-12 sm:gap-6 sm:px-4 sm:py-7"
                 >
                   <div className="sm:col-span-3">
-                    <div className="aspect-[4/3] w-full max-w-[240px] overflow-hidden rounded-[18px] bg-oat">
+                    <div className="aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-oat sm:max-w-[240px] sm:aspect-[4/3]">
                       <img
                         src={row.img}
                         alt={row.alt}
@@ -658,16 +721,16 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="sm:col-span-6">
-                    <h3 className="font-display text-[26px] leading-tight tracking-[-0.02em] text-espresso group-hover:text-brass-ink">
+                    <h3 className="font-display text-[22px] leading-tight tracking-[-0.02em] text-espresso group-hover:text-brass-ink sm:text-[26px]">
                       {row.title}
                     </h3>
-                    <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
+                    <p className="mt-1.5 max-w-[52ch] text-[14.5px] leading-relaxed text-ink-2 sm:mt-2 sm:text-[15px]">
                       {row.body}
                     </p>
                   </div>
-                  <div className="sm:col-span-3 sm:text-right">
+                  <div className="flex items-center justify-between sm:col-span-3 sm:block sm:text-right">
                     <p className="font-mono-label text-[13px] text-ink-2">{row.meta}</p>
-                    <span className="mt-1 inline-block text-[14px] font-medium text-brass-ink">
+                    <span className="inline-block text-[14px] font-medium text-brass-ink sm:mt-1">
                       Read chapter →
                     </span>
                   </div>
@@ -676,7 +739,7 @@ export default function HomePage() {
             ))}
           </ul>
 
-          <div className="mt-10 flex justify-center">
+          <div className="mt-8 flex justify-center sm:mt-10">
             <Link to="/stories" className="btn-arch-inv">
               Browse all 10 chapters
             </Link>
@@ -685,7 +748,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. TEAM SPOTLIGHT: 4 geometric cutout leadership portraits */}
-      <section id="team" aria-labelledby="team-heading" className="reveal-band py-20 lg:py-28">
+      <section id="team" aria-labelledby="team-heading" className="reveal-band py-12 sm:py-16 lg:py-28">
         <div className="spread">
           <div className="mx-auto max-w-[780px] text-center">
             <h2
@@ -702,15 +765,16 @@ export default function HomePage() {
         </div>
 
         <ul
+          ref={teamRailRef}
           aria-label="Chapter leadership portraits"
-          className="no-scrollbar spread mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:pb-0"
+          className="rail-3d rail-3d-track no-scrollbar spread mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-8 pt-2 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:pb-0 lg:pt-0"
         >
           {TEAM_SPOTLIGHT.map((person) => (
             <li
               key={person.name}
-              className="flex w-[260px] shrink-0 snap-start flex-col sm:w-[276px] lg:w-auto"
+              className="team-rail-card touch-card-spring flex w-[260px] shrink-0 snap-center flex-col will-change-transform sm:w-[276px] lg:w-auto"
             >
-              <Link to="/team" className="group block">
+              <Link to={person.to} className="group block">
                 <div
                   className={cn(
                     person.mask,
@@ -741,7 +805,7 @@ export default function HomePage() {
         </ul>
 
         <div className="spread mt-10 flex justify-center">
-          <Link to="/team" className="btn-arch-inv">
+          <Link to="/team#leaders" className="btn-arch-inv">
             Meet all 16 core roles
           </Link>
         </div>
@@ -752,32 +816,35 @@ export default function HomePage() {
         id="frames"
         ref={trackWrapRef}
         aria-labelledby="frames-heading"
-        className="overflow-hidden bg-cream py-16 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-20"
+        className="overflow-hidden bg-cream py-12 sm:py-16 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-20"
       >
         <div className="spread">
           <div className="mx-auto max-w-[56ch] text-center">
             <h2
               id="frames-heading"
-              className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
+              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
             >
               This semester at EWT.
             </h2>
-            <p className="mt-3 text-[16px] text-ink-2">
-              Real photographs pulled directly from Epiphany Vol. 8.1. Keep scrolling to glide across the issue.
+            <p className="mt-3 text-[15.5px] text-ink-2 sm:text-[16px]">
+              Real photographs pulled directly from Epiphany Vol. 8.1. Swipe or scroll to glide across the issue.
             </p>
           </div>
         </div>
 
-        <div className="mt-12 overflow-x-auto px-5 pb-10 lg:overflow-visible lg:px-11 lg:pb-16">
+        <div
+          ref={framesScrollRef}
+          className="rail-3d no-scrollbar mt-8 overflow-x-auto px-5 pb-10 pt-3 sm:mt-12 sm:pb-12 lg:overflow-visible lg:px-11 lg:pb-16 lg:pt-0"
+        >
           <div
             ref={trackRef}
-            className="flex snap-x snap-mandatory gap-6 lg:w-max lg:snap-none lg:gap-10 lg:pr-24 will-change-transform"
+            className="rail-3d-track flex snap-x snap-mandatory gap-4 sm:gap-6 lg:w-max lg:snap-none lg:gap-10 lg:pr-24 will-change-transform"
           >
             {FRAME_GALLERY.map((item) => (
               <Link
                 key={item.src}
                 to={item.to}
-                className="wave-card group block w-[270px] shrink-0 snap-center rounded-[26px] border border-espresso/5 bg-white p-3 shadow-[0_2px_12px_rgba(31,11,8,0.06)] sm:w-[310px] lg:w-[340px] will-change-transform"
+                className="wave-card group block w-[228px] shrink-0 snap-center rounded-[22px] border border-espresso/5 bg-white p-2.5 shadow-[0_2px_12px_rgba(31,11,8,0.06)] sm:w-[300px] sm:rounded-[26px] sm:p-3 lg:w-[340px] will-change-transform"
               >
                 <div className="aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-oat">
                   <img
@@ -787,7 +854,7 @@ export default function HomePage() {
                     className="h-full w-full object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
-                <div className="mt-3 flex items-center justify-between px-1 pb-1 text-[14px]">
+                <div className="mt-2.5 flex items-center justify-between px-1 pb-0.5 text-[13.5px] sm:mt-3 sm:pb-1 sm:text-[14px]">
                   <span className="font-medium text-espresso">{item.label}</span>
                   <span className="font-mono-label text-[13px] text-ink-2">{item.meta}</span>
                 </div>
@@ -801,9 +868,9 @@ export default function HomePage() {
       <section
         id="records"
         aria-labelledby="records-heading"
-        className="reveal-band bg-espresso py-20 text-cream lg:py-28"
+        className="reveal-band bg-espresso py-12 text-cream sm:py-20 lg:py-28"
       >
-        <div className="spread grid items-center gap-12 lg:grid-cols-12">
+        <div className="spread grid items-center gap-8 sm:gap-12 lg:grid-cols-12">
           <div className="relative lg:col-span-5">
             <span
               aria-hidden="true"
@@ -848,18 +915,18 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-[32px] bg-oat p-6 text-espresso sm:p-9">
+            <div className="rounded-[24px] bg-oat p-5 text-espresso sm:rounded-[32px] sm:p-9">
               <dl className="divide-y divide-espresso/20">
                 {LEDGER_ROWS.map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between gap-6 py-4 first:pt-1 last:pb-1"
+                    className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1 sm:gap-6 sm:py-4"
                   >
                     <div>
-                      <dt className="text-[16px] font-medium text-espresso">{row.label}</dt>
+                      <dt className="text-[15px] font-medium text-espresso sm:text-[16px]">{row.label}</dt>
                       <dd className="mt-0.5 text-[13px] text-ink-2">{row.note}</dd>
                     </div>
-                    <dd className="shrink-0 font-mono-label text-[20px] font-medium text-espresso tabular-nums">
+                    <dd className="shrink-0 font-mono-label text-[18px] font-medium text-espresso tabular-nums sm:text-[20px]">
                       {row.value}
                     </dd>
                   </div>
@@ -871,25 +938,25 @@ export default function HomePage() {
       </section>
 
       {/* 8. VERBATIM VOICES */}
-      <section aria-labelledby="voices-heading" className="reveal-band py-20 lg:py-28">
+      <section aria-labelledby="voices-heading" className="reveal-band py-12 sm:py-20 lg:py-28">
         <div className="spread">
           <h2
             id="voices-heading"
-            className="text-center font-display text-[clamp(2rem,3.6vw,3rem)] font-medium tracking-[-0.03em] text-espresso"
+            className="text-center font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium tracking-[-0.03em] text-espresso"
           >
             In their own words.
           </h2>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="mt-8 grid gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-2">
             {[
               { quote: soumiliQuote, marker: '[p.28]', page: 28, bg: 'bg-oat' },
               { quote: harshQuote, marker: '[p.42]', page: 42, bg: 'bg-oat' },
             ].map(({ quote, marker, page, bg }) => (
               quote && (
-                <figure key={quote.id} className={cn(bg, 'flex flex-col justify-between rounded-[28px] p-8 sm:p-10')}>
-                  <blockquote className="font-display text-[clamp(1.3rem,2.1vw,1.65rem)] leading-[1.35] text-espresso">
+                <figure key={quote.id} className={cn(bg, 'flex flex-col justify-between rounded-[24px] p-6 sm:rounded-[28px] sm:p-10')}>
+                  <blockquote className="font-display text-[clamp(1.2rem,2.1vw,1.65rem)] leading-[1.35] text-espresso">
                     &ldquo;{quote.text}&rdquo;
                   </blockquote>
-                  <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 text-[14px] text-ink-2">
+                  <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4 text-[14px] text-ink-2 sm:mt-6">
                     <span className="font-medium text-espresso">
                       {quote.author} · {quote.role}
                     </span>
@@ -908,23 +975,23 @@ export default function HomePage() {
       </section>
 
       {/* 9. BEFORE YOU JOIN (FAQ) */}
-      <section id="faq" aria-labelledby="faq-heading" className="reveal-band py-16 lg:py-24">
+      <section id="faq" aria-labelledby="faq-heading" className="reveal-band py-12 sm:py-16 lg:py-24">
         <div className="spread max-w-[880px]">
           <div className="text-center">
             <h2
               id="faq-heading"
-              className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium tracking-[-0.03em] text-espresso"
+              className="font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium tracking-[-0.03em] text-espresso"
             >
               Before you join.
             </h2>
-            <p className="mt-3 text-[16px] text-ink-2">
+            <p className="mt-2.5 text-[15.5px] text-ink-2 sm:mt-3 sm:text-[16px]">
               Anything else, write to tcetewt@gmail.com or open the Contact desk.
             </p>
           </div>
-          <div className="mt-10 divide-y divide-rule border-y border-rule">
+          <div className="mt-8 divide-y divide-rule border-y border-rule sm:mt-10">
             {FAQS.map((item) => (
-              <details key={item.q} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-medium text-espresso">
+              <details key={item.q} className="group py-4 sm:py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-medium text-espresso sm:text-[18px]">
                   <span>{item.q}</span>
                   <span
                     aria-hidden="true"
@@ -942,44 +1009,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 10. GIANT CORAL ARCH CONTACT / JOIN SECTION */}
-      <section
-        id="contact"
-        aria-labelledby="contact-heading"
-        className="reveal-band relative overflow-hidden pt-16 lg:pt-24"
-      >
-        <div className="spread">
-          <div className="coral-arch-panel relative overflow-hidden rounded-t-[min(42vw,520px)] bg-coral px-5 pb-16 pt-24 sm:px-10 lg:px-20 lg:pt-36 will-change-transform">
-            <div className="mx-auto max-w-[52ch] text-center">
-              <h2
-                id="contact-heading"
-                className="font-display text-[clamp(2.5rem,5vw,4rem)] font-medium leading-[1.0] tracking-[-0.035em] text-espresso"
-              >
-                Come in.
-              </h2>
-              <p className="mt-4 text-[16px] leading-relaxed text-espresso/90">
-                Save your name for the next Saturday drive or campus meeting. Five fields, under a minute on your phone.
-              </p>
-            </div>
-
-            <div className="mt-12 grid items-stretch gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <div className="cutout-arch aspect-[4/3] w-full lg:h-full lg:max-h-[460px] lg:aspect-auto">
-                  <img
-                    src="/images/p33_x2847.webp"
-                    alt="EWT volunteers briefing students inside a TCET classroom during Membership Drive"
-                    loading="lazy"
-                    className="h-full w-full object-cover object-[22%_72%]"
-                  />
-                </div>
-              </div>
-              <div className="rounded-[28px] bg-cream p-6 sm:p-8 lg:col-span-7">
-                <JoinForm compact />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Global Connect Flip Links + Come in. Join spread render via Layout */}
     </div>
   );
 }

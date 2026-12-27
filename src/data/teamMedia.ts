@@ -9,6 +9,7 @@ export interface CoreManagerProfile {
   povSource: string;
   povPage: number;
   source: string;
+  instagramUrl: string;
   epiphanyPage: number;
   image: string;
   tags: string[];
@@ -24,6 +25,7 @@ export interface CoreMemberProfile {
   deskLabel: string;
   summary: string;
   source: string;
+  instagramUrl: string;
   image: string;
   photoTone: 'charcoal' | 'slate' | 'cream' | 'orange';
 }
@@ -39,6 +41,7 @@ export interface FacultyProfile {
   epiphanyPage: number;
   image: string | null;
   monogram: string;
+  offsetClass: string;
 }
 
 export interface WorkingEditorProfile {
@@ -48,6 +51,14 @@ export interface WorkingEditorProfile {
   epiphanyPage: number;
   image: string;
   alt: string;
+}
+
+export interface WorkingContributor {
+  name: string;
+  division: string;
+  work: string;
+  kind: 'Article' | 'Poster' | 'Faculty Article' | 'Editorial';
+  page: number;
 }
 
 export const CORE_MANAGERS: CoreManagerProfile[] = [
@@ -64,6 +75,7 @@ export const CORE_MANAGERS: CoreManagerProfile[] = [
     povSource: 'Epiphany 8.1 p.28 & p.42',
     povPage: 42,
     source: 'Instagram 25 Sep 2026 (Ddu4XCgo_ik)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu4XCgo_ik/',
     epiphanyPage: 42,
     image: '/images/team/mgr-soumili-das.webp',
     tags: ['Executive', 'School visits', 'p.28'],
@@ -82,6 +94,7 @@ export const CORE_MANAGERS: CoreManagerProfile[] = [
     povSource: 'Epiphany 8.1 p.42',
     povPage: 42,
     source: 'Instagram 25 Sep 2026 (Ddu4OQpIz6D)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu4OQpIz6D/',
     epiphanyPage: 42,
     image: '/images/team/mgr-harsh-singh.webp',
     tags: ['Operations', 'Mentoring', 'p.42'],
@@ -100,6 +113,7 @@ export const CORE_MANAGERS: CoreManagerProfile[] = [
     povSource: 'Epiphany 8.1 p.43',
     povPage: 43,
     source: 'Instagram 25 Sep 2026 (Ddu4AF8oPgL)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu4AF8oPgL/',
     epiphanyPage: 43,
     image: '/images/team/mgr-vaishnavi-pathak.webp',
     tags: ['Events', 'Logistics', 'p.43'],
@@ -118,6 +132,7 @@ export const CORE_MANAGERS: CoreManagerProfile[] = [
     povSource: 'Epiphany 8.1 p.44',
     povPage: 44,
     source: 'Instagram 25 Sep 2026 (Ddu3yxHofYt)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3yxHofYt/',
     epiphanyPage: 44,
     image: '/images/team/mgr-daksh-jain.webp',
     tags: ['Technical', 'Trishool 3.0', 'p.44'],
@@ -136,6 +151,7 @@ export const CORE_MANAGERS: CoreManagerProfile[] = [
     povSource: 'Epiphany 8.1 p.44',
     povPage: 44,
     source: 'Instagram 25 Sep 2026 (Ddu3CPdIhyQ)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3CPdIhyQ/',
     epiphanyPage: 44,
     image: '/images/team/mgr-rudra-mishra.webp',
     tags: ['Social', '@tcet_ewt', 'p.44'],
@@ -154,6 +170,7 @@ export const CORE_MANAGERS: CoreManagerProfile[] = [
     povSource: 'Epiphany 8.1 p.43',
     povPage: 43,
     source: 'Instagram 25 Sep 2026 (Ddu2apYIquG); Epiphany 8.1 p.46',
+    instagramUrl: 'https://www.instagram.com/p/Ddu2apYIquG/',
     epiphanyPage: 46,
     image: '/images/team/mgr-bhumi-sodagara.webp',
     tags: ['Editorial', '50 pages', 'p.46'],
@@ -165,120 +182,130 @@ export const CORE_MEMBERS: CoreMemberProfile[] = [
   {
     slug: 'kirti-yadav',
     number: '01',
-    bgCode: 'DOC',
+    bgCode: 'RECORDS',
     name: 'Kirti Yadav',
     role: 'Documentation Head',
     deskLabel: 'Records desk',
     summary: 'Compiles event records, reports, and Hindi writing in Epiphany p.23.',
     source: 'Instagram 25 Sep 2026 (Ddu2hgtIDPJ)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu2hgtIDPJ/',
     image: '/images/team/lead-kirti-yadav.webp',
     photoTone: 'charcoal',
   },
   {
     slug: 'naveen-suthar',
     number: '02',
-    bgCode: 'DCR',
+    bgCode: 'VISUALS',
     name: 'Naveen Suthar',
     role: 'Deputy Creative Head',
     deskLabel: 'Creative desk',
     summary: 'Supports posters, campus displays, and visual assets for every drive.',
     source: 'Instagram 25 Sep 2026 (Ddu28YOocyw)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu28YOocyw/',
     image: '/images/team/lead-naveen-suthar.webp',
     photoTone: 'slate',
   },
   {
     slug: 'simran-chauhan',
     number: '03',
-    bgCode: 'CRV',
+    bgCode: 'DESIGN',
     name: 'Simran Chauhan',
     role: 'Creative Head',
     deskLabel: 'Design desk',
     summary: 'Leads visual direction for event creatives and wrote Epiphany p.8.',
     source: 'Instagram 25 Sep 2026 (Ddu2-qAoVoM)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu2-qAoVoM/',
     image: '/images/team/lead-simran-chauhan.webp',
     photoTone: 'cream',
   },
   {
     slug: 'sneha-chaudhary',
     number: '04',
-    bgCode: 'PR',
+    bgCode: 'OUTREACH',
     name: 'Sneha Chaudhary',
     role: 'Sponsorship & PR Head',
     deskLabel: 'Partnerships desk',
     summary: 'Handles outreach communications, partner coordination, and campus PR.',
     source: 'Instagram 25 Sep 2026 (Ddu3jSEotZ_)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3jSEotZ_/',
     image: '/images/team/lead-sneha-chaudhary.webp',
     photoTone: 'charcoal',
   },
   {
     slug: 'ansh-nakade',
     number: '05',
-    bgCode: 'SPN',
+    bgCode: 'SPONSOR',
     name: 'Ansh Nakade',
     role: 'Deputy Sponsorship Head',
     deskLabel: 'Outreach desk',
     summary: 'Supports partner liaison and stall operations during campus drives.',
     source: 'Instagram 25 Sep 2026 (Ddu3e7ko_32)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3e7ko_32/',
     image: '/images/team/lead-ansh-nakade.webp',
     photoTone: 'orange',
   },
   {
     slug: 'shubham-tivarekar',
     number: '06',
-    bgCode: 'DTC',
+    bgCode: 'SYSTEMS',
     name: 'Shubham Tivarekar',
     role: 'Deputy Technical Head',
     deskLabel: 'Tech desk',
     summary: 'Assists digital poster labs, online brackets, and chapter AV setups.',
     source: 'Instagram 25 Sep 2026 (Ddu3uOTI6Me)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3uOTI6Me/',
     image: '/images/team/lead-shubham-tivarekar.webp',
     photoTone: 'slate',
   },
   {
     slug: 'shruti-nale',
     number: '07',
-    bgCode: 'CLT',
+    bgCode: 'CULTURE',
     name: 'Shruti Nale',
     role: 'Cultural Head',
     deskLabel: 'Stage & music',
     summary: 'Leads cultural programming, awareness plays, and wrote Epiphany p.19.',
     source: 'Instagram 25 Sep 2026 (Ddu3UT5owa2)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3UT5owa2/',
     image: '/images/team/lead-shruti-nale.webp',
     photoTone: 'cream',
   },
   {
     slug: 'aryan-gupta',
     number: '08',
-    bgCode: 'DEV',
+    bgCode: 'EVENTS',
     name: 'Aryan Gupta',
     role: 'Deputy Event Head',
     deskLabel: 'Field logistics',
     summary: 'Coordinates school visit schedules, attendance rosters, and event setup.',
     source: 'Instagram 25 Sep 2026 (Ddu37vKojL_)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu37vKojL_/',
     image: '/images/team/lead-aryan-gupta.webp',
     photoTone: 'charcoal',
   },
   {
     slug: 'diya-dinesh',
     number: '09',
-    bgCode: 'DCL',
+    bgCode: 'STAGE',
     name: 'Diya Dinesh',
     role: 'Deputy Cultural Head',
     deskLabel: 'Performance desk',
     summary: 'Supports rehearsals, street plays, and Bhajan Sandhya participation.',
     source: 'Instagram 25 Sep 2026 (Ddu3NL_oBzm)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu3NL_oBzm/',
     image: '/images/team/lead-diya-dinesh.webp',
     photoTone: 'orange',
   },
   {
     slug: 'pragya-tripathi',
     number: '10',
-    bgCode: 'DDC',
+    bgCode: 'ARCHIVE',
     name: 'Pragya Tripathi',
     role: 'Deputy Documentation Head',
     deskLabel: 'Archive desk',
     summary: 'Supports written field records and authored Epiphany p.16.',
     source: 'Instagram 25 Sep 2026 (Ddu2egsIpLt)',
+    instagramUrl: 'https://www.instagram.com/p/Ddu2egsIpLt/',
     image: '/images/team/lead-pragya-tripathi.webp',
     photoTone: 'slate',
   },
@@ -297,6 +324,7 @@ export const FACULTY_PROFILES: FacultyProfile[] = [
     epiphanyPage: 5,
     image: '/images/team/faculty-lochan-jolly.webp',
     monogram: 'LJ',
+    offsetClass: 'lg:-translate-x-8',
   },
   {
     slug: 'nidhi-tiwari',
@@ -310,6 +338,7 @@ export const FACULTY_PROFILES: FacultyProfile[] = [
     epiphanyPage: 6,
     image: '/images/team/faculty-nidhi-tiwari.webp',
     monogram: 'NT',
+    offsetClass: 'lg:translate-x-8',
   },
   {
     slug: 'mahesh-biradar',
@@ -323,6 +352,7 @@ export const FACULTY_PROFILES: FacultyProfile[] = [
     epiphanyPage: 7,
     image: '/images/team/faculty-mahesh-biradar.webp',
     monogram: 'MB',
+    offsetClass: 'lg:-translate-x-10',
   },
   {
     slug: 'ela-agarkar',
@@ -334,8 +364,9 @@ export const FACULTY_PROFILES: FacultyProfile[] = [
       'Chief guest at the 24 July 2026 orientation session, briefing the new cohort on extension work and student leadership.',
     source: 'Epiphany 8.1 p.34, p.48',
     epiphanyPage: 34,
-    image: null,
+    image: '/images/team/faculty-ela-agarkar.webp',
     monogram: 'EA',
+    offsetClass: 'lg:translate-x-10',
   },
   {
     slug: 'b-k-mishra',
@@ -347,20 +378,13 @@ export const FACULTY_PROFILES: FacultyProfile[] = [
       'Institutional patronage acknowledged across Epiphany Vol. 8.1 for guiding TCET-EWT\'s social extension initiatives.',
     source: 'Epiphany 8.1 p.48',
     epiphanyPage: 48,
-    image: null,
+    image: '/images/team/faculty-b-k-mishra.webp',
     monogram: 'BM',
+    offsetClass: 'lg:-translate-x-6',
   },
 ];
 
 export const WORKING_COMMITTEE_EDITORS: WorkingEditorProfile[] = [
-  {
-    name: 'Bhumi Sodagara',
-    role: 'Magazine Head · Editorial lead',
-    source: 'Epiphany 8.1 p.46',
-    epiphanyPage: 46,
-    image: '/images/portraits/p46_x2914.webp',
-    alt: 'Bhumi Sodagara, Magazine Head portrait printed on Epiphany page 46',
-  },
   {
     name: 'Rishita Upadhyay',
     role: 'Editorial & Contributor · p.22',
@@ -399,5 +423,70 @@ export const WORKING_COMMITTEE_TRACKS = [
     code: '04',
     title: 'Awareness and stage performers',
     detail: 'Street-play actors for TSDW Anti-Ragging Week and eight singers at Gateway of India Bhajan Sandhya.',
+  },
+] as const;
+
+export const WORKING_COMMITTEE_CONTRIBUTORS: WorkingContributor[] = [
+  { name: 'Bhumi Sodagara', division: 'IT-D', work: 'Gamification in Education (Core Leader · Magazine Head)', kind: 'Editorial', page: 12 },
+  { name: 'Rishita Upadhyay', division: 'IT-D', work: 'Editorial · What if Talent Had No Address?', kind: 'Editorial', page: 22 },
+  { name: 'Sakshi Vishwakarma', division: 'IT-D', work: 'Editorial · Odyssey of Digital Learning', kind: 'Editorial', page: 15 },
+  { name: 'Tanishka Rai', division: 'CSE-B', work: 'One Chance to Learn, A Lifetime to Grow', kind: 'Article', page: 13 },
+  { name: 'Zoya Khan', division: 'COMPS-D', work: 'The Gap Between Policy and Practice in Indian Education', kind: 'Article', page: 14 },
+  { name: 'Anushka Gawate', division: 'IT-A', work: 'AI in Education: Boon or Challenge', kind: 'Article', page: 18 },
+  { name: 'Rudra Patel', division: 'CSE(CS)-B', work: 'The Hidden Cost of Addiction', kind: 'Poster', page: 26 },
+  { name: 'Simran Chauhan', division: 'AIML-A', work: 'Where Curiosity Leads & Competitive Exams Poster', kind: 'Poster', page: 27 },
+  { name: 'Vaishnavi Pathak', division: 'CSE-B', work: 'The Quiet Battles Within', kind: 'Article', page: 9 },
+  { name: 'Sneha Chaudhary', division: 'AIDS-A', work: 'Without Walls: Opening Doors to New Possibilities', kind: 'Article', page: 10 },
+  { name: 'Pragya Tripathi', division: 'IT-D', work: 'The Battles We Do Not See', kind: 'Article', page: 16 },
+  { name: 'Shruti Nale', division: 'AIML-B', work: 'Are Competitive Exams the Best Measure of Talent?', kind: 'Article', page: 20 },
+  { name: 'Daksh Jain', division: 'IT-A', work: 'Edge Computing: Bringing Technology Closer to You', kind: 'Article', page: 21 },
+  { name: 'Kirti Yadav', division: 'IT-D', work: 'Khuli Kitabein, Khulte Darwaze (Hindi)', kind: 'Article', page: 23 },
+  { name: 'Mrs. Ritika Tiwari', division: 'Faculty', work: 'Education for All: Not Just a Right, But a Lifeline', kind: 'Faculty Article', page: 24 },
+  { name: 'Mr. Mahesh Biradar', division: 'Faculty', work: 'Bridging the Gap: Education as a Pathway to Equality', kind: 'Faculty Article', page: 25 },
+];
+
+export const CHAPTER_PROMISES = [
+  {
+    headline: 'Everybody shows up.',
+    detail: 'Saturday classrooms at Vidya Vikas and Matrubhumi run on steady student attendance, not one-off photo ops.',
+  },
+  {
+    headline: 'No gatekeeping.',
+    detail: 'Any first-year through final-year TCET student can volunteer across teaching, design, tech, writing, or stage crews.',
+  },
+  {
+    headline: 'Published in print.',
+    detail: 'Every dated drive, essay, poster, and contributor credit lands inside Epiphany Vol. 8.1 with verifiable page numbers.',
+  },
+  {
+    headline: 'Faculty guided.',
+    detail: 'Operating under the UGC Lifelong Learning & Extension mandate with programme officers Dr. Nidhi Tiwari and Mr. Mahesh Biradar.',
+  },
+] as const;
+
+export const VOLUNTEER_FAQS = [
+  {
+    q: 'Can first-year students join the working committee?',
+    a: 'Yes. The working committee is open to every TCET branch and year. You can pick one crew (schools, Pen & Pixel, events, or culture) and start on the very next Saturday drive.',
+  },
+  {
+    q: 'How often do weekend school visits happen?',
+    a: 'Visits run on odd-semester weekends at Vidya Vikas and Matrubhumi School, focused on homework help, reading practice, drawing, and awareness activities.',
+  },
+  {
+    q: 'Is EWT officially affiliated with TCET and Mumbai University?',
+    a: 'Yes. Confirmed directly in the 24 July 2026 orientation slide (Epiphany p.34): University of Mumbai, Department of Lifelong Learning & Extension (DLLE), EWT a part of TCET.',
+  },
+  {
+    q: 'How do I get published in Epiphany?',
+    a: 'Join the Pen & Pixel cycle (article writing or digital poster lab) or write to Magazine Head Bhumi Sodagara through tcetewt@gmail.com to contribute to the next volume.',
+  },
+  {
+    q: 'What if I cannot make every Saturday?',
+    a: 'Start with a single Saturday session, a lobby stall shift, or a single essay/poster contribution. Programme officers coordinate schedules before every drive.',
+  },
+  {
+    q: 'Where do I verify a date, photo, or contributor credit?',
+    a: 'Every leader and member card links straight to its official @tcet_ewt Instagram reveal post (IG ↗), and every quote or article links to its exact PDF page inside Epiphany Vol. 8.1.',
   },
 ] as const;

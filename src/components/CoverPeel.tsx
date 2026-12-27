@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { BookLogo } from '@/components/BookLogo';
+import { useSnapshot } from '@/hooks/useSnapshot';
 import { safeGetStorage, safeSetStorage } from '@/lib/utils';
 
 const STORAGE_KEY = 'ewt_open_book_cover_seen_v1';
@@ -15,6 +16,7 @@ interface CoverPeelProps {
  * and bypasses immediately under prefers-reduced-motion.
  */
 export function CoverPeel({ onComplete }: CoverPeelProps) {
+  const snapshot = useSnapshot();
   const prefersReduced = useReducedMotion();
   const [phase, setPhase] = useState<'check' | 'peeling' | 'done'>('check');
 
@@ -75,17 +77,17 @@ export function CoverPeel({ onComplete }: CoverPeelProps) {
         </div>
 
         <div className="max-w-2xl pl-3">
-          <p className="font-mono-label text-[13px] text-brass">Vol. 2026-27 · Issue 8.1</p>
+          <p className="font-mono-label text-[13px] text-brass">Vol. {snapshot.site.volume} · Issue {snapshot.epiphany.volume}</p>
           <p className="mt-4 font-display text-[clamp(3.25rem,8vw,6.75rem)] leading-[0.94] tracking-[-0.035em] text-paper">
-            The Open Book
+            {snapshot.site.book}
           </p>
           <p className="mt-5 max-w-md text-[18px] leading-snug text-paper/85">
-            Education Today, Empowerment Tomorrow
+            {snapshot.site.tagline}
           </p>
         </div>
 
         <div className="flex items-center justify-between border-t border-paper/20 pl-3 pt-5 font-mono-label text-[13px] text-paper/80">
-          <span>Issues · Innovation · Impact</span>
+          <span>{snapshot.site.motto}</span>
           <span>Mumbai 400101</span>
         </div>
       </motion.div>

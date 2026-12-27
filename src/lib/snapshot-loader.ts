@@ -1,8 +1,47 @@
 import { SnapshotSchema, type SnapshotData } from '@/types/snapshot';
 import { FALLBACK_SNAPSHOT } from '@/data/snapshot';
+import { safeGetStorage, safeSetStorage } from '@/lib/utils';
+
+const DRAFT_KEY = 'ewt_admin_snapshot_v1';
+const listeners = new Set<() => void>();
 
 let cachedSnapshot: SnapshotData | null = null;
 let inflight: Promise<SnapshotData> | null = null;
+
+export function loadDraft(): SnapshotData | null {
+  const raw = safeGetStorage(DRAFT_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = SnapshotSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function applySnapshot(data: unknown): { ok: true } | { ok: false; error: string } {
+  const parsed = SnapshotSchema.safeParse(data);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid snapshot data' };
+  }
+  cachedSnapshot = sanitizeSnapshot(parsed.data);
+  safeSetStorage(DRAFT_KEY, JSON.stringify(parsed.data));
+  listeners.forEach((fn) => fn());
+  return { ok: true };
+}
+
+export async function resetSnapshot(): Promise<SnapshotData> {
+  safeSetStorage(DRAFT_KEY, '');
+  cachedSnapshot = null;
+  inflight = null;
+  listeners.forEach((fn) => fn());
+  return loadSnapshot();
+}
+
+export function subscribeSnapshot(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
 
 const AWARENESS_PROGRAMME = {
   id: 'awareness-cultural-outreach',
@@ -44,6 +83,11 @@ function sanitizeSnapshot(data: SnapshotData): SnapshotData {
 export async function loadSnapshot(): Promise<SnapshotData> {
   if (cachedSnapshot) return cachedSnapshot;
   if (inflight) return inflight;
+  const draft = loadDraft();
+  if (draft) {
+    cachedSnapshot = sanitizeSnapshot(draft);
+    return cachedSnapshot;
+  }
 
   inflight = fetch('/data/snapshot.json', { cache: 'no-cache' })
     .then(async (res) => {
@@ -53,6 +97,7 @@ export async function loadSnapshot(): Promise<SnapshotData> {
       if (!parsed.success) return FALLBACK_SNAPSHOT;
       const cleaned = sanitizeSnapshot(parsed.data);
       cachedSnapshot = cleaned;
+      listeners.forEach((fn) => fn());
       return cleaned;
     })
     .catch(() => FALLBACK_SNAPSHOT)

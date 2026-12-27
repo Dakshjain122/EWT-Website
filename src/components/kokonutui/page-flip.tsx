@@ -658,7 +658,7 @@ function NavButton({
       // so the arrow keys keep working.
       aria-disabled={disabled || undefined}
       aria-label={label}
-      className="flex size-8 items-center justify-center rounded-full text-zinc-600 ring-1 ring-black/10 transition-colors duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-700/50 aria-disabled:cursor-default aria-disabled:text-zinc-300 aria-disabled:hover:bg-transparent aria-disabled:hover:text-zinc-300 dark:text-zinc-300 dark:ring-white/15 dark:aria-disabled:text-zinc-600 dark:hover:bg-white/10 dark:hover:text-white dark:aria-disabled:hover:bg-transparent dark:aria-disabled:hover:text-zinc-600"
+      className="flex size-10 items-center justify-center rounded-full text-espresso ring-1 ring-espresso/20 transition-colors duration-150 ease-out hover:bg-cream focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-coral aria-disabled:cursor-default aria-disabled:text-espresso/30 aria-disabled:hover:bg-transparent"
       onClick={disabled ? undefined : onClick}
       onKeyDown={onKeyDown}
       type="button"

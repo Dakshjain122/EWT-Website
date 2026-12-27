@@ -115,6 +115,8 @@ const VERIFIED_SAFE_IMAGES = new Set<string>([
   '/images/team/faculty-lochan-jolly.webp',
   '/images/team/faculty-nidhi-tiwari.webp',
   '/images/team/faculty-mahesh-biradar.webp',
+  '/images/team/faculty-ela-agarkar.webp',
+  '/images/team/faculty-b-k-mishra.webp',
   '/images/team/mgr-soumili-das.webp',
   '/images/team/mgr-harsh-singh.webp',
   '/images/team/mgr-vaishnavi-pathak.webp',
@@ -133,8 +135,14 @@ const VERIFIED_SAFE_IMAGES = new Set<string>([
   '/images/team/lead-pragya-tripathi.webp',
 ]);
 
+export function getVerifiedImagePaths(): string[] {
+  return [...VERIFIED_SAFE_IMAGES];
+}
+
 export function getSafePublicImage(path: string | null | undefined): string | null {
   if (!path) return null;
   if (VERIFIED_SAFE_IMAGES.has(path)) return path;
+  // Admin-uploaded WebP/JPEG data URLs live in the deployed snapshot.json.
+  if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(path)) return path;
   return null;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -17,6 +17,19 @@ const PILLAR_STYLES = [
   { card: 'bg-[#141414] text-[#ECE6D8]', muted: 'text-[#A7A194]' },
   { card: 'bg-[#FF4D1F] text-[#141414]', muted: 'text-[#141414]/80' },
 ] as const;
+
+const applyTilt3D = (e: MouseEvent<HTMLElement>, maxDeg = 8, liftPx = 14) => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  el.style.transform = `perspective(900px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(${liftPx}px)`;
+};
+
+const resetTilt3D = (e: MouseEvent<HTMLElement>) => {
+  e.currentTarget.style.transform = '';
+};
 
 export default function AboutPage() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -81,41 +94,101 @@ export default function AboutPage() {
           );
         });
 
-        // Faculty split rows matching /team
-        gsap.utils.toArray<HTMLElement>('.kf-about-coach').forEach((row) => {
+        // Faculty split rows matching /team (outward-to-home glide + 3D perspective turn, zero overlap)
+        gsap.utils.toArray<HTMLElement>('.kf-about-coach').forEach((row, i) => {
           const first = row.querySelector('.kf-about-first');
           const last = row.querySelector('.kf-about-last');
           const photo = row.querySelector('.kf-about-photo');
+          const turnDir = i % 2 === 0 ? -24 : 24;
           if (first) {
             gsap.fromTo(
               first,
-              { x: 84 },
+              { x: -64, opacity: 0.35 },
               {
                 x: 0,
+                opacity: 1,
                 ease: 'none',
-                scrollTrigger: { trigger: row, start: 'top 90%', end: 'center 55%', scrub: 0.7 },
+                scrollTrigger: { trigger: row, start: 'top 95%', end: 'center 58%', scrub: 0.7 },
               },
             );
           }
           if (last) {
             gsap.fromTo(
               last,
-              { x: -84 },
+              { x: 64, opacity: 0.35 },
               {
                 x: 0,
+                opacity: 1,
                 ease: 'none',
-                scrollTrigger: { trigger: row, start: 'top 90%', end: 'center 55%', scrub: 0.7 },
+                scrollTrigger: { trigger: row, start: 'top 95%', end: 'center 58%', scrub: 0.7 },
               },
             );
           }
           if (photo) {
             gsap.fromTo(
               photo,
-              { clipPath: 'inset(0% 48% 0% 48% round 18px)' },
               {
+                rotateY: turnDir,
+                z: -56,
+                scale: 0.9,
+                clipPath: 'inset(0% 24% 0% 24% round 18px)',
+              },
+              {
+                rotateY: 0,
+                z: 0,
+                scale: 1,
                 clipPath: 'inset(0% 0% 0% 0% round 18px)',
                 ease: 'none',
-                scrollTrigger: { trigger: row, start: 'top 86%', end: 'center 52%', scrub: 0.7 },
+                scrollTrigger: { trigger: row, start: 'top 95%', end: 'center 58%', scrub: 0.7 },
+              },
+            );
+          }
+        });
+      });
+
+      // Mobile & tablet scroll choreography: dealing pillar cards + faculty shutter unclips
+      mm.add('(max-width: 1023px)', () => {
+        gsap.utils.toArray<HTMLElement>('.kf-pillar-card').forEach((card, i) => {
+          const fromX = i % 2 === 0 ? -22 : 22;
+          const fromRot = i % 2 === 0 ? -2.8 : 2.8;
+          gsap.fromTo(
+            card,
+            { x: fromX, y: 24, rotate: fromRot, scale: 0.94 },
+            {
+              x: 0,
+              y: 0,
+              rotate: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top 94%', end: 'top 56%', scrub: 0.6 },
+            },
+          );
+        });
+
+        gsap.utils.toArray<HTMLElement>('.kf-about-coach').forEach((row) => {
+          const photo = row.querySelector('.kf-about-photo');
+          const heading = row.querySelector('h3');
+          if (heading) {
+            gsap.fromTo(
+              heading,
+              { x: -24, opacity: 0.5 },
+              {
+                x: 0,
+                opacity: 1,
+                ease: 'none',
+                scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 56%', scrub: 0.6 },
+              },
+            );
+          }
+          if (photo) {
+            gsap.fromTo(
+              photo,
+              { clipPath: 'inset(0% 42% 0% 42% round 14px)', scale: 0.92 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 14px)',
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 54%', scrub: 0.6 },
               },
             );
           }
@@ -160,7 +233,7 @@ export default function AboutPage() {
                 <br />
                 Empowerment tomorrow.
               </h1>
-              <p className="kf-about-rise mt-6 max-w-[56ch] text-[17px] leading-relaxed text-[#A7A194]">
+              <p className="kf-about-rise mt-4 max-w-[56ch] text-[15.5px] leading-relaxed text-[#A7A194] sm:mt-6 sm:text-[17px]">
                 The Extension Work Team runs under the {snapshot.site.mandate} mandate. Engineering undergraduates teach underprivileged children, run skill workshops, and lead campus awareness drives. University of Mumbai, Dept. of Lifelong Learning &amp; Extension. EWT, a part of TCET.{' '}
                 <SourceChip
                   tone="dark"
@@ -188,8 +261,8 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <figure className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-12 lg:items-stretch">
-            <div className="kf-about-banner h-[clamp(260px,46svh,500px)] overflow-hidden rounded-[18px] bg-[#242422] lg:col-span-8">
+          <figure className="mt-7 grid gap-5 lg:mt-10 lg:grid-cols-12 lg:items-stretch">
+            <div className="kf-about-banner aspect-[16/10] overflow-hidden rounded-[18px] bg-[#242422] sm:aspect-[16/9] lg:col-span-8 lg:aspect-auto lg:h-[clamp(280px,46svh,500px)]">
               <img
                 src="/images/hero-editorial.webp"
                 alt="Thirteen TCET-EWT student volunteers smiling behind illuminated white EWT letters"
@@ -323,46 +396,56 @@ export default function AboutPage() {
             {picturedFaculty.map((teacher) => (
               <article
                 key={teacher.slug}
-                className="kf-about-coach grid items-center gap-x-6 gap-y-5 border-b border-[#A7A194]/30 py-10 lg:grid-cols-[1fr_auto_1fr] lg:py-12"
+                className="kf-about-coach flex flex-col gap-6 border-b border-[#A7A194]/30 py-10 lg:py-12"
               >
-                <div className="hidden lg:flex lg:justify-end">
-                  <span className="kf-about-first font-kf text-[clamp(2.4rem,4.2vw,4rem)] leading-[0.9] text-[#ECE6D8] will-change-transform">
+                <div
+                  className={cn(
+                    'kf-stage-3d flex items-center justify-between gap-4 lg:justify-center lg:gap-10 xl:gap-12',
+                    teacher.offsetClass,
+                  )}
+                >
+                  <span className="kf-about-first hidden whitespace-nowrap font-kf text-[clamp(1.85rem,3.6vw,3.75rem)] leading-[0.92] text-[#ECE6D8] will-change-transform lg:inline-block">
                     {teacher.firstName}
                   </span>
-                </div>
 
-                <div className="flex items-center justify-between gap-4 lg:block">
                   <h3 className="font-kf text-[clamp(1.75rem,7vw,2.5rem)] leading-[0.94] text-[#ECE6D8] lg:hidden">
                     {teacher.firstName}
                     <br />
                     {teacher.lastName}
                   </h3>
+
                   {teacher.image && (
-                    <div className="kf-about-photo aspect-[4/5] w-[100px] shrink-0 overflow-hidden rounded-[14px] bg-[#242422] lg:w-[190px] lg:rounded-[18px]">
-                      <img
-                        src={teacher.image}
-                        alt={teacher.fullName}
-                        width={190}
-                        height={238}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-[50%_18%]"
-                      />
+                    <div className="kf-about-photo shrink-0 will-change-transform">
+                      <div
+                        onMouseMove={(e) => applyTilt3D(e, 9, 18)}
+                        onMouseLeave={resetTilt3D}
+                        className="kf-tilt-3d aspect-[4/5] w-[100px] overflow-hidden rounded-[14px] bg-[#242422] shadow-[0_24px_48px_rgba(0,0,0,0.45)] lg:w-[190px] lg:rounded-[18px]"
+                      >
+                        <img
+                          src={teacher.image}
+                          alt={teacher.fullName}
+                          width={190}
+                          height={238}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-[50%_18%]"
+                        />
+                      </div>
                     </div>
                   )}
-                </div>
 
-                <div className="hidden lg:flex lg:justify-start">
-                  <span className="kf-about-last font-kf text-[clamp(2.4rem,4.2vw,4rem)] leading-[0.9] text-[#ECE6D8] will-change-transform">
+                  <span className="kf-about-last hidden whitespace-nowrap font-kf text-[clamp(1.85rem,3.6vw,3.75rem)] leading-[0.92] text-[#ECE6D8] will-change-transform lg:inline-block">
                     {teacher.lastName}
                   </span>
                 </div>
 
-                <p className="text-[14px] text-[#A7A194] lg:col-span-2">
-                  <span className="font-medium text-[#ECE6D8]">{teacher.fullName}</span> · {teacher.role}
-                </p>
-                <blockquote className="text-[15px] leading-relaxed text-[#ECE6D8] lg:max-w-[38ch] lg:justify-self-end lg:text-right">
-                  &ldquo;{teacher.quote}&rdquo;
-                </blockquote>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+                  <p className="text-[14px] text-[#A7A194] sm:max-w-[44ch]">
+                    <span className="font-medium text-[#ECE6D8]">{teacher.fullName}</span> · {teacher.role}
+                  </p>
+                  <blockquote className="text-[15px] leading-relaxed text-[#ECE6D8] sm:max-w-[40ch] sm:text-right">
+                    &ldquo;{teacher.quote}&rdquo;
+                  </blockquote>
+                </div>
               </article>
             ))}
           </div>

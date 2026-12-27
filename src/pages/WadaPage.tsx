@@ -41,6 +41,7 @@ export default function WadaPage() {
               stroke="#1F0B08"
               strokeWidth="2"
               strokeDasharray="6 6"
+              className="wada-route-line"
             />
             <circle cx="110" cy="120" r="9" fill="#1F0B08" />
             <circle cx="110" cy="120" r="3.5" fill="#F26B45" />

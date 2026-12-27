@@ -1,23 +1,36 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import {
+  BookOpen,
+  BookText,
+  CalendarDays,
+  FileText,
+  UserPlus,
+  Users,
+} from 'lucide-react';
 import { BookLogo, BrandLockup } from '@/components/BookLogo';
 import { BlankLastPage } from '@/components/BlankLastPage';
+import { JoinSpreadSection } from '@/components/JoinSpreadSection';
+import { ConnectFlipLinks } from '@/components/ui/flip-links';
+import { NavBar, type NavItem } from '@/components/ui/tubelight-navbar';
+import { useSnapshot } from '@/hooks/useSnapshot';
 import { cn } from '@/lib/utils';
 
-const TOP_NAV = [
-  { label: 'Our work', to: '/programmes' },
-  { label: 'Stories', to: '/stories' },
-  { label: 'Team', to: '/team' },
-  { label: 'Epiphany', to: '/epiphany' },
-  { label: 'Calendar', to: '/calendar' },
-] as const;
+const TOP_NAV: readonly NavItem[] = [
+  { name: 'Our work', url: '/programmes', icon: BookOpen },
+  { name: 'Stories', url: '/stories', icon: FileText },
+  { name: 'Team', url: '/team', icon: Users },
+  { name: 'Epiphany', url: '/epiphany', icon: BookText },
+  { name: 'Calendar', url: '/calendar', icon: CalendarDays },
+];
 
-const MOBILE_BAR = [
-  { label: 'Work', to: '/programmes' },
-  { label: 'Stories', to: '/stories' },
-  { label: 'Epiphany', to: '/epiphany' },
-  { label: 'Join', to: '/join' },
-] as const;
+const MOBILE_BAR: readonly NavItem[] = [
+  { name: 'Work', url: '/programmes', icon: BookOpen },
+  { name: 'Stories', url: '/stories', icon: FileText },
+  { name: 'Team', url: '/team', icon: Users },
+  { name: 'Epiphany', url: '/epiphany', icon: BookText },
+  { name: 'Join', url: '/join', icon: UserPlus },
+];
 
 const ALL_ROUTES = [
   { code: '00', label: 'Home', to: '/' },
@@ -68,7 +81,8 @@ interface LayoutProps {
 }
 
 export function Layout({ children, hideBlankPage = false }: LayoutProps) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const snapshot = useSnapshot();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
@@ -77,8 +91,26 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
     setDrawerOpen(false);
     setNavHidden(false);
     setNavScrolled(false);
+    if (hash) {
+      const targetId = hash.slice(1);
+      let attempts = 0;
+      let timer = 0;
+      const tryScroll = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (attempts < 15) {
+          attempts += 1;
+          timer = window.setTimeout(tryScroll, 80);
+        }
+      };
+      tryScroll();
+      return () => window.clearTimeout(timer);
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname]);
+  }, [pathname, hash]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -126,39 +158,25 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         data-hidden={navHidden ? 'true' : 'false'}
         data-scrolled={navScrolled ? 'true' : 'false'}
         onFocus={() => setNavHidden(false)}
-        className="smart-header sticky top-0 z-30 h-[84px] bg-cream"
+        className="smart-header sticky top-0 z-30 h-[68px] bg-cream md:h-[84px]"
       >
         <div className="spread flex h-full items-center justify-between gap-4">
           <Link
             to="/"
-            aria-label="TCET-EWT Students' Chapter, back to home"
-            className="inline-flex min-h-[52px] items-center rounded-2xl px-2 py-1 transition-colors duration-150 hover:bg-oat"
+            aria-label={`${snapshot.site.name}, back to home`}
+            className="inline-flex min-h-[48px] items-center rounded-2xl px-1.5 py-1 transition-colors duration-150 hover:bg-oat md:min-h-[52px] md:px-2"
           >
-            <BookLogo className="h-10 sm:h-11" />
+            <BookLogo className="h-9 sm:h-10 md:h-11" />
           </Link>
 
           <div className="hidden items-center gap-3 md:flex">
-            <nav
-              aria-label="Primary navigation"
-              className="flex items-center gap-1 rounded-full bg-oat p-1.5"
-            >
-              {TOP_NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    cn(
-                      'inline-flex h-[40px] items-center whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition-[background-color,color,box-shadow] duration-150',
-                      isActive
-                        ? 'bg-cream text-espresso shadow-[0_1px_2px_rgba(31,11,8,0.08)]'
-                        : 'text-espresso/85 hover:bg-cream/60 hover:text-espresso',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
+            <NavBar
+              items={TOP_NAV}
+              variant="inline"
+              layoutId="ewt-tubelight-desktop"
+              labelVisibility="desktop"
+              ariaLabel="Primary navigation"
+            />
 
             <Link to="/join" className="btn-arch whitespace-nowrap">
               Join us
@@ -225,21 +243,39 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
               </nav>
             </div>
             <div className="mt-6 border-t border-rule pt-4 text-[13px] text-ink-2">
-              <p className="font-mono-label text-espresso">tcetewt@gmail.com</p>
-              <p className="mt-1">@tcet_ewt · Kandivali East, Mumbai</p>
+              <p className="font-mono-label text-espresso">{snapshot.site.email}</p>
+              <p className="mt-1">{snapshot.site.instagram} · {snapshot.site.linkedin || 'in/tcet-ewt-a5b5923b7'}</p>
+              <p className="mt-1">Kandivali East, Mumbai</p>
             </div>
           </div>
         </div>
       )}
 
       {/* Main content */}
-      <main id="main-content" className="pb-20 md:pb-0">
+      <main id="main-content">
         {children}
         {!hideBlankPage && <BlankLastPage />}
       </main>
 
+      {/* Full-bleed Espresso Connect Flip Links band followed by Come in. Join spread on every public page */}
+      {pathname !== '/admin' && (
+        <>
+          <ConnectFlipLinks
+            email={snapshot.site.email}
+            instagram={snapshot.site.instagram}
+            instagramUrl={snapshot.site.instagramUrl}
+            linkedin={snapshot.site.linkedin}
+            linkedinUrl={snapshot.site.linkedinUrl}
+            heading={`Connect with ${snapshot.site.shortName}`}
+            tone="dark"
+            bleed
+          />
+          {pathname !== '/join' && <JoinSpreadSection />}
+        </>
+      )}
+
       {/* Warm airy cream footer */}
-      <footer className="border-t border-rule bg-cream pb-24 text-espresso md:pb-0">
+      <footer className="border-t border-rule bg-cream pb-28 text-espresso md:pb-0">
         <div className="spread py-14 lg:py-16">
           <div className="grid gap-10 md:grid-cols-12 md:items-start">
             <div className="md:col-span-5">
@@ -251,24 +287,8 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
                 <BrandLockup size="lg" />
               </Link>
               <p className="mt-4 max-w-[38ch] text-[15px] leading-relaxed text-ink-2">
-                Education Today, Empowerment Tomorrow. A UGC Lifelong Learning and Extension student chapter at Thakur College of Engineering and Technology, Mumbai.
+                {snapshot.site.tagline}. A UGC Lifelong Learning and Extension student chapter at Thakur College of Engineering and Technology, Mumbai.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-4">
-                <a
-                  href="mailto:tcetewt@gmail.com"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-oat px-4 font-mono-label text-[13px] text-espresso transition-colors duration-150 hover:bg-coral"
-                >
-                  tcetewt@gmail.com
-                </a>
-                <a
-                  href="https://www.instagram.com/tcet_ewt/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center font-mono-label text-[13px] text-ink-2 underline decoration-rule-strong underline-offset-[5px] hover:text-espresso"
-                >
-                  @tcet_ewt
-                </a>
-              </div>
             </div>
 
             <nav
@@ -304,29 +324,15 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         </div>
       </footer>
 
-      {/* Mobile sticky bottom pill bar */}
-      <nav
-        aria-label="Mobile quick navigation"
-        className="fixed bottom-0 left-0 right-0 z-20 grid grid-cols-4 border-t border-rule bg-cream/95 text-espresso md:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-      >
-        {MOBILE_BAR.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              cn(
-                'flex min-h-[60px] items-center justify-center border-t-2 text-[13px] font-medium transition-colors duration-150',
-                isActive
-                  ? 'border-coral text-espresso'
-                  : 'border-transparent text-ink-2 hover:text-espresso',
-              )
-            }
-          >
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      {/* Mobile floating Tubelight navigation dock */}
+      <NavBar
+        items={MOBILE_BAR}
+        variant="floating"
+        layoutId="ewt-tubelight-mobile"
+        labelVisibility="mobile-stacked"
+        ariaLabel="Mobile quick navigation"
+        className="md:hidden"
+      />
     </div>
   );
 }

@@ -77,6 +77,8 @@ export const SnapshotSchema = z.object({
     email: z.string(),
     instagram: z.string(),
     instagramUrl: z.string(),
+    linkedin: z.string().optional(),
+    linkedinUrl: z.string().optional(),
     address: z.string(),
     heroImage: z.string(),
     heroEditorial: z.string().optional(),
@@ -229,4 +231,20 @@ export interface StoryChapter {
     source: string;
   }>;
   problem: string;
-  acti
+  action: string;
+  changed: string;
+  fieldLog: {
+    day: string;
+    place: string;
+    partner: string;
+    record: string;
+  };
+  artifacts?: Array<{
+    frontLabel: string;
+    frontText: string;
+    backText: string;
+    language: string;
+    source: string;
+  }>;
+  epiphanyPage: string;
+}

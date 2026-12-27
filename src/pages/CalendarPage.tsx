@@ -1,5 +1,7 @@
-import { Suspense, lazy, useMemo, useState, type FormEvent } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
@@ -13,6 +15,8 @@ import {
 } from '@/components/ui/dialog';
 import type { EventItem, LocalRsvp } from '@/types/snapshot';
 import { cn, downloadIcsFile } from '@/lib/utils';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const KiboCalendarView = lazy(async () => {
   const mod = await import('@/components/kibo-ui/calendar');
@@ -55,6 +59,7 @@ type CalendarFilter = 'all' | 'dated' | 'tentative' | 'recurring';
 const RSVP_STORAGE_KEY = 'ewt_calendar_rsvps_v1';
 
 export default function CalendarPage() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const snapshot = useSnapshot();
   const [filter, setFilter] = useState<CalendarFilter>('all');
   const [showMonthGrid, setShowMonthGrid] = useState(false);
@@ -69,6 +74,41 @@ export default function CalendarPage() {
     'Calendar',
     '12 dated Epiphany 2026-27 events and 16 tentative odd-semester rows, with a month grid, RSVP dialog, and .ics downloads.',
   );
+
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !rootRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.cal-hero-rise', {
+        y: 22,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.utils.toArray<HTMLElement>('.cal-fixture-card').forEach((card, i) => {
+        gsap.fromTo(
+          card,
+          { y: 24, x: i % 2 === 0 ? -12 : 12, opacity: 0.5, scale: 0.97 },
+          {
+            y: 0,
+            x: 0,
+            opacity: 1,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 95%',
+              end: 'top 66%',
+              scrub: 0.5,
+            },
+          },
+        );
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, [filter]);
 
   const showDated = filter === 'all' || filter === 'dated';
   const showTentative = filter === 'all' || filter === 'tentative' || filter === 'recurring';
@@ -101,11 +141,11 @@ export default function CalendarPage() {
   const rsvpIds = new Set(rsvps.map((r) => r.eventId));
 
   return (
-    <div className="overflow-x-clip bg-cream text-espresso">
+    <div ref={rootRef} className="overflow-x-clip bg-cream text-espresso">
       {/* Kilnfield Colts FC inspired dark matchday fixture header */}
       <section className="w-full bg-espresso py-14 text-cream lg:py-20">
         <div className="spread grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
+          <div className="cal-hero-rise lg:col-span-8">
             <span className="inline-flex items-center rounded-full bg-coral px-4 py-1.5 font-mono-label text-[13px] font-medium text-espresso">
               Fixture board · 12 dated · 16 tentative
             </span>
@@ -121,7 +161,7 @@ export default function CalendarPage() {
                 epiphanyPage={31}
                 note="Dates, partners, and locations from the 50-page issue."
               />{' '}
-              plus sixteen tentative odd-semester rows from the TCET EWT page.
+              plus sixteen tentative <span className="whitespace-nowrap">odd-semester</span> rows from the TCET EWT page.
             </p>
           </div>
 
@@ -157,7 +197,7 @@ export default function CalendarPage() {
       <div className="spread py-12 lg:py-16">
       {/* Pill filter strip */}
       <div
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap gap-1.5 sm:gap-2"
         role="group"
         aria-label="Filter calendar rows"
       >
@@ -175,7 +215,7 @@ export default function CalendarPage() {
             aria-pressed={filter === tab.key}
             onClick={() => setFilter(tab.key)}
             className={cn(
-              'min-h-[42px] rounded-full px-5 text-[14px] font-medium transition-colors duration-150',
+              'min-h-[42px] rounded-full px-3.5 text-[13.5px] font-medium transition-colors duration-150 sm:px-5 sm:text-[14px]',
               filter === tab.key
                 ? 'bg-espresso text-cream'
                 : 'bg-oat text-espresso hover:bg-coral/25',
@@ -207,7 +247,7 @@ export default function CalendarPage() {
               return (
                 <div
                   key={event.id}
-                  className="grid grid-cols-12 items-center gap-x-4 gap-y-3 rounded-[24px] bg-oat px-5 py-4 transition-colors duration-150 hover:bg-[#E4D9C6]"
+                  className="cal-fixture-card touch-card-spring grid grid-cols-12 items-center gap-x-4 gap-y-3 rounded-[24px] bg-oat px-5 py-4 transition-colors duration-150 hover:bg-[#E4D9C6] will-change-transform"
                 >
                   <div className="col-span-12 sm:col-span-2">
                     <span className="inline-flex items-center rounded-full bg-cream px-3 py-1 font-mono-label text-[13px] font-medium text-espresso tabular-nums whitespace-nowrap">
@@ -218,7 +258,7 @@ export default function CalendarPage() {
                   <div className="col-span-12 sm:col-span-5">
                     <Link
                       to={event.route}
-                      className="font-display text-[20px] leading-snug text-espresso hover:text-brass-ink hover:underline"
+                      className="inline-block min-h-[36px] py-1 font-display text-[20px] leading-snug text-espresso hover:text-brass-ink hover:underline"
                     >
                       {event.title}
                     </Link>

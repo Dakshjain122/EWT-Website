@@ -13,5 +13,8 @@
 /epiphany/pages/*
   Cache-Control: public, max-age=604800
 
+/epiphany/archive/*
+  Cache-Control: public, max-age=604800
+
 /data/snapshot.json
   Cache-Control: public, max-age=300
