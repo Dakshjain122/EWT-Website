@@ -128,41 +128,56 @@ const CHAPTER_ROWS = [
   },
 ] as const;
 
-const TEAM_SPOTLIGHT = [
+interface TeamSpotlightItem {
+  name: string;
+  role: string;
+  img: string;
+  alt: string;
+  mask: string;
+  dot: string;
+  imgClass?: string;
+  lightFrame?: boolean;
+}
+
+const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
   {
-    name: 'Sakshi Vishwakarma',
-    role: 'Editorial & contributor, Epiphany p.46',
-    img: '/images/portraits/p46_x2911.webp',
-    alt: 'Sakshi Vishwakarma portrait printed on Epiphany page 46',
-    mask: 'cutout-arch',
-    dot: 'bg-coral',
-  },
-  {
-    name: 'Rishita Upadhyay',
-    role: 'Editorial & contributor, Epiphany p.46',
-    img: '/images/portraits/p46_x2913.webp',
-    alt: 'Rishita Upadhyay portrait printed on Epiphany page 46',
-    mask: 'cutout-qtr-tr',
-    dot: 'bg-mustard',
-  },
-  {
-    name: 'Bhumi Sodagara',
-    role: 'Magazine Head, Epiphany Vol. 8.1',
-    img: '/images/portraits/p46_x2914.webp',
-    alt: 'Bhumi Sodagara, Magazine Head portrait printed on Epiphany page 46',
+    name: 'Dr. Nidhi Tiwari',
+    role: 'Programme Officer, ES&H · Epiphany p.6',
+    img: '/images/team/faculty-nidhi-tiwari.webp',
+    alt: 'Dr. Nidhi Tiwari, TCET-EWT Programme Officer and Assistant Professor',
     mask: 'cutout-circle',
-    dot: 'bg-sage-chip',
+    dot: 'bg-orchid-chip',
+    imgClass: 'object-cover object-[50%_16%]',
   },
   {
-    name: 'Six core leaders',
-    role: 'Managers roster, Epiphany p.45',
-    img: '/images/p45_x2905.webp',
-    alt: 'Six TCET-EWT 2026-27 student managers standing together in formal blazers',
+    name: 'Mr. Mahesh Biradar',
+    role: 'Programme Officer, ES&H · Epiphany p.7',
+    img: '/images/team/faculty-mahesh-biradar.webp',
+    alt: 'Mr. Mahesh Biradar, TCET-EWT Programme Officer and Assistant Professor',
     mask: 'cutout-qtr-tl',
     dot: 'bg-sky-chip',
-    cutoutDark: true,
+    imgClass: 'object-cover object-[50%_18%]',
+    lightFrame: true,
   },
-] as const;
+  {
+    name: 'Soumili Das',
+    role: 'President · Core 2026-27',
+    img: '/images/team/mgr-soumili-das.webp',
+    alt: 'Soumili Das, TCET-EWT President 2026-27 official Instagram reveal card',
+    mask: 'cutout-qtr-tr',
+    dot: 'bg-coral',
+    imgClass: 'object-cover object-center',
+  },
+  {
+    name: 'Harsh Singh',
+    role: 'Vice President · Core 2026-27',
+    img: '/images/team/mgr-harsh-singh.webp',
+    alt: 'Harsh Singh, TCET-EWT Vice President 2026-27 official Instagram reveal card',
+    mask: 'cutout-arch',
+    dot: 'bg-mustard',
+    imgClass: 'object-cover object-center',
+  },
+];
 
 const FRAME_GALLERY = [
   { src: '/images/p28_x2806.webp', label: 'Vidya Vikas sketching', meta: 'p.28', to: '/stories/school-visits' },
@@ -669,64 +684,66 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. TEAM SPOTLIGHT: 4 iconic geometric cutout frames */}
+      {/* 5. TEAM SPOTLIGHT: 4 geometric cutout leadership portraits */}
       <section id="team" aria-labelledby="team-heading" className="reveal-band py-20 lg:py-28">
         <div className="spread">
-          <div className="mx-auto max-w-[58ch] text-center">
+          <div className="mx-auto max-w-[780px] text-center">
             <h2
               id="team-heading"
               className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em] text-espresso"
             >
               Who you&apos;ll meet on campus.
             </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
-              Sixteen named core roles from the 25 September 2026 Instagram reveal, cross-checked with faculty officers and Epiphany p.45 to p.46.
+            <p className="mx-auto mt-4 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">
+              Faculty officers, President, and Vice President guiding TCET-EWT for{' '}
+              <span className="whitespace-nowrap">2026-27.</span>
             </p>
           </div>
+        </div>
 
-          <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM_SPOTLIGHT.map((person) => {
-              const isDarkCutout = 'cutoutDark' in person && person.cutoutDark;
-              return (
-                <li key={person.name} className="flex flex-col">
-                  <Link to="/team" className="group block">
-                    <div
-                      className={cn(
-                        person.mask,
-                        'aspect-[4/5] w-full',
-                        isDarkCutout && 'flex items-center justify-center bg-espresso px-3',
-                      )}
-                    >
-                      <img
-                        src={person.img}
-                        alt={person.alt}
-                        loading="lazy"
-                        className={cn(
-                          'transition-transform duration-300 group-hover:scale-[1.02]',
-                          isDarkCutout
-                            ? 'h-auto w-full object-contain object-center mix-blend-lighten'
-                            : 'h-full w-full object-cover object-top',
-                        )}
-                      />
-                    </div>
-                    <div className="mt-4 flex items-center gap-2.5">
-                      <span aria-hidden="true" className={cn('h-3 w-3 shrink-0 rounded-full', person.dot)} />
-                      <h3 className="font-display text-[20px] tracking-[-0.015em] text-espresso group-hover:text-brass-ink">
-                        {person.name}
-                      </h3>
-                    </div>
-                    <p className="mt-1 text-[14px] text-ink-2">{person.role}</p>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <ul
+          aria-label="Chapter leadership portraits"
+          className="no-scrollbar spread mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:pb-0"
+        >
+          {TEAM_SPOTLIGHT.map((person) => (
+            <li
+              key={person.name}
+              className="flex w-[260px] shrink-0 snap-start flex-col sm:w-[276px] lg:w-auto"
+            >
+              <Link to="/team" className="group block">
+                <div
+                  className={cn(
+                    person.mask,
+                    'aspect-[4/5] w-full',
+                    person.lightFrame && 'ring-1 ring-inset ring-espresso/10',
+                  )}
+                >
+                  <img
+                    src={person.img}
+                    alt={person.alt}
+                    loading="lazy"
+                    className={cn(
+                      'h-full w-full transition-transform duration-300 group-hover:scale-[1.02]',
+                      person.imgClass ?? 'object-cover object-top',
+                    )}
+                  />
+                </div>
+                <div className="mt-4 flex items-center gap-2.5">
+                  <span aria-hidden="true" className={cn('h-3 w-3 shrink-0 rounded-full', person.dot)} />
+                  <h3 className="font-display text-[20px] tracking-[-0.015em] text-espresso group-hover:text-brass-ink">
+                    {person.name}
+                  </h3>
+                </div>
+                <p className="mt-1 text-[14px] text-ink-2">{person.role}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-          <div className="mt-10 flex justify-center">
-            <Link to="/team" className="btn-arch-inv">
-              Meet all 16 core roles
-            </Link>
-          </div>
+        <div className="spread mt-10 flex justify-center">
+          <Link to="/team" className="btn-arch-inv">
+            Meet all 16 core roles
+          </Link>
         </div>
       </section>
 

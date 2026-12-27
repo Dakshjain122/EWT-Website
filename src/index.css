@@ -469,6 +469,15 @@ body {
   overscroll-behavior: contain;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .book-stage {
   perspective: 1800px;
 }
