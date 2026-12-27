@@ -8,14 +8,14 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import '@fontsource/gochi-hand/400.css';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Pause, Play, Plus } from 'lucide-react';
+import { ArrowRight, Play, Plus } from 'lucide-react';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
+import { useMobileAutoScroll } from '@/hooks/useMobileRibbon';
 import { SourceChip } from '@/components/SourceChip';
 import {
   Dialog,
@@ -84,17 +84,6 @@ interface FlagshipStep {
 const FLAGSHIP_EVENTS: readonly FlagshipStep[] = [
   {
     num: 1,
-    date: 'Jun 2026',
-    title: 'SLP · Samvardhan',
-    summary: 'Student Leadership Program kickoff with faculty briefings, team workshops, and Foundation Day.',
-    image: '/images/drive/slp-day2-samvardhan.webp',
-    alt: 'TCET-EWT team gathered beside the SAMVARDHAN banner under campus arches',
-    route: '/about',
-    badgeColor: '#2B48E0',
-    badgeText: '#FFFFFF',
-  },
-  {
-    num: 2,
     date: '3 Jul 2026',
     title: 'Karnival',
     summary: 'Games, karaoke, stand-up comedy, and music welcoming new TCET students into the chapter.',
@@ -105,7 +94,7 @@ const FLAGSHIP_EVENTS: readonly FlagshipStep[] = [
     badgeText: '#FFFFFF',
   },
   {
-    num: 3,
+    num: 2,
     date: '13-15 Jul 2026',
     title: 'Membership Drive',
     summary: 'Three-day campus briefings across engineering classrooms recruiting odd-semester volunteers.',
@@ -116,124 +105,102 @@ const FLAGSHIP_EVENTS: readonly FlagshipStep[] = [
     badgeText: '#121212',
   },
   {
-    num: 4,
+    num: 3,
     date: '17-18 Jul 2026',
     title: 'Trishool 3.0',
     summary: 'Online gaming festival featuring BGMI, Chess, Free Fire, and Scribble across branches.',
-    image: '/images/drive/cohort-boys.webp',
-    alt: 'TCET-EWT volunteers in blazers who organised Trishool 3.0',
+    image: '/images/p30_x2814.webp',
+    alt: 'TCET-EWT team cohort who organised Trishool 3.0',
     route: '/stories/trishool-3',
     badgeColor: '#F25C1F',
     badgeText: '#121212',
   },
   {
-    num: 5,
+    num: 4,
     date: '24 Jul 2026',
     title: 'EWT Orientation',
-    summary: 'Faculty mentors and the blazer cohort introducing the UGC extension mandate and roles.',
-    image: '/images/drive/cohort-blazers-wide.webp',
-    alt: 'TCET-EWT 2026-27 core team smiling together in blazers on campus',
+    summary: 'Dr. Ela Agarkar, Dr. Nidhi Tiwari, and Mr. Mahesh Biradar introduce the extension mandate.',
+    image: '/images/p34_x2850.webp',
+    alt: 'Faculty guides and new volunteers at EWT orientation',
     route: '/stories/orientation',
     badgeColor: '#2B48E0',
     badgeText: '#FFFFFF',
   },
   {
-    num: 6,
-    date: 'Aug - Oct',
+    num: 5,
+    date: 'Weekends',
     title: 'School Visits',
     summary: 'Weekly mentoring, homework help, and games at Vidya Vikas and Matrubhumi Schools.',
-    image: '/images/drive/school-aug1-group.webp',
-    alt: 'Volunteers and smiling students in yellow uniforms after a school visit session',
+    image: '/images/p35_x2858.webp',
+    alt: 'Matrubhumi School students holding alphabet notebooks',
     route: '/stories/school-visits',
     badgeColor: '#121212',
     badgeText: '#FFFFFF',
   },
   {
-    num: 7,
+    num: 6,
     date: '7 Aug 2026',
     title: 'Pen & Pixel',
     summary: 'Longhand essays and digital posters filling pages 8 through 27 of Epiphany Vol. 8.1.',
-    image: '/images/drive/pen-pixel-promo.webp',
-    alt: 'TCET-EWT volunteers filming the playful Pen and Pixel campaign',
+    image: '/images/p36_x2868.webp',
+    alt: 'Pen and Pixel winners holding certificates beside the smartboard',
     route: '/stories/pen-and-pixel',
     badgeColor: '#F8CC2E',
     badgeText: '#121212',
   },
   {
-    num: 8,
-    date: '10 Aug 2026',
-    title: 'Worli Tiranga Rally',
-    summary: 'Students gathered across Mumbai carrying Indian tricolour flags at Worli seafront.',
-    image: '/images/drive/worli-tiranga-1.webp',
-    alt: 'Large group of TCET-EWT volunteers waving Indian flags at Worli Tiranga Rally',
+    num: 7,
+    date: '14 Aug 2026',
+    title: 'Anti-Ragging & Tiranga',
+    summary: 'TSDW Tiranga Rally participation and an EWT street play during Anti-Ragging Week.',
+    image: '/images/p40_x2892.webp',
+    alt: 'Volunteers performing the Anti-Ragging Week street play',
     route: '/stories/awareness',
     badgeColor: '#F25C1F',
     badgeText: '#121212',
   },
   {
-    num: 9,
-    date: '14 Aug 2026',
-    title: 'Anti-Ragging Week',
-    summary: 'TSDW Tiranga Rally participation and an EWT street play during National Anti-Ragging Day.',
-    image: '/images/drive/anti-ragging-team.webp',
-    alt: 'EWT volunteers standing beside the National Anti-Ragging Day banner on campus',
-    route: '/stories/awareness',
+    num: 8,
+    date: '21 Aug 2026',
+    title: 'Rakhi Stall',
+    summary: 'TCET lobby stall with Seva Vivek selling rakhis crafted by tribal women artisans.',
+    image: '/images/p37_x2873.webp',
+    alt: 'Students browsing handmade rakhis at the Seva Vivek stall',
+    route: '/stories/rakhi-stall',
     badgeColor: '#2B48E0',
     badgeText: '#FFFFFF',
   },
   {
-    num: 10,
-    date: '21 Aug 2026',
-    title: 'Rakhi Stall',
-    summary: 'TCET lobby stall with Seva Vivek selling rakhis crafted by tribal women artisans.',
-    image: '/images/drive/rakhi-stall-lobby.webp',
-    alt: 'Students browsing handmade rakhis at the sunlit Seva Vivek lobby stall',
-    route: '/stories/rakhi-stall',
+    num: 9,
+    date: 'Sep 2026',
+    title: 'Swachhata Pakhwada',
+    summary: 'Clean Classroom hygiene and sustainability workshop hosted at Matrubhumi School.',
+    image: '/images/p38_swachhata_1.webp',
+    alt: 'Students and volunteers during Swachhata Pakhwada',
+    route: '/stories/swachhata-pakhwada',
     badgeColor: '#121212',
     badgeText: '#FFFFFF',
   },
   {
-    num: 11,
+    num: 10,
     date: 'Sep 2026',
-    title: 'Swachhata Pakhwada',
-    summary: 'Clean Classroom hygiene, sustainability workshop, and Ganesha artwork session.',
-    image: '/images/drive/swachhata-drawings.webp',
-    alt: 'Entire classroom of students holding their Ganesha drawings high during Swachhata Pakhwada',
-    route: '/stories/swachhata-pakhwada',
+    title: 'Save Art Foundation',
+    summary: 'Ganesha sketching, colouring, group games, and prizes at Vidya Vikas School.',
+    image: '/images/p39_x2888.webp',
+    alt: 'Students holding Ganesha drawings with Save Art Foundation',
+    route: '/stories/save-art-foundation',
     badgeColor: '#F8CC2E',
     badgeText: '#121212',
   },
   {
-    num: 12,
-    date: 'Sep 2026',
-    title: 'Save Art Foundation',
-    summary: 'Ganesha sketching, colouring, group games, and prizes at Vidya Vikas School.',
-    image: '/images/drive/save-art-board.webp',
-    alt: 'Volunteer and smiling student beside the Save Art Foundation board',
-    route: '/stories/save-art-foundation',
-    badgeColor: '#F25C1F',
-    badgeText: '#121212',
-  },
-  {
-    num: 13,
+    num: 11,
     date: '1 Oct 2026',
     title: 'Bhajan Sandhya',
     summary: 'Mumbai University evening at Gateway of India with 8 singers honouring Gandhi Jayanti.',
     image: '/images/p41_x2896.webp',
     alt: 'Volunteers gathered at the Gateway of India for Bhajan Sandhya',
     route: '/stories/bhajan-sandhya',
-    badgeColor: '#2B48E0',
-    badgeText: '#FFFFFF',
-  },
-  {
-    num: 14,
-    date: '24 Oct 2026',
-    title: 'Diwali Celebration',
-    summary: 'Gift distribution, festive classroom activities, and sweets shared with partner school kids.',
-    image: '/images/drive/diwali-gifts.webp',
-    alt: 'Volunteers smiling while handing Diwali gifts to children on the school balcony',
-    route: '/stories/school-visits',
-    badgeColor: '#F8CC2E',
+    badgeColor: '#F25C1F',
     badgeText: '#121212',
   },
 ];
@@ -255,8 +222,8 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
   {
     metric: '50-100 / mo',
     label: 'School students mentored',
-    image: '/images/drive/school-sep11-notebooks.webp',
-    alt: 'Two students proudly holding up handwritten notebooks',
+    image: '/images/p35_x2858.webp',
+    alt: 'Matrubhumi School students with open notebooks',
     route: '/stories/school-visits',
     x: '0%',
     y: '3%',
@@ -265,8 +232,8 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
     rTo: -6,
   },
   {
-    metric: '140 pages',
-    label: '3 Epiphany issues hosted',
+    metric: '300 pages',
+    label: '6 Epiphany issues hosted',
     image: '/images/epiphany_cover.webp',
     alt: 'Epiphany Vol. 8.1 printed magazine cover',
     route: '/epiphany',
@@ -277,11 +244,11 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
     rTo: 4,
   },
   {
-    metric: 'Worli Tiranga',
-    label: 'Mumbai Independence rally',
-    image: '/images/drive/worli-tiranga-2.webp',
-    alt: 'EWT volunteers waving Indian flags at Worli Tiranga Rally',
-    route: '/stories/awareness',
+    metric: 'Gateway · MU',
+    label: '8 singers · Bhajan Sandhya',
+    image: '/images/p41_x2896.webp',
+    alt: 'EWT volunteers gathered at Gateway of India',
+    route: '/stories/bhajan-sandhya',
     x: '66%',
     y: '6%',
     w: '31%',
@@ -291,7 +258,7 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
   {
     metric: 'Seva Vivek',
     label: 'Handmade rakhi livelihoods',
-    image: '/images/drive/rakhi-stall-close.webp',
+    image: '/images/p37_x2873.webp',
     alt: 'TCET lobby rakhi stall supporting tribal women artisans',
     route: '/stories/rakhi-stall',
     x: '4%',
@@ -303,8 +270,8 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
   {
     metric: 'Pen & Pixel',
     label: '4 tracks printed in Vol. 8.1',
-    image: '/images/drive/pen-pixel-lab.webp',
-    alt: 'Students designing digital posters in the computer lab',
+    image: '/images/p36_x2868.webp',
+    alt: 'Pen and Pixel winners holding certificates',
     route: '/stories/pen-and-pixel',
     x: '35%',
     y: '46%',
@@ -313,11 +280,11 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
     rTo: -4,
   },
   {
-    metric: 'Diwali · Oct 24',
-    label: 'Festive school celebration',
-    image: '/images/drive/diwali-classroom.webp',
-    alt: 'Full classroom celebrating Diwali with TCET-EWT volunteers',
-    route: '/stories/school-visits',
+    metric: 'Save Art',
+    label: 'Ganesha sketching morning',
+    image: '/images/p39_x2888.webp',
+    alt: 'Students displaying Ganesha drawings',
+    route: '/stories/save-art-foundation',
     x: '69%',
     y: '52%',
     w: '28%',
@@ -325,148 +292,6 @@ const ACHIEVEMENTS: readonly AchievementCard[] = [
     rTo: 6.5,
   },
 ];
-
-interface FieldReel {
-  id: string;
-  src: string;
-  poster: string;
-  title: string;
-  meta: string;
-  aspect: string;
-  tilt: string;
-}
-
-const FIELD_REELS: readonly FieldReel[] = [
-  {
-    id: 'reel-photoshoot',
-    src: '/videos/team-photoshoot.mp4',
-    poster: '/images/drive/poster-team-photoshoot.webp',
-    title: 'Team Photoshoot',
-    meta: '2026-27 Cohort',
-    aspect: 'aspect-[9/14]',
-    tilt: '-rotate-[2.5deg]',
-  },
-  {
-    id: 'reel-tiranga',
-    src: '/videos/tiranga-rally.mp4',
-    poster: '/images/drive/poster-tiranga-rally.webp',
-    title: 'Tiranga Rally',
-    meta: '14-15 Aug',
-    aspect: 'aspect-[9/14]',
-    tilt: 'rotate-[2deg]',
-  },
-  {
-    id: 'reel-school',
-    src: '/videos/school-visit.mp4',
-    poster: '/images/drive/poster-school-visit.webp',
-    title: 'Weekend School',
-    meta: 'Mentoring live',
-    aspect: 'aspect-[9/14]',
-    tilt: '-rotate-[1.8deg]',
-  },
-  {
-    id: 'reel-pen-pixel',
-    src: '/videos/pen-and-pixel.mp4',
-    poster: '/images/drive/poster-pen-and-pixel.webp',
-    title: 'Pen & Pixel',
-    meta: 'Campus promo',
-    aspect: 'aspect-[16/10]',
-    tilt: 'rotate-[2.2deg]',
-  },
-  {
-    id: 'reel-rakhi',
-    src: '/videos/rakhi-stall.mp4',
-    poster: '/images/drive/poster-rakhi-stall.webp',
-    title: 'Rakhi Stall',
-    meta: 'Seva Vivek',
-    aspect: 'aspect-[16/10]',
-    tilt: '-rotate-[2deg]',
-  },
-];
-
-function ReelStickerCard({ reel }: { reel: FieldReel }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(true);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPlaying(false);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && playing) {
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        });
-      },
-      { threshold: 0.25 },
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, [playing]);
-
-  const togglePlay = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      v.play().catch(() => {});
-      setPlaying(true);
-    } else {
-      v.pause();
-      setPlaying(false);
-    }
-  };
-
-  return (
-    <div
-      className={cn(
-        'group relative shrink-0 transition-transform duration-300 hover:z-20 hover:rotate-0 hover:-translate-y-1',
-        reel.tilt,
-      )}
-    >
-      <div className="scrawl-sticker overflow-hidden">
-        <div className={cn('relative overflow-hidden bg-[#121212]', reel.aspect)}>
-          <video
-            ref={videoRef}
-            src={reel.src}
-            poster={reel.poster}
-            muted
-            loop
-            playsInline
-            preload="none"
-            className="scrawl-sticker-img h-full w-full object-cover"
-          />
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={playing ? `Pause ${reel.title} reel` : `Play ${reel.title} reel`}
-            className="absolute bottom-3 right-3 z-10 grid h-10 w-10 place-items-center rounded-full border-[1.5px] border-[#121212] bg-[#F8CC2E] text-[#121212] shadow-[0_4px_12px_rgba(0,0,0,0.28)] transition-transform hover:scale-105"
-          >
-            {playing ? (
-              <Pause aria-hidden="true" className="h-4 w-4 fill-current" />
-            ) : (
-              <Play aria-hidden="true" className="h-4 w-4 fill-current translate-x-[1px]" />
-            )}
-          </button>
-        </div>
-      </div>
-      <div className="scrawl-tape absolute -bottom-3 left-3 z-10">
-        <span className="block text-[14px] font-semibold leading-tight text-[#121212]">
-          {reel.title}
-        </span>
-        <span className="block font-mono-label text-[11px] font-medium text-[#4A4A46]">
-          {reel.meta}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 const SATURDAY_TAPES = [
   { label: 'Morning briefing', value: '9:00 AM · TCET A Block' },
@@ -496,9 +321,9 @@ const FAQ_ITEMS = [
 ] as const;
 
 const PROGRAMME_IMAGES: Record<string, [string, string]> = {
-  'vidya-vikas': ['/images/drive/school-aug22-girl.webp', '/images/drive/school-sep11-mentoring.webp'],
-  'ashram-visit': ['/images/drive/diwali-gifts.webp', '/images/drive/diwali-rows.webp'],
-  'awareness-outreach': ['/images/drive/rally-aug14-flags.webp', '/images/drive/anti-ragging-team.webp'],
+  'vidya-vikas': ['/images/p35_x2858.webp', '/images/p35_x2859.webp'],
+  'ashram-visit': ['/images/p30_x2814.webp', '/images/p34_x2850.webp'],
+  'awareness-outreach': ['/images/p40_x2892.webp', '/images/p41_x2896.webp'],
 };
 
 type CalendarFilter = 'all' | 'dated' | 'tentative' | 'recurring';
@@ -530,6 +355,14 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
   const markerIndexRef = useRef<number>(-1);
   const markerAnimRef = useRef<Animation | null>(null);
   const processTriggerRef = useRef<ScrollTrigger | null>(null);
+  const flagshipRailRef = useRef<HTMLOListElement>(null);
+
+  useMobileAutoScroll(flagshipRailRef, {
+    maxWidth: 1024,
+    speedPxPerSec: 30,
+    pauseAtEdgeMs: 1500,
+    resumeIdleMs: 3200,
+  });
 
   const [processProgress, setProcessProgress] = useState(0);
   const [activeProgIdx, setActiveProgIdx] = useState(0);
@@ -546,6 +379,18 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
     'Our Work, Stories & Calendar',
     'All 11 flagship TCET-EWT drives, chapter achievements, recurring outreach programmes, 2026-27 calendar with RSVP and .ics downloads, and Saturday rhythm.',
   );
+
+  // Lazily load SCRAWL display/body Google Fonts only on WorkHub routes
+  useEffect(() => {
+    const id = 'scrawl-google-fonts';
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Playpen+Sans:wght@700;800&display=swap';
+    document.head.appendChild(link);
+  }, []);
 
   // Scroll to initial section when opened from /stories or /calendar aliases
   useEffect(() => {
@@ -968,12 +813,12 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                 id="work-hero-title"
                 className="scrawl-display text-[clamp(2.85rem,6vw,5.25rem)] text-[#121212] -rotate-[3deg]"
               >
-                Our year
+                Our year{' '}
                 <br />
                 of work
               </h1>
               <p className="max-w-[38ch] text-[clamp(17px,1.5vw,21px)] leading-[1.4] text-[#121212]/90">
-                Fourteen flagship moments across one academic year. Scroll straight through every story, from SLP Samvardhan in June to Diwali in October.
+                Eleven flagship drives across one academic year. Scroll straight through every story, from Karnival in July to Gateway of India in October.
               </p>
               <p className="font-hand -rotate-[4deg] text-[24px] leading-none text-[#F25C1F]">
                 no gimmicks, just Saturdays
@@ -994,6 +839,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
 
             {/* Horizontal ribbon on mobile / alternating vertical curve path on desktop */}
             <ol
+              ref={flagshipRailRef}
               className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:m-0 lg:overflow-visible lg:p-0 lg:items-center lg:gap-[5.5vw]"
               aria-label="Flagship events timeline"
             >
@@ -1125,9 +971,9 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
           <div className="flex flex-wrap gap-2">
             {[
               '50-100 kids / mo',
-              '140 printed pages',
+              '300 printed pages',
               '16 core leads',
-              '14 flagship moments',
+              '11 flagship drives',
             ].map((stat) => (
               <span
                 key={stat}
@@ -1198,38 +1044,6 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
             );
           })}
         </ul>
-      </section>
-
-      {/* 2B. LIVE REELS: Autoplaying muted highlight clips straight from the chapter Drives */}
-      <section
-        id="reels"
-        aria-labelledby="reels-heading"
-        className="relative px-5 py-16 sm:px-8 lg:px-12 lg:py-24"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center rounded-full border-[1.5px] border-[#121212] bg-[#F8CC2E] px-3.5 py-1 font-mono-label text-[12px] font-semibold uppercase tracking-[0.06em] text-[#121212]">
-              Straight from our Drives · Live Reels
-            </span>
-            <h2 id="reels-heading" className="scrawl-display mt-3 text-[clamp(2.2rem,4.5vw,3.9rem)] text-[#121212]">
-              In motion
-            </h2>
-          </div>
-          <p className="max-w-[38ch] text-[15.5px] leading-relaxed text-[#4A4A46]">
-            Muted clips from our latest campus shoots, rallies, weekend classrooms, and lobby stalls. Tap any yellow button to pause or replay.
-          </p>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:items-center">
-          {FIELD_REELS.slice(0, 3).map((reel) => (
-            <ReelStickerCard key={reel.id} reel={reel} />
-          ))}
-        </div>
-        <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
-          {FIELD_REELS.slice(3).map((reel) => (
-            <ReelStickerCard key={reel.id} reel={reel} />
-          ))}
-        </div>
       </section>
 
       {/* 3. RECURRING PROGRAMMES: SCRAWL Organic Orange Paint Splash (#fund adapted!) */}
@@ -1655,8 +1469,8 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
 
         <figure className="scrawl-sat-photo scrawl-sticker aspect-[4/3] self-start rotate-[3deg]">
           <img
-            src="/images/drive/school-aug22-desk.webp"
-            alt="EWT volunteers guiding students around wooden classroom desks on a Saturday visit"
+            src="/images/p35_x2859.webp"
+            alt="Smiling Vidya Vikas School student seated during a Saturday learning visit"
             loading="lazy"
             className="scrawl-sticker-img object-[50%_20%]"
           />

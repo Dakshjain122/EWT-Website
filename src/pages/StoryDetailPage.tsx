@@ -138,7 +138,10 @@ export default function StoryDetailPage() {
             <div className="mt-8">
               {safeHero ? (
                 <MorphingDialog transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-                  <MorphingDialogTrigger className="story-hero-card paper-cut block w-full cursor-zoom-in will-change-transform">
+                  <MorphingDialogTrigger
+                    aria-label={`Enlarge photo: ${chapter.heroAlt}`}
+                    className="story-hero-card paper-cut block w-full cursor-zoom-in will-change-transform"
+                  >
                     <div className="aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-oat">
                       <MorphingDialogImage
                         src={safeHero}

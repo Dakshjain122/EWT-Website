@@ -223,7 +223,7 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
               to="/join"
               onMouseEnter={() => ROUTE_PREFETCH['/join']?.()}
               onFocus={() => ROUTE_PREFETCH['/join']?.()}
-              className="kf-cta-btn kf-cta-dark hidden md:inline-flex"
+              className="kf-cta-btn kf-cta-dark max-md:!hidden md:inline-flex"
             >
               <span className="kf-cta-label">
                 <span>Join us</span>
@@ -311,6 +311,7 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
           pathname === '/team' ||
           pathname === '/about' ||
           pathname === '/epiphany' ||
+          pathname === '/passport' ||
           pathname === '/programmes' ||
           pathname === '/stories' ||
           pathname === '/calendar'

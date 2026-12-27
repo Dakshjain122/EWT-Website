@@ -46,7 +46,7 @@ export function FlipLink({
       rel={external ? 'noreferrer' : undefined}
       aria-label={ariaLabel ?? (sublabel ? `${children}: ${sublabel}` : children)}
       className={cn(
-        'group grid w-full grid-cols-[1fr_auto] items-center gap-4 border-b py-6 transition-colors duration-200 first:border-t sm:py-7 lg:py-8',
+        'group grid w-full grid-cols-[1fr_auto] items-center gap-4 border-b py-5 transition-colors duration-200 first:border-t sm:py-7 lg:py-8',
         borderTone,
         'focus-visible:outline-2 focus-visible:outline-offset-4',
         tone === 'dark' ? 'focus-visible:outline-coral' : 'focus-visible:outline-espresso',
@@ -80,39 +80,51 @@ export function FlipLink({
           </span>
         )}
 
-        <span
-          className="font-kf relative block overflow-hidden whitespace-nowrap py-[0.12em] text-[clamp(1.75rem,4.4vw,3.6rem)] leading-[1.04]"
-          style={{ lineHeight: 1.04 }}
-        >
-          <span className="flex items-center" aria-hidden="true">
-            {letters.map((letter, i) => (
-              <span
-                key={`top-${i}`}
-                className={cn(
-                  'inline-block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:-translate-y-[125%] group-focus-visible:-translate-y-[125%]',
-                  primaryText,
-                )}
-                style={{ transitionDelay: `${i * 25}ms` }}
-              >
-                {letter === ' ' ? '\u00A0' : letter}
-              </span>
-            ))}
+        <span className="min-w-0">
+          <span
+            className="font-kf relative block overflow-hidden whitespace-nowrap py-[0.12em] text-[clamp(1.6rem,4.4vw,3.6rem)] leading-[1.04]"
+            style={{ lineHeight: 1.04 }}
+          >
+            <span className="flex items-center" aria-hidden="true">
+              {letters.map((letter, i) => (
+                <span
+                  key={`top-${i}`}
+                  className={cn(
+                    'inline-block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:-translate-y-[125%] group-focus-visible:-translate-y-[125%]',
+                    primaryText,
+                  )}
+                  style={{ transitionDelay: `${i * 25}ms` }}
+                >
+                  {letter === ' ' ? '\u00A0' : letter}
+                </span>
+              ))}
+            </span>
+            <span className="absolute inset-0 flex items-center" aria-hidden="true">
+              {letters.map((letter, i) => (
+                <span
+                  key={`bot-${i}`}
+                  className={cn(
+                    'inline-block translate-y-[125%] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:translate-y-0 group-focus-visible:translate-y-0',
+                    revealText,
+                  )}
+                  style={{ transitionDelay: `${i * 25}ms` }}
+                >
+                  {letter === ' ' ? '\u00A0' : letter}
+                </span>
+              ))}
+            </span>
+            <span className="sr-only">{children}</span>
           </span>
-          <span className="absolute inset-0 flex items-center" aria-hidden="true">
-            {letters.map((letter, i) => (
-              <span
-                key={`bot-${i}`}
-                className={cn(
-                  'inline-block translate-y-[125%] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:translate-y-0 group-focus-visible:translate-y-0',
-                  revealText,
-                )}
-                style={{ transitionDelay: `${i * 25}ms` }}
-              >
-                {letter === ' ' ? '\u00A0' : letter}
-              </span>
-            ))}
-          </span>
-          <span className="sr-only">{children}</span>
+          {sublabel && (
+            <span
+              className={cn(
+                'mt-0.5 block truncate font-mono-label text-[11px] tabular-nums md:hidden',
+                subText,
+              )}
+            >
+              {sublabel}
+            </span>
+          )}
         </span>
       </div>
 

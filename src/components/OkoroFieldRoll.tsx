@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useMobileAutoScroll } from '@/hooks/useMobileRibbon';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -227,6 +228,14 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [mumbaiTime, setMumbaiTime] = useState('');
+
+  useMobileAutoScroll(railRef, {
+    maxWidth: 1024,
+    speedPxPerSec: 32,
+    pauseAtEdgeMs: 1400,
+    resumeIdleMs: 3200,
+    enabled: lightboxIdx === null,
+  });
 
   useEffect(() => {
     const updateClock = () => {
@@ -553,7 +562,7 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
             <h2
               id="field-roll-heading"
               aria-label="EWT Frames"
-              className="font-display text-[clamp(3rem,9.5vw,7.4rem)] font-medium leading-[0.88] tracking-[-0.055em] text-[#111111]"
+              className="font-display text-[clamp(2.4rem,9.5vw,7.4rem)] font-medium leading-[0.88] tracking-[-0.055em] text-[#111111]"
             >
               <StackedDisplayTitle text="EWT Frames" inView={titleInView} />
             </h2>

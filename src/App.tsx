@@ -55,7 +55,7 @@ export default function App() {
         <Route path="/about" element={<PageShell><AboutPage /></PageShell>} />
         <Route path="/team" element={<PageShell hideBlankPage><TeamPage /></PageShell>} />
         <Route path="/contact" element={<PageShell><ContactPage /></PageShell>} />
-        <Route path="/join" element={<PageShell><JoinPage /></PageShell>} />
+        <Route path="/join" element={<PageShell hideBlankPage><JoinPage /></PageShell>} />
         <Route path="/admin" element={<PageShell hideBlankPage><AdminPage /></PageShell>} />
         <Route path="*" element={<PageShell><NotFoundPage /></PageShell>} />
       </Routes>

@@ -776,7 +776,7 @@ export default function HomePage() {
           {TEAM_SPOTLIGHT.map((person) => (
             <li
               key={person.name}
-              className="team-rail-card touch-card-spring flex w-[260px] shrink-0 snap-center flex-col will-change-transform sm:w-[276px] lg:w-auto"
+              className="team-rail-card touch-card-spring flex w-[238px] shrink-0 snap-center flex-col will-change-transform sm:w-[276px] lg:w-auto"
             >
               <Link to={person.to} className="group block">
                 <div

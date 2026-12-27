@@ -2,7 +2,7 @@
  * 3D Book Carousel Reading Mode (Cue cue074 physics, adapted for TCET-EWT Epiphany)
  * - Exact silky Cue two-phase rise-and-swing CSS 3D physics + momentum drag + smoothstep easing
  * - Frame-rate independent RAF loop with cached DOM refs (zero querySelector in RAF, locked 60/120fps)
- * - Zero layout shift: fixed stage height, GPU-only transforms, real 140-page reading directly ON the open book
+ * - Zero layout shift: fixed stage height, GPU-only transforms, full multi-issue reading directly ON the open book
  * - Double-sided 3D leaf-turn animation across every printed page + crisp full-screen reading modal
  * - Zero extra dependencies. Pure CSS 3D transforms + RAF loop + lucide-react.
  */
@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
   Maximize2,
   Minimize2,
 } from 'lucide-react';
@@ -69,6 +70,72 @@ export interface BookCarousel3DProps {
 
 const DEFAULT_BOOKS: Book[] = [
   {
+    id: 'archive-2020-21',
+    volume: '2020-21',
+    title: 'Epiphany 2020-21',
+    year: '2020-21',
+    theme: 'The Turning Point',
+    note: "Annual magazine AY 2020-21: 50 scanned pages themed \"The Turning Point\", opening with the Dean's Message by Dr. Lochan Jolly. Full PDF also lives on the TCET website.",
+    badge: 'Archive · 2020-21',
+    pages: 50,
+    pagesTemplate: '/epiphany/archive/2020-21/page-{nn}.webp',
+    pdfSizeMB: null,
+    pdfUrl: 'https://www.tcetmumbai.in/E-Magazines/EPIPHANY%20EWT%202021.pdf',
+    color: '#171C23',
+    accentColor: '#F2C94C',
+    textColor: '#F7EFE2',
+    spineW: 44,
+    h: 452,
+    rotZ: -3.0,
+    img: '/images/epiphany_2020_21_cover.webp',
+    insideImg: '/epiphany/archive/2020-21/page-02.webp',
+    insideEyebrow: 'Archive Issue · 2020-21',
+  },
+  {
+    id: 'archive-2-1',
+    volume: '2.1',
+    title: 'Epiphany Vol. 2.1',
+    year: 'Nov 2021',
+    theme: 'A Whisper to a Roar',
+    note: 'Volume 2, Issue 2.1 (November 2021): 54 scanned pages themed "A Whisper to a Roar", opening with About TCET-EWT.',
+    badge: 'Archive · 2021-22',
+    pages: 54,
+    pagesTemplate: '/epiphany/archive/2-1/page-{nn}.webp',
+    pdfSizeMB: null,
+    pdfUrl: '',
+    color: '#2C698D',
+    accentColor: '#B8E0F6',
+    textColor: '#F7EFE2',
+    spineW: 46,
+    h: 462,
+    rotZ: 1.6,
+    img: '/images/epiphany_2_1_cover.webp',
+    insideImg: '/epiphany/archive/2-1/page-02.webp',
+    insideEyebrow: 'Archive Issue · Nov 2021',
+  },
+  {
+    id: 'archive-2022-23',
+    volume: 'Ed. IV',
+    title: 'Epiphany Edition IV',
+    year: '2022-23',
+    theme: 'Edition IV · Volume II',
+    note: 'Annual magazine AY 2022-23 (Edition IV, Volume II): 56 scanned pages opening with About TCET-EWT.',
+    badge: 'Archive · 2022-23',
+    pages: 56,
+    pagesTemplate: '/epiphany/archive/2022-23/page-{nn}.webp',
+    pdfSizeMB: null,
+    pdfUrl: '',
+    color: '#C2521F',
+    accentColor: '#F8D57E',
+    textColor: '#F7EFE2',
+    spineW: 48,
+    h: 458,
+    rotZ: -1.8,
+    img: '/images/epiphany_2022_23_cover.webp',
+    insideImg: '/epiphany/archive/2022-23/page-02.webp',
+    insideEyebrow: 'Archive Issue · 2022-23',
+  },
+  {
     id: 'archive-1',
     volume: '7.1',
     title: 'Epiphany Vol. 7.1',
@@ -85,9 +152,31 @@ const DEFAULT_BOOKS: Book[] = [
     textColor: '#F7EFE2',
     spineW: 52,
     h: 468,
-    rotZ: -2.4,
+    rotZ: 2.0,
     img: '/images/epiphany_7_1_cover.webp',
     insideImg: '/epiphany/archive/7-1/page-02.webp',
+    insideEyebrow: 'Archive Issue · 2025-26',
+  },
+  {
+    id: 'archive-0',
+    volume: '7.2',
+    title: 'Epiphany Vol. 7.2',
+    year: '2025-26',
+    theme: 'Turning Learning into Hope, and Hope into Action',
+    note: 'Second 2025-26 issue: 33 pages of articles, poems, event logs, meet the team, and the closing note.',
+    badge: 'Archive · 2025-26',
+    pages: 33,
+    pagesTemplate: '/epiphany/archive/7-2/page-{nn}.webp',
+    pdfSizeMB: 9.7,
+    pdfUrl: '/epiphany/EWT_Epiphany_Vol7.2_web.pdf',
+    color: '#151920',
+    accentColor: '#F26B45',
+    textColor: '#F7EFE2',
+    spineW: 38,
+    h: 454,
+    rotZ: -1.4,
+    img: '/images/epiphany_7_2_cover.webp',
+    insideImg: '/epiphany/archive/7-2/page-02.webp',
     insideEyebrow: 'Archive Issue · 2025-26',
   },
   {
@@ -109,37 +198,27 @@ const DEFAULT_BOOKS: Book[] = [
     spineW: 48,
     h: 482,
     isMain: true,
-    img: '/images/epiphany_cover.png',
+    img: '/images/epiphany_cover.webp',
     insideImg: '/epiphany/pages/page-02.webp',
     insideEyebrow: 'Current Issue · 2026-27',
-  },
-  {
-    id: 'archive-0',
-    volume: '7.2',
-    title: 'Epiphany Vol. 7.2',
-    year: '2025-26',
-    theme: 'Turning Learning into Hope, and Hope into Action',
-    note: 'Second 2025-26 issue: 33 pages of articles, poems, event logs, meet the team, and the closing note.',
-    badge: 'Archive · 2025-26',
-    pages: 33,
-    pagesTemplate: '/epiphany/archive/7-2/page-{nn}.webp',
-    pdfSizeMB: 9.7,
-    pdfUrl: '/epiphany/EWT_Epiphany_Vol7.2_web.pdf',
-    color: '#151920',
-    accentColor: '#F26B45',
-    textColor: '#F7EFE2',
-    spineW: 38,
-    h: 454,
-    rotZ: 2.0,
-    img: '/images/epiphany_7_2_cover.webp',
-    insideImg: '/epiphany/archive/7-2/page-02.webp',
-    insideEyebrow: 'Archive Issue · 2025-26',
   },
 ];
 
 const DESKTOP_OPEN_W = 340;
-const DESKTOP_GAP = 72;
+const DESKTOP_GAP = 46;
 const FLIP_DURATION_MS = 480;
+
+const COUNT_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+
+function formatVolumeLabel(book: Book): string {
+  if (!book.volume) return book.title;
+  if (/^(Ed\.|Edition|\d{4}-\d{2})/i.test(book.volume)) return book.volume;
+  return `Vol. ${book.volume}`;
+}
+
+function isExternalUrl(url: string | undefined): boolean {
+  return Boolean(url && /^https?:\/\//i.test(url));
+}
 
 const smoothstep = (t: number) => {
   const c = Math.max(0, Math.min(1, t));
@@ -273,14 +352,18 @@ function PageSurface({ book, pageNum, side, onClose, compact = false }: PageSurf
           {book.pdfUrl && (
             <a
               href={book.pdfUrl}
-              download={!book.pdfUrl.startsWith('http')}
-              target={book.pdfUrl.startsWith('http') ? '_blank' : undefined}
+              download={!isExternalUrl(book.pdfUrl)}
+              target={isExternalUrl(book.pdfUrl) ? '_blank' : undefined}
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
               className="btn-press inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-espresso px-3.5 font-mono-label text-[11px] text-cream hover:bg-coral hover:text-espresso"
             >
-              <Download aria-hidden="true" className="h-3 w-3" />
-              <span>PDF</span>
+              {isExternalUrl(book.pdfUrl) ? (
+                <ExternalLink aria-hidden="true" className="h-3 w-3" />
+              ) : (
+                <Download aria-hidden="true" className="h-3 w-3" />
+              )}
+              <span>{isExternalUrl(book.pdfUrl) ? 'TCET PDF' : 'PDF'}</span>
             </a>
           )}
           {onClose && (
@@ -497,9 +580,9 @@ function FullscreenSpread({
 
 export function BookCarousel3D({
   books = DEFAULT_BOOKS,
-  initialIndex = 1,
+  initialIndex = 5,
   eyebrow = 'Epiphany Archive Shelf',
-  heading = 'Three issues. Pick one off the shelf.',
+  heading,
   subcopy = 'Drag the shelf, use arrows, or click a cover to lift it cleanly off the plinth and read every printed page.',
   jumpRequest = null,
   archiveFooter,
@@ -507,6 +590,9 @@ export function BookCarousel3D({
   className,
 }: BookCarousel3DProps) {
   const safeInitial = Math.max(0, Math.min(books.length - 1, initialIndex));
+  const resolvedHeading =
+    heading ??
+    `${COUNT_WORDS[books.length] ?? books.length} ${books.length === 1 ? 'issue' : 'issues'}. Pick one off the shelf.`;
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const headerTitleRef = useRef<HTMLSpanElement>(null);
@@ -526,8 +612,18 @@ export function BookCarousel3D({
 
   const [activeIndex, setActiveIndex] = useState(safeInitial);
   const [openedIndex, setOpenedIndex] = useState<number | null>(null);
+  const [warmedIndices, setWarmedIndices] = useState<Set<number>>(() => new Set());
   const [isNarrow, setIsNarrow] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const warmBook = useCallback((idx: number) => {
+    setWarmedIndices((prev) => {
+      if (prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.add(idx);
+      return next;
+    });
+  }, []);
 
   const [spreadIdx, setSpreadIdx] = useState(0);
   const [mobilePage, setMobilePage] = useState(2);
@@ -1156,7 +1252,7 @@ export function BookCarousel3D({
               id="epiphany-shelf-heading"
               className="mt-2.5 font-kf text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[0.98] text-espresso"
             >
-              {heading}
+              {resolvedHeading}
             </h2>
             <p className="mt-2.5 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
               {subcopy}
@@ -1164,7 +1260,7 @@ export function BookCarousel3D({
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-1.5 lg:flex-nowrap"
             role="tablist"
             aria-label="Select Epiphany volume"
           >
@@ -1176,9 +1272,14 @@ export function BookCarousel3D({
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => selectBook(idx)}
+                  onMouseEnter={() => warmBook(idx)}
+                  onFocus={() => warmBook(idx)}
+                  onClick={() => {
+                    warmBook(idx);
+                    selectBook(idx);
+                  }}
                   className={cn(
-                    'btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 font-mono-label text-[12px] transition-colors',
+                    'btn-press inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 font-mono-label text-[12px] transition-colors',
                     selected
                       ? 'border-espresso bg-espresso text-cream'
                       : 'border-espresso/16 bg-cream text-espresso hover:border-espresso/45',
@@ -1191,7 +1292,7 @@ export function BookCarousel3D({
                     }}
                     aria-hidden="true"
                   />
-                  <span>{book.volume ? `Vol. ${book.volume}` : book.title}</span>
+                  <span>{formatVolumeLabel(book)}</span>
                 </button>
               );
             })}
@@ -1203,7 +1304,7 @@ export function BookCarousel3D({
       <div className="spread pb-14 lg:pb-20">
         <div
           ref={stageRef}
-          className="ep-bc-stage relative h-[560px] overflow-hidden rounded-[24px] border border-espresso/14 bg-[#EDE5D7] shadow-[0_28px_64px_rgba(31,11,8,0.12)] sm:h-[640px] sm:rounded-[28px] lg:h-[700px]"
+          className="ep-bc-stage relative h-[450px] overflow-hidden rounded-[24px] border border-espresso/14 bg-[#EDE5D7] shadow-[0_28px_64px_rgba(31,11,8,0.12)] sm:h-[640px] sm:rounded-[28px] lg:h-[700px]"
           data-reading={isReading ? 'true' : 'false'}
           role="region"
           aria-label="Interactive 3D Epiphany magazine shelf and reader"
@@ -1282,14 +1383,14 @@ export function BookCarousel3D({
             )}
           />
 
-          {/* Shelf arrows (closed mode) */}
+          {/* Shelf arrows (closed mode, anchored cleanly at outer edge) */}
           <button
             type="button"
             onClick={() => selectBook(activeIndex - 1)}
             disabled={activeIndex <= 0 || isReading}
             aria-label="Previous magazine on shelf"
             className={cn(
-              'btn-press absolute left-4 top-1/2 z-[150] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-espresso/14 bg-cream text-espresso shadow-[0_8px_22px_rgba(31,11,8,0.08)] transition-opacity hover:bg-espresso hover:text-cream disabled:opacity-25 sm:left-7',
+              'btn-press absolute left-2 top-1/2 z-[150] flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-espresso/18 bg-cream/95 text-espresso shadow-[0_8px_22px_rgba(31,11,8,0.12)] transition-opacity hover:bg-espresso hover:text-cream disabled:opacity-25 sm:left-3.5 sm:h-11 sm:w-11',
               isReading && 'pointer-events-none opacity-0',
             )}
           >
@@ -1302,7 +1403,7 @@ export function BookCarousel3D({
             disabled={activeIndex >= books.length - 1 || isReading}
             aria-label="Next magazine on shelf"
             className={cn(
-              'btn-press absolute right-4 top-1/2 z-[150] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-espresso/14 bg-cream text-espresso shadow-[0_8px_22px_rgba(31,11,8,0.08)] transition-opacity hover:bg-espresso hover:text-cream disabled:opacity-25 sm:right-7',
+              'btn-press absolute right-2 top-1/2 z-[150] flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-espresso/18 bg-cream/95 text-espresso shadow-[0_8px_22px_rgba(31,11,8,0.12)] transition-opacity hover:bg-espresso hover:text-cream disabled:opacity-25 sm:right-3.5 sm:h-11 sm:w-11',
               isReading && 'pointer-events-none opacity-0',
             )}
           >
@@ -1327,7 +1428,12 @@ export function BookCarousel3D({
                       nodes.wrapper = el;
                     }}
                     className="ep-bc-wrapper"
-                    onClick={() => handleBookClick(i)}
+                    onMouseEnter={() => warmBook(i)}
+                    onFocus={() => warmBook(i)}
+                    onClick={() => {
+                      warmBook(i);
+                      handleBookClick(i);
+                    }}
                     role="button"
                     tabIndex={isReading ? -1 : 0}
                     aria-label={
@@ -1382,20 +1488,22 @@ export function BookCarousel3D({
                           <div className="ep-bc-cover-crease" aria-hidden="true" />
                         </div>
 
-                        {/* Inside Front Cover = LIVE Left Page (p.2, p.4, ...) */}
+                        {/* Inside Front Cover = LIVE Left Page (lazy-loaded only when opened or warmed) */}
                         <div
                           ref={(el) => {
                             nodes.inside = el;
                           }}
                           className="ep-bc-face ep-bc-inside"
                         >
-                          <PageSurface
-                            book={b}
-                            pageNum={isOpen && isNarrow ? mobilePage : leaves.leftPage}
-                            side="left"
-                            onClose={closeReading}
-                            compact
-                          />
+                          {(isOpen || warmedIndices.has(i)) && (
+                            <PageSurface
+                              book={b}
+                              pageNum={isOpen && isNarrow ? mobilePage : leaves.leftPage}
+                              side="left"
+                              onClose={closeReading}
+                              compact
+                            />
+                          )}
                           {isOpen && canPrev && (
                             <button
                               type="button"
@@ -1410,7 +1518,7 @@ export function BookCarousel3D({
                         </div>
                       </div>
 
-                      {/* Right Leaf = LIVE Right Page (p.3, p.5, ...) */}
+                      {/* Right Leaf = LIVE Right Page (lazy-loaded only when opened or warmed) */}
                       <div
                         ref={(el) => {
                           nodes.page = el;
@@ -1418,13 +1526,15 @@ export function BookCarousel3D({
                         className="ep-bc-face ep-bc-page"
                         style={{ transform: `translateZ(${sW / 2 - 1}px)` }}
                       >
-                        <PageSurface
-                          book={b}
-                          pageNum={isOpen && isNarrow ? mobilePage : leaves.rightPage}
-                          side="right"
-                          onClose={closeReading}
-                          compact
-                        />
+                        {(isOpen || warmedIndices.has(i)) && (
+                          <PageSurface
+                            book={b}
+                            pageNum={isOpen && isNarrow ? mobilePage : leaves.rightPage}
+                            side="right"
+                            onClose={closeReading}
+                            compact
+                          />
+                        )}
                         {isOpen && canNext && (
                           <button
                             type="button"
@@ -1630,13 +1740,17 @@ export function BookCarousel3D({
               {openedBook.pdfUrl && (
                 <a
                   href={openedBook.pdfUrl}
-                  download={!openedBook.pdfUrl.startsWith('http')}
-                  target={openedBook.pdfUrl.startsWith('http') ? '_blank' : undefined}
+                  download={!isExternalUrl(openedBook.pdfUrl)}
+                  target={isExternalUrl(openedBook.pdfUrl) ? '_blank' : undefined}
                   rel="noreferrer"
                   className="btn-press hidden min-h-[40px] items-center gap-1.5 rounded-full border border-[#DCB155]/45 bg-[#1A100B] px-4 font-mono-label text-[12px] text-[#DCB155] hover:bg-[#DCB155] hover:text-espresso md:inline-flex"
                 >
-                  <Download aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>PDF</span>
+                  {isExternalUrl(openedBook.pdfUrl) ? (
+                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : (
+                    <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                  )}
+                  <span>{isExternalUrl(openedBook.pdfUrl) ? 'TCET PDF' : 'PDF'}</span>
                 </a>
               )}
             </div>
@@ -1652,8 +1766,10 @@ export function BookCarousel3D({
                   className="inline-flex items-center rounded-full px-3 py-1 font-mono-label text-[11px] font-medium"
                   style={{ backgroundColor: currentBook.color, color: currentBook.textColor }}
                 >
-                  {currentBook.volume ? `Vol. ${currentBook.volume}` : currentBook.title}
-                  {currentBook.year ? ` · ${currentBook.year}` : ''}
+                  {formatVolumeLabel(currentBook)}
+                  {currentBook.year && currentBook.year !== formatVolumeLabel(currentBook)
+                    ? ` · ${currentBook.year}`
+                    : ''}
                 </span>
                 {currentBook.pages && (
                   <span className="font-mono-label text-[12px] text-ink-2 tabular-nums">
@@ -1691,13 +1807,22 @@ export function BookCarousel3D({
               {currentBook.pdfUrl && (
                 <a
                   href={currentBook.pdfUrl}
-                  download={!currentBook.pdfUrl.startsWith('http')}
-                  target={currentBook.pdfUrl.startsWith('http') ? '_blank' : undefined}
+                  download={!isExternalUrl(currentBook.pdfUrl)}
+                  target={isExternalUrl(currentBook.pdfUrl) ? '_blank' : undefined}
                   rel="noreferrer"
+                  aria-label={
+                    isExternalUrl(currentBook.pdfUrl)
+                      ? `Open ${currentBook.title} PDF on TCET website`
+                      : `Download ${currentBook.title} PDF`
+                  }
                   className="btn-press inline-flex min-h-[46px] items-center gap-1.5 rounded-full bg-coral px-5 font-mono-label text-[12px] font-medium text-espresso hover:bg-coral-hover"
                 >
-                  <Download aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>PDF</span>
+                  {isExternalUrl(currentBook.pdfUrl) ? (
+                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : (
+                    <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                  )}
+                  <span>{isExternalUrl(currentBook.pdfUrl) ? 'TCET PDF' : 'PDF'}</span>
                 </a>
               )}
             </div>

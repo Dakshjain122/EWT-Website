@@ -172,7 +172,11 @@ export function EpiphanyAlbumScroll({
   const mobileWrapRef = useRef<HTMLDivElement>(null);
   const mobileStripRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
-  const [progress, setProgress] = useState(0);
+  const progressBarRef = useRef<HTMLSpanElement>(null);
+  const progressPctRef = useRef<HTMLSpanElement>(null);
+  const skyWashRef = useRef<HTMLDivElement>(null);
+  const lastBeatRef = useRef(0);
+  const [activeBeat, setActiveBeat] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
   );
@@ -328,7 +332,27 @@ export function EpiphanyAlbumScroll({
           scrub: 0.75,
           pin: true,
           invalidateOnRefresh: true,
-          onUpdate: (self) => setProgress(self.progress),
+          onUpdate: (self) => {
+            const p = self.progress;
+            if (progressBarRef.current) {
+              progressBarRef.current.style.width = `${Math.max(8, p * 100).toFixed(2)}%`;
+            }
+            if (progressPctRef.current) {
+              progressPctRef.current.textContent = `${Math.round(p * 100)}%`;
+            }
+            if (skyWashRef.current) {
+              const wash = Math.max(0, Math.min(1, (p - 0.52) / 0.48)) * 0.85;
+              skyWashRef.current.style.opacity = wash.toFixed(3);
+            }
+            const beat = Math.min(
+              BEAT_LABELS.length - 1,
+              Math.round(p * (BEAT_LABELS.length - 1)),
+            );
+            if (beat !== lastBeatRef.current) {
+              lastBeatRef.current = beat;
+              setActiveBeat(beat);
+            }
+          },
         },
       });
       triggerRef.current = tween.scrollTrigger ?? null;
@@ -429,14 +453,6 @@ export function EpiphanyAlbumScroll({
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  const activeBeat = Math.min(
-    BEAT_LABELS.length - 1,
-    Math.round(progress * (BEAT_LABELS.length - 1)),
-  );
-
-  // Smooth calm atmosphere shift from warm rag paper into airy daylight slate at the closing beat
-  const skyWashOpacity = Math.max(0, Math.min(1, (progress - 0.52) / 0.48)) * 0.85;
-
   return (
     <section
       id="album"
@@ -451,9 +467,10 @@ export function EpiphanyAlbumScroll({
       >
         {/* Subtle dark charcoal-slate wash that fades in smoothly as you finish the album (zero gradients) */}
         <div
+          ref={skyWashRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[#1B1F22] transition-opacity duration-150"
-          style={{ opacity: skyWashOpacity }}
+          style={{ opacity: 0 }}
         />
 
         {/* Deep parallax serif watermark */}
@@ -713,12 +730,16 @@ export function EpiphanyAlbumScroll({
           <div className="flex items-center gap-3">
             <div aria-hidden="true" className="relative h-1 w-32 overflow-hidden rounded-full bg-[#ECE6D8]/18">
               <span
-                className="block h-full rounded-full bg-[#FF4D1F] transition-[width] duration-75"
-                style={{ width: `${Math.max(8, progress * 100)}%` }}
+                ref={progressBarRef}
+                className="block h-full rounded-full bg-[#FF4D1F]"
+                style={{ width: '8%' }}
               />
             </div>
-            <span className="w-10 text-right font-mono-label text-[13px] text-[#A7A194]">
-              {Math.round(progress * 100)}%
+            <span
+              ref={progressPctRef}
+              className="w-10 text-right font-mono-label text-[13px] text-[#A7A194]"
+            >
+              0%
             </span>
           </div>
         </div>

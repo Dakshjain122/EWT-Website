@@ -193,7 +193,7 @@ export default function PassportPage() {
           className="pass-dot-b pointer-events-none absolute right-[21%] top-[104px] hidden h-10 w-10 rotate-12 rounded-[10px] bg-mustard lg:block"
         />
 
-        <div className="spread relative py-14 lg:py-20">
+        <div className="spread relative pb-14 pt-[104px] lg:pb-20 lg:pt-[124px]">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div>
               <span className="inline-flex items-center rounded-full bg-coral px-3.5 py-1 font-mono-label text-[13px] font-medium text-espresso">

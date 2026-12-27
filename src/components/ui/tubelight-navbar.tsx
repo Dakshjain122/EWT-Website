@@ -41,7 +41,7 @@ export function NavBar({
 
   const wrapperClass =
     variant === 'floating'
-      ? 'fixed bottom-3 left-1/2 z-30 -translate-x-1/2 sm:bottom-5'
+      ? 'fixed bottom-3 left-1/2 z-30 max-w-[calc(100vw-24px)] -translate-x-1/2 sm:bottom-5'
       : 'relative inline-flex';
 
   return (
@@ -75,7 +75,7 @@ export function NavBar({
               className={cn(
                 'relative isolate inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-full text-[14px] font-medium transition-colors duration-150',
                 labelVisibility === 'mobile-stacked'
-                  ? 'min-h-[48px] min-w-[58px] flex-col gap-0.5 px-2.5 py-1.5 text-[11px]'
+                  ? 'min-h-[46px] min-w-[60px] flex-col gap-0.5 px-2.5 py-1.5 text-[11px]'
                   : 'h-[40px] px-4 text-[15px]',
                 isActive
                   ? 'text-espresso'

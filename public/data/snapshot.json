@@ -710,7 +710,7 @@
     "pdfSizeBytes": 13700136,
     "originalSizeMB": 134.31,
     "author": "Bhumi Sodagara",
-    "coverImage": "/images/epiphany_cover.png",
+    "coverImage": "/images/epiphany_cover.webp",
     "readerPages": "/epiphany/pages/page-{nn}.webp",
     "readerPageCount": 50,
     "readerTotalSizeMB": 3.05,
@@ -718,7 +718,7 @@
     "heyzineEmbedUrl": null,
     "heyzineUrl": null,
     "canvaNote": "Printed TOC page numbers drift after p.26; references below use actual PDF page numbers.",
-    "archiveNote": "Past Epiphany issues: Vol. 7.2 and Vol. 7.1 (2025-26) are hosted here with in-site readers and PDF downloads. The 2021 issue lives on the TCET website.",
+    "archiveNote": "Six Epiphany editions sit on the 3D bookshelf (300 pages total): 2020-21, Vol. 2.1, Edition IV (2022-23), Vol. 7.1, Vol. 7.2, and current Vol. 8.1 (2026-27). Web PDFs are hosted for 7.1, 7.2, and 8.1, and 2020-21 also links to the TCET website.",
     "archive": [
       {
         "year": "2025-26",
@@ -747,10 +747,40 @@
         "note": "First 2025-26 issue: 57 pages of articles, poems, events, interviews, and the EWT team."
       },
       {
-        "year": "2021",
-        "title": "Epiphany EWT 2021",
+        "year": "2022-23",
+        "volume": "Ed. IV",
+        "title": "Epiphany Edition IV",
+        "theme": "Edition IV · Volume II",
+        "pages": 56,
+        "coverImage": "/images/epiphany_2022_23_cover.webp",
+        "readerPages": "/epiphany/archive/2022-23/page-{nn}.webp",
+        "readerPageCount": 56,
+        "sourceUrl": "",
+        "note": "Annual magazine AY 2022-23 (Edition IV, Volume II): 56 scanned pages opening with About TCET-EWT."
+      },
+      {
+        "year": "Nov 2021",
+        "volume": "2.1",
+        "title": "Epiphany Vol. 2.1",
+        "theme": "A Whisper to a Roar",
+        "pages": 54,
+        "coverImage": "/images/epiphany_2_1_cover.webp",
+        "readerPages": "/epiphany/archive/2-1/page-{nn}.webp",
+        "readerPageCount": 54,
+        "sourceUrl": "",
+        "note": "Volume 2, Issue 2.1 (November 2021): 54 scanned pages themed \"A Whisper to a Roar\", opening with About TCET-EWT."
+      },
+      {
+        "year": "2020-21",
+        "volume": "2020-21",
+        "title": "Epiphany 2020-21",
+        "theme": "The Turning Point",
+        "pages": 50,
+        "coverImage": "/images/epiphany_2020_21_cover.webp",
+        "readerPages": "/epiphany/archive/2020-21/page-{nn}.webp",
+        "readerPageCount": 50,
         "sourceUrl": "https://www.tcetmumbai.in/E-Magazines/EPIPHANY%20EWT%202021.pdf",
-        "note": "The 2021 issue lives on the TCET website."
+        "note": "Annual magazine AY 2020-21: 50 scanned pages themed \"The Turning Point\", opening with the Dean's Message by Dr. Lochan Jolly. Full PDF also lives on the TCET website."
       }
     ],
     "articleDriveIndex": [

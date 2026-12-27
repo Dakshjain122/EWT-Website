@@ -229,7 +229,7 @@ export default function AboutPage() {
 
             <div className="lg:col-span-9">
               <h1 className="kf-about-rise break-words font-kf text-[clamp(1.62rem,5.4vw,4.6rem)] leading-[0.94] text-[#ECE6D8]">
-                Education today.
+                Education today.{' '}
                 <br />
                 Empowerment tomorrow.
               </h1>

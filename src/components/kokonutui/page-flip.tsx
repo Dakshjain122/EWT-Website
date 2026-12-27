@@ -728,7 +728,7 @@ function Course({
 const DEFAULT_PAGES: ReactNode[] = [
   <div key="cover" className="flex size-full items-center justify-center bg-cloth">
     <img
-      src="/images/epiphany_cover.png"
+      src="/images/epiphany_cover.webp"
       alt="Epiphany Volume 8.1 cover"
       width={849}
       height={1200}

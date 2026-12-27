@@ -490,7 +490,7 @@ export default function TeamPage() {
             </div>
 
             <div className="lg:col-span-9">
-              <h1 className="kf-open-rise max-w-[23ch] font-kf-sentence text-[clamp(1.75rem,3.85vw,3.35rem)] leading-[1.03] text-[#ECE6D8]">
+              <h1 className="kf-open-rise max-w-[23ch] font-kf-sentence text-[clamp(1.38rem,3.85vw,3.35rem)] leading-[1.03] text-[#ECE6D8]">
                 Sixteen named students, five faculty guides, and a working committee showing up every Saturday. Every drive logged. Every issue printed.
               </h1>
               <div className="kf-open-rise mt-7 flex flex-wrap items-center gap-6 sm:mt-9">

@@ -21,11 +21,158 @@ export interface Ribbon3DOptions {
   maxWidth?: number;
   /** Optional dependency toggle for conditionally mounted rails (e.g. !isDesktop). */
   enabled?: boolean;
+  /** Gently auto-scroll horizontally on mobile/tablet until user interacts (default true). */
+  autoScroll?: boolean;
+  /** Auto-scroll speed in CSS px/sec (default 30). */
+  autoScrollSpeed?: number;
+}
+
+export interface MobileAutoScrollOptions {
+  /** Apply only below this viewport width (default 1024px so desktop is untouched). */
+  maxWidth?: number;
+  /** Glide speed in CSS px/sec (default 30). */
+  speedPxPerSec?: number;
+  /** Pause duration in ms when reaching either end before reversing (default 1400ms). */
+  pauseAtEdgeMs?: number;
+  /** Idle wait in ms after user touch/pointer/wheel before gently resuming (default 3200ms). */
+  resumeIdleMs?: number;
+  /** Toggle on/off externally (e.g. while a lightbox modal is open). */
+  enabled?: boolean;
+}
+
+/**
+ * Gently auto-scrolls a horizontal mobile rail while it is visible on screen.
+ * Immediately yields on touch, pointer, wheel, or focus; resumes after idle.
+ * Never runs on desktop (>= maxWidth) or under prefers-reduced-motion.
+ */
+export function useMobileAutoScroll(
+  railRef: RefObject<HTMLElement | null>,
+  opts: MobileAutoScrollOptions = {},
+): void {
+  const {
+    maxWidth = 1024,
+    speedPxPerSec = 30,
+    pauseAtEdgeMs = 1400,
+    resumeIdleMs = 3200,
+    enabled = true,
+  } = opts;
+
+  useEffect(() => {
+    if (!enabled) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let raf = 0;
+    let inView = typeof IntersectionObserver === 'undefined';
+    let userPausedUntil = 0;
+    let edgePausedUntil = 0;
+    let direction = 1;
+    let lastTime = 0;
+    let virtualLeft = rail.scrollLeft;
+    let snapDisabled = false;
+
+    const restoreSnap = () => {
+      if (snapDisabled) {
+        rail.style.scrollSnapType = '';
+        snapDisabled = false;
+      }
+    };
+
+    const disableSnap = () => {
+      if (!snapDisabled) {
+        rail.style.scrollSnapType = 'none';
+        snapDisabled = true;
+      }
+    };
+
+    const pauseForUser = () => {
+      userPausedUntil = performance.now() + resumeIdleMs;
+      virtualLeft = rail.scrollLeft;
+      restoreSnap();
+    };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              if (inView) {
+                virtualLeft = rail.scrollLeft;
+                lastTime = performance.now();
+              } else {
+                restoreSnap();
+              }
+            },
+            { threshold: 0.12 },
+          )
+        : null;
+    io?.observe(rail);
+
+    const step = (now: number) => {
+      raf = requestAnimationFrame(step);
+      if (!inView || document.hidden || window.innerWidth >= maxWidth) {
+        restoreSnap();
+        lastTime = now;
+        return;
+      }
+      if (now < userPausedUntil || now < edgePausedUntil) {
+        lastTime = now;
+        virtualLeft = rail.scrollLeft;
+        return;
+      }
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (maxScroll <= 12) {
+        restoreSnap();
+        lastTime = now;
+        return;
+      }
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
+      lastTime = now;
+      if (dt <= 0) return;
+
+      disableSnap();
+      virtualLeft += direction * speedPxPerSec * dt;
+
+      if (virtualLeft >= maxScroll) {
+        virtualLeft = maxScroll;
+        direction = -1;
+        edgePausedUntil = now + pauseAtEdgeMs;
+      } else if (virtualLeft <= 0) {
+        virtualLeft = 0;
+        direction = 1;
+        edgePausedUntil = now + pauseAtEdgeMs;
+      }
+
+      rail.scrollLeft = virtualLeft;
+    };
+
+    // Yield immediately on any touch/drag/wheel/keyboard interaction
+    const onInteract = () => pauseForUser();
+    rail.addEventListener('touchstart', onInteract, { passive: true });
+    rail.addEventListener('pointerdown', onInteract, { passive: true });
+    rail.addEventListener('wheel', onInteract, { passive: true });
+    rail.addEventListener('focusin', onInteract);
+
+    lastTime = performance.now();
+    raf = requestAnimationFrame(step);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      io?.disconnect();
+      rail.removeEventListener('touchstart', onInteract);
+      rail.removeEventListener('pointerdown', onInteract);
+      rail.removeEventListener('wheel', onInteract);
+      rail.removeEventListener('focusin', onInteract);
+      restoreSnap();
+    };
+  }, [railRef, maxWidth, speedPxPerSec, pauseAtEdgeMs, resumeIdleMs, enabled]);
 }
 
 /**
  * Attaches smooth GPU-composited 3D perspective carousel physics (arc Y, depth Z,
- * rotateY/rotateZ, center focus lift, optional inner parallax) to any horizontal snap rail.
+ * rotateY/rotateZ, center focus lift, optional inner parallax) to any horizontal snap rail,
+ * plus gentle touch-yielding auto-scroll on mobile/tablet.
  * Respects prefers-reduced-motion and cleans up all transforms on unmount/resize.
  */
 export function useMobileRibbon3D(
@@ -43,7 +190,15 @@ export function useMobileRibbon3D(
     centerScale = 0.035,
     maxWidth = 1024,
     enabled = true,
+    autoScroll = true,
+    autoScrollSpeed = 28,
   } = opts;
+
+  useMobileAutoScroll(railRef, {
+    maxWidth,
+    speedPxPerSec: autoScrollSpeed,
+    enabled: enabled && autoScroll,
+  });
 
   useEffect(() => {
     if (!enabled) return;
