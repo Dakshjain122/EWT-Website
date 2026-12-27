@@ -166,7 +166,7 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
             aria-label={`${snapshot.site.name}, back to home`}
             className="inline-flex min-h-[48px] items-center rounded-2xl px-1.5 py-1 transition-colors duration-150 hover:bg-oat md:min-h-[52px] md:px-2"
           >
-            <BookLogo className="h-9 sm:h-10 md:h-11" />
+            <BookLogo className="h-10 sm:h-11 md:h-[52px]" />
           </Link>
 
           <div className="hidden items-center gap-3 md:flex">
