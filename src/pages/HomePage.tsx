@@ -7,6 +7,7 @@ import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
 import { SourceChip } from '@/components/SourceChip';
+import { ScrollMorphHero, type ScrollMorphItem } from '@/components/ui/scroll-morph-hero';
 import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -184,15 +185,28 @@ const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
   },
 ];
 
-const FRAME_GALLERY = [
-  { src: '/images/p28_x2806.webp', label: 'Vidya Vikas sketching', meta: 'p.28', to: '/stories/school-visits' },
-  { src: '/images/p33_x2847.webp', label: 'Membership briefing', meta: 'p.33', to: '/join' },
-  { src: '/images/p36_x2870.webp', label: 'Pen & Pixel lab', meta: 'p.36', to: '/stories/pen-and-pixel' },
-  { src: '/images/p38_swachhata_2.webp', label: 'Swachhata slides', meta: 'p.38', to: '/stories/swachhata-pakhwada' },
-  { src: '/images/p40_x2892.webp', label: 'TSDW street play', meta: 'p.40', to: '/stories/awareness' },
-  { src: '/images/p35_x2858.webp', label: 'Alphabet notebooks', meta: 'p.35', to: '/stories/school-visits' },
-  { src: '/images/p34_x2851.webp', label: 'Orientation cohort', meta: 'p.34', to: '/stories/orientation' },
-] as const;
+const MORPH_FRAMES: ScrollMorphItem[] = [
+  { src: '/images/hero-editorial.webp', alt: 'Thirteen TCET-EWT 2026-27 volunteers behind illuminated EWT letters', title: 'The 2026-27 Team', meta: 'p.30', to: '/team' },
+  { src: '/images/p31_x2827.webp', alt: 'EWT volunteers speaking on stage during Karnival', title: 'Karnival Kickoff', meta: '3 Jul · p.31', to: '/stories/karnival' },
+  { src: '/images/p30_x2815.webp', alt: 'Core volunteers standing on the auditorium stage', title: 'Stage Crew', meta: 'p.30-31', to: '/stories/karnival' },
+  { src: '/images/p30_x2814.webp', alt: 'EWT volunteer team in the brick courtyard', title: 'Trishool 3.0', meta: '17 Jul · p.32', to: '/stories/trishool-3' },
+  { src: '/images/p33_x2847.webp', alt: 'Classroom briefing during July Membership Drive', title: 'Membership Drive', meta: '13 Jul · p.33', to: '/join' },
+  { src: '/images/p33_x2848.webp', alt: 'Volunteers presenting EWT programmes in class', title: 'Campus Briefing', meta: '14 Jul · p.33', to: '/join' },
+  { src: '/images/p34_x2850.webp', alt: 'Faculty guides and new volunteers at orientation', title: 'EWT Orientation', meta: '24 Jul · p.34', to: '/stories/orientation' },
+  { src: '/images/p34_x2851.webp', alt: 'Orientation cohort under University of Mumbai slide', title: 'Extension Mandate', meta: '24 Jul · p.34', to: '/about' },
+  { src: '/images/p35_x2858.webp', alt: 'Matrubhumi School students holding alphabet notebooks', title: 'Alphabet Notebooks', meta: 'p.35', to: '/stories/school-visits' },
+  { src: '/images/p35_x2859.webp', alt: 'Smiling Vidya Vikas School student seated in class', title: 'Vidya Vikas Visit', meta: 'p.35', to: '/stories/school-visits' },
+  { src: '/images/p28_x2806.webp', alt: 'Vidya Vikas School students colouring sketches together', title: 'Sketching Morning', meta: 'p.28', to: '/stories/school-visits' },
+  { src: '/images/p36_x2868.webp', alt: 'Pen and Pixel winners holding certificates', title: 'Pen & Pixel', meta: '7 Aug · p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p36_x2869.webp', alt: 'Students writing longhand essays during Pen and Pixel', title: 'Article Writing', meta: '7 Aug · p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p36_x2870.webp', alt: 'Students designing digital posters in computer lab', title: 'Digital Posters', meta: '7 Aug · p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p37_x2873.webp', alt: 'Students browsing handmade rakhis at Seva Vivek stall', title: 'Rakhi Stall', meta: '21 Aug · p.37', to: '/stories/rakhi-stall' },
+  { src: '/images/p38_swachhata_1.webp', alt: 'Volunteers and Matrubhumi students during Swachhata Pakhwada', title: 'Swachhata Pakhwada', meta: 'Sep · p.38', to: '/stories/swachhata-pakhwada' },
+  { src: '/images/p38_swachhata_2.webp', alt: 'Volunteers presenting cleanliness slides on a laptop', title: 'Clean Classroom', meta: 'Sep · p.38', to: '/stories/swachhata-pakhwada' },
+  { src: '/images/p39_x2888.webp', alt: 'Students displaying Ganesha drawings with Save Art Foundation', title: 'Save Art Visit', meta: 'Sep · p.39', to: '/stories/save-art-foundation' },
+  { src: '/images/p40_x2892.webp', alt: 'Volunteers performing Anti-Ragging Week street play', title: 'TSDW Street Play', meta: '14 Aug · p.40', to: '/stories/awareness' },
+  { src: '/images/p41_x2896.webp', alt: 'Eight EWT singers at Gateway of India for Bhajan Sandhya', title: 'Bhajan Sandhya', meta: '1 Oct · p.41', to: '/stories/bhajan-sandhya' },
+];
 
 const LEDGER_ROWS = [
   { label: 'Children reached each month', note: 'Published magazine claim, Epiphany p.3', value: '50 to 100' },
@@ -239,12 +253,9 @@ function StepMark({ shape, color }: { shape: string; color: string }) {
 export default function HomePage() {
   const snapshot = useSnapshot();
   const rootRef = useRef<HTMLDivElement>(null);
-  const trackWrapRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const teamRailRef = useRef<HTMLUListElement>(null);
-  const framesScrollRef = useRef<HTMLDivElement>(null);
 
-  // Mobile 3D perspective carousel physics for horizontal snap rails
+  // Mobile 3D perspective carousel physics for team spotlight rail
   useMobileRibbon3D(teamRailRef, {
     itemSelector: '.team-rail-card',
     arcY: 14,
@@ -252,15 +263,6 @@ export default function HomePage() {
     tiltY: 11,
     tiltZ: 2.4,
     centerScale: 0.04,
-    maxWidth: 1024,
-  });
-  useMobileRibbon3D(framesScrollRef, {
-    itemSelector: '.wave-card',
-    arcY: 22,
-    depthZ: 34,
-    tiltY: 13,
-    tiltZ: 4.2,
-    centerScale: 0.045,
     maxWidth: 1024,
   });
 
@@ -370,41 +372,6 @@ export default function HomePage() {
             },
           );
         });
-
-        // 5. Burrow patients-track pinned parabolic scroll-wave carousel
-        const wrap = trackWrapRef.current;
-        const track = trackRef.current;
-        if (wrap && track) {
-          const waveCards = gsap.utils.toArray<HTMLElement>('.wave-card', track);
-          const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 88);
-
-          const updateWave = () => {
-            const w = window.innerWidth;
-            waveCards.forEach((card) => {
-              const r = card.getBoundingClientRect();
-              const center = r.left + r.width / 2;
-              const raw = Math.max(-1.3, Math.min(1.3, (center - w / 2) / w));
-              const d = Math.sign(raw) * Math.max(0, Math.abs(raw) - 0.08);
-              gsap.set(card, { y: 92 * d * d, rotation: 9 * d });
-            });
-          };
-
-          gsap.to(track, {
-            x: () => -getDistance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              start: 'top top',
-              end: () => `+=${Math.max(900, getDistance())}`,
-              scrub: 0.8,
-              pin: true,
-              invalidateOnRefresh: true,
-              onUpdate: updateWave,
-              onRefresh: updateWave,
-            },
-          });
-          updateWave();
-        }
       });
 
       // Mobile & tablet tuned scroll choreography (doors swing, 2x2 focus fan-out)
@@ -816,59 +783,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. BURROW PARABOLIC SCROLL-WAVE GALLERY: This semester at EWT */}
-      <section
+      {/* 6. SCROLL MORPH HERO: 20 verified Epiphany Vol. 8.1 photographs morphing from scatter -> line -> wheel -> arc */}
+      <ScrollMorphHero
         id="frames"
-        ref={trackWrapRef}
-        aria-labelledby="frames-heading"
-        className="overflow-hidden bg-cream py-12 sm:py-16 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-20"
-      >
-        <div className="spread">
-          <div className="mx-auto max-w-[56ch] text-center">
-            <h2
-              id="frames-heading"
-              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
-            >
-              This semester at EWT.
-            </h2>
-            <p className="mt-3 text-[15.5px] text-ink-2 sm:text-[16px]">
-              Real photographs pulled directly from Epiphany Vol. 8.1. Swipe or scroll to glide across the issue.
-            </p>
-          </div>
-        </div>
-
-        <div
-          ref={framesScrollRef}
-          className="rail-3d no-scrollbar mt-8 overflow-x-auto px-5 pb-10 pt-3 sm:mt-12 sm:pb-12 lg:overflow-visible lg:px-11 lg:pb-16 lg:pt-0"
-        >
-          <div
-            ref={trackRef}
-            className="rail-3d-track flex snap-x snap-mandatory gap-4 sm:gap-6 lg:w-max lg:snap-none lg:gap-10 lg:pr-24 will-change-transform"
-          >
-            {FRAME_GALLERY.map((item) => (
-              <Link
-                key={item.src}
-                to={item.to}
-                className="wave-card group block w-[228px] shrink-0 snap-center rounded-[22px] border border-espresso/5 bg-white p-2.5 shadow-[0_2px_12px_rgba(31,11,8,0.06)] sm:w-[300px] sm:rounded-[26px] sm:p-3 lg:w-[340px] will-change-transform"
-              >
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-oat">
-                  <img
-                    src={item.src}
-                    alt={item.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-                <div className="mt-2.5 flex items-center justify-between px-1 pb-0.5 text-[13.5px] sm:mt-3 sm:pb-1 sm:text-[14px]">
-                  <span className="font-medium text-espresso">{item.label}</span>
-                  <span className="font-mono-label text-[13px] text-ink-2">{item.meta}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        headingId="frames-heading"
+        items={MORPH_FRAMES}
+        introTitle="This semester at EWT."
+        introSubtitle="Scroll to unfold all 20 frames"
+        arcTitle="Every Saturday, in print."
+        arcDescription="Real photographs pulled straight from Epiphany Vol. 8.1. Hover any frame to flip for its date and page citation, or click to read the chapter."
+      />
 
       {/* 7. DARK ESPRESSO BAND: Sourced numbers inside the iconic oat rounded card */}
       <section

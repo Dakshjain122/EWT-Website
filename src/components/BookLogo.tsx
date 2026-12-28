@@ -14,6 +14,7 @@ export function BookLogo({ className, inverted = false }: BookLogoProps) {
     <img
       src="/images/brand/ewt-logo.png"
       alt=""
+      aria-hidden="true"
       width={168}
       height={78}
       decoding="async"
@@ -68,6 +69,7 @@ export function BrandLockup({ size = 'sm', inverted = false, className }: BrandL
       <img
         src="/images/brand/tcet-logo.png"
         alt=""
+        aria-hidden="true"
         width={167}
         height={192}
         decoding="async"
@@ -80,6 +82,7 @@ export function BrandLockup({ size = 'sm', inverted = false, className }: BrandL
       <img
         src="/images/brand/ewt-logo.png"
         alt=""
+        aria-hidden="true"
         width={168}
         height={78}
         decoding="async"

@@ -324,71 +324,73 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
       </main>
 
       {/* Full-bleed Espresso Connect Flip Links band followed by Come in. Join spread on every public page */}
-      {pathname !== '/admin' && (
-        <>
-          <ConnectFlipLinks
-            email={snapshot.site.email}
-            instagram={snapshot.site.instagram}
-            instagramUrl={snapshot.site.instagramUrl}
-            linkedin={snapshot.site.linkedin}
-            linkedinUrl={snapshot.site.linkedinUrl}
-            heading={`Connect with ${snapshot.site.shortName}`}
-            tone="dark"
-            bleed
-          />
-          {pathname !== '/join' && <JoinSpreadSection />}
-        </>
-      )}
+      <div className="relative z-[35]">
+        {pathname !== '/admin' && (
+          <>
+            <ConnectFlipLinks
+              email={snapshot.site.email}
+              instagram={snapshot.site.instagram}
+              instagramUrl={snapshot.site.instagramUrl}
+              linkedin={snapshot.site.linkedin}
+              linkedinUrl={snapshot.site.linkedinUrl}
+              heading={`Connect with ${snapshot.site.shortName}`}
+              tone="dark"
+              bleed
+            />
+            {pathname !== '/join' && <JoinSpreadSection />}
+          </>
+        )}
 
-      {/* Warm airy cream footer */}
-      <footer className="border-t border-rule bg-cream pb-28 text-espresso md:pb-0">
-        <div className="spread py-14 lg:py-16">
-          <div className="grid gap-10 md:grid-cols-12 md:items-start">
-            <div className="md:col-span-5">
-              <Link
-                to="/"
-                aria-label="Thakur College of Engineering and Technology, EWT Students' Chapter, back to home"
-                className="inline-flex items-center"
+        {/* Warm airy cream footer */}
+        <footer className="border-t border-rule bg-cream pb-28 text-espresso md:pb-0">
+          <div className="spread py-14 lg:py-16">
+            <div className="grid gap-10 md:grid-cols-12 md:items-start">
+              <div className="md:col-span-5">
+                <Link
+                  to="/"
+                  aria-label="Thakur College of Engineering and Technology, EWT Students' Chapter, back to home"
+                  className="inline-flex items-center"
+                >
+                  <BrandLockup size="lg" />
+                </Link>
+                <p className="mt-4 max-w-[38ch] text-[15px] leading-relaxed text-ink-2">
+                  {snapshot.site.tagline}. A UGC Lifelong Learning and Extension student chapter at Thakur College of Engineering and Technology, Mumbai.
+                </p>
+              </div>
+
+              <nav
+                aria-label="Footer navigation"
+                className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7"
               >
-                <BrandLockup size="lg" />
-              </Link>
-              <p className="mt-4 max-w-[38ch] text-[15px] leading-relaxed text-ink-2">
-                {snapshot.site.tagline}. A UGC Lifelong Learning and Extension student chapter at Thakur College of Engineering and Technology, Mumbai.
-              </p>
+                {FOOTER_GROUPS.map((group) => (
+                  <div key={group.heading}>
+                    <p className="font-mono-label text-[13px] text-brass-ink">
+                      {group.heading}
+                    </p>
+                    <ul className="mt-3 space-y-1">
+                      {group.links.map(([href, label]) => (
+                        <li key={href}>
+                          <Link
+                            to={href}
+                            className="inline-flex min-h-[36px] items-center text-[15px] text-ink-2 transition-colors duration-150 hover:text-espresso"
+                          >
+                            {label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
             </div>
 
-            <nav
-              aria-label="Footer navigation"
-              className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7"
-            >
-              {FOOTER_GROUPS.map((group) => (
-                <div key={group.heading}>
-                  <p className="font-mono-label text-[13px] text-brass-ink">
-                    {group.heading}
-                  </p>
-                  <ul className="mt-3 space-y-1">
-                    {group.links.map(([href, label]) => (
-                      <li key={href}>
-                        <Link
-                          to={href}
-                          className="inline-flex min-h-[36px] items-center text-[15px] text-ink-2 transition-colors duration-150 hover:text-espresso"
-                        >
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
+            <div className="mt-12 flex flex-col justify-between gap-3 border-t border-rule pt-6 text-[13px] text-ink-2 sm:flex-row sm:items-center">
+              <p>A Block, Thakur Educational Campus, Thakur Village, Kandivali East, Mumbai 400101</p>
+              <p className="font-mono-label">Issues · Innovation · Impact · Vol. 2026-27</p>
+            </div>
           </div>
-
-          <div className="mt-12 flex flex-col justify-between gap-3 border-t border-rule pt-6 text-[13px] text-ink-2 sm:flex-row sm:items-center">
-            <p>A Block, Thakur Educational Campus, Thakur Village, Kandivali East, Mumbai 400101</p>
-            <p className="font-mono-label">Issues · Innovation · Impact · Vol. 2026-27</p>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {/* Mobile floating Tubelight navigation dock */}
       <NavBar

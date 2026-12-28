@@ -45,10 +45,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<PageShell hideBlankPage><HomePage /></PageShell>} />
-        <Route path="/programmes" element={<PageShell><WorkHubPage /></PageShell>} />
-        <Route path="/stories" element={<PageShell><WorkHubPage initialSection="process" /></PageShell>} />
+        <Route path="/programmes" element={<PageShell hideBlankPage><WorkHubPage /></PageShell>} />
+        <Route path="/stories" element={<PageShell hideBlankPage><WorkHubPage initialSection="process" /></PageShell>} />
         <Route path="/stories/:slug" element={<PageShell><StoryDetailPage /></PageShell>} />
-        <Route path="/calendar" element={<PageShell><WorkHubPage initialSection="drops" /></PageShell>} />
+        <Route path="/calendar" element={<PageShell hideBlankPage><WorkHubPage initialSection="drops" /></PageShell>} />
         <Route path="/epiphany" element={<PageShell><EpiphanyPage /></PageShell>} />
         <Route path="/wada" element={<PageShell><WadaPage /></PageShell>} />
         <Route path="/passport" element={<PageShell><PassportPage /></PageShell>} />

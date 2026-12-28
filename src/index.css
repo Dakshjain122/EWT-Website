@@ -1252,3 +1252,43 @@ details[open] .scrawl-btn-circle {
     transition: none;
   }
 }
+
+/* Halo-inspired tilted counter-scrolling cinema marquee ribbons */
+@keyframes journey-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes journey-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.journey-marquee-track-left {
+  animation: journey-marquee-left 34s linear infinite;
+}
+
+.journey-marquee-track-right {
+  animation: journey-marquee-right 38s linear infinite;
+}
+
+.journey-marquee-band:hover .journey-marquee-track-left,
+.journey-marquee-band:hover .journey-marquee-track-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-marquee-track-left,
+  .journey-marquee-track-right {
+    animation: none;
+  }
+}
+
