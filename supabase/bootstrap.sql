@@ -36,3 +36,9 @@ create policy "ewt-media admin write" on storage.objects
   for all to authenticated
   using (bucket_id = 'ewt-media' and public.is_admin_or_faculty())
   with check (bucket_id = 'ewt-media' and public.is_admin_or_faculty());
+
+-- 3. Table and function privileges. RLS still gates every row.
+-- Needed when schemas are applied via the Management API instead of the SQL Editor.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;
