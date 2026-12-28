@@ -942,9 +942,20 @@ export function BookCarousel3D({
     const positions = new Array<number>(books.length);
     const scaledSpines = new Array<number>(books.length);
 
+    let inView = typeof IntersectionObserver === 'undefined';
+    let lastDrawnKey = '';
+    const wake = () => {
+      if (!rafRef.current && inView && !document.hidden) {
+        lastFrameRef.current = performance.now();
+        rafRef.current = requestAnimationFrame(step);
+      }
+    };
+
     lastFrameRef.current = performance.now();
 
     const step = (now: number) => {
+      rafRef.current = 0;
+      if (!inView || document.hidden) return;
       const dtSec = Math.max(0.001, Math.min(0.05, (now - lastFrameRef.current) / 1000));
       lastFrameRef.current = now;
 
@@ -958,6 +969,8 @@ export function BookCarousel3D({
         s.current = damp(s.current, s.target, 0.085, dtSec);
         if (Math.abs(s.target - s.current) < 0.0004) s.current = s.target;
       }
+
+      let isAnimating = Math.abs(s.target - s.current) >= 0.0004 || s.dragging;
 
       let left = 0;
       for (let i = 0; i < books.length; i++) {
@@ -998,117 +1011,160 @@ export function BookCarousel3D({
         } else {
           s.openness[i] = damp(s.openness[i], targetOpen, 0.072, dtSec);
           if (Math.abs(targetOpen - s.openness[i]) < 0.0004) s.openness[i] = targetOpen;
+          else isAnimating = true;
         }
         if (s.openness[i] > maxOpen) maxOpen = s.openness[i];
       }
       const easeGlobalOpen = smoothstep(maxOpen);
 
-      for (let i = 0; i < books.length; i++) {
-        const nodes = bookNodesRef.current[i];
-        if (!nodes?.wrapper) continue;
+      const frameKey = `${s.current.toFixed(4)}|${s.opened}|${openW}|${scale}|${maxOpen.toFixed(4)}`;
+      if (frameKey !== lastDrawnKey) {
+        lastDrawnKey = frameKey;
+        for (let i = 0; i < books.length; i++) {
+          const nodes = bookNodesRef.current[i];
+          if (!nodes?.wrapper) continue;
 
-        const diff = i - s.current;
-        const eo = smoothstep(Math.max(0, 1 - Math.abs(diff)));
-        const cOpen = s.openness[i];
+          const diff = i - s.current;
+          const eo = smoothstep(Math.max(0, 1 - Math.abs(diff)));
+          const cOpen = s.openness[i];
 
-        // Exact two-phase Cue choreography:
-        // Phase 1 (0 -> 0.5): Lift cleanly off the walnut shelf toward the viewer
-        // Phase 2 (0.4 -> 1.0): Swing cover smoothly open to flat -180deg reading spread
-        const riseP = Math.min(1, cOpen * 2);
-        const swingP = Math.max(0, (cOpen - 0.4) / 0.6);
-        const easeRise = smoothstep(riseP);
-        const easeSwing = smoothstep(swingP);
+          // Exact two-phase Cue choreography:
+          const riseP = Math.min(1, cOpen * 2);
+          const swingP = Math.max(0, (cOpen - 0.4) / 0.6);
+          const easeRise = smoothstep(riseP);
+          const easeSwing = smoothstep(swingP);
 
-        const sW = scaledSpines[i];
-        let x = positions[i] - cameraX + (1 - eo) * (sW / 2);
-        let z = eo * (narrowStage ? 26 : 56);
-        let y = eo * -6;
+          const sW = scaledSpines[i];
+          let x = positions[i] - cameraX + (1 - eo) * (sW / 2);
+          let z = eo * (narrowStage ? 26 : 56);
+          let y = eo * -6;
 
-        // Flanking books smoothly exit cleanly off-frame (no muddy grey ghost sticks)
-        if (s.opened !== i && easeGlobalOpen > 0.001) {
-          const side = i < (s.opened === -1 ? nextActive : s.opened) ? -1 : 1;
-          x += side * easeGlobalOpen * (narrowStage ? 210 : 380);
-          z -= easeGlobalOpen * 180;
-          nodes.wrapper.style.opacity = String(Math.max(0, 1 - easeGlobalOpen * 1.45));
-        } else {
-          nodes.wrapper.style.opacity = '1';
+          if (s.opened !== i && easeGlobalOpen > 0.001) {
+            const side = i < (s.opened === -1 ? nextActive : s.opened) ? -1 : 1;
+            x += side * easeGlobalOpen * (narrowStage ? 210 : 380);
+            z -= easeGlobalOpen * 180;
+            nodes.wrapper.style.opacity = String(Math.max(0, 1 - easeGlobalOpen * 1.45));
+          } else {
+            nodes.wrapper.style.opacity = '1';
+          }
+
+          x += easeSwing * (openW / 2);
+          z += easeRise * (narrowStage ? 28 : 42);
+          y += easeRise * (narrowStage ? -28 : -44);
+
+          const baseRotY = (1 - eo) * 90;
+          const zIndex = s.opened === i ? 200 : Math.round(100 - Math.abs(diff) * 14);
+          const bookScale = 1 + eo * 0.02 + easeSwing * (readScale - 1.02);
+          const rotZ = rotZs[i] * (1 - eo) * (1 - easeRise);
+
+          nodes.wrapper.style.zIndex = String(zIndex);
+          nodes.wrapper.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) scale(${bookScale.toFixed(4)}) rotateZ(${rotZ.toFixed(2)}deg)`;
+
+          if (nodes.inner) {
+            nodes.inner.style.width = `${openW}px`;
+            nodes.inner.style.height = `${Math.round(books[i].h * scale)}px`;
+            nodes.inner.style.transform = `rotateY(${baseRotY.toFixed(2)}deg)`;
+          }
+
+          if (nodes.hinge) {
+            nodes.hinge.style.width = `${openW}px`;
+            nodes.hinge.style.transform = `translateZ(${sW / 2}px) rotateY(${(easeSwing * -180).toFixed(2)}deg)`;
+          }
+
+          if (nodes.front) nodes.front.style.width = `${openW}px`;
+          if (nodes.inside) nodes.inside.style.width = `${openW}px`;
+          if (nodes.back) {
+            nodes.back.style.width = `${openW}px`;
+            nodes.back.style.transform = `rotateY(180deg) translateZ(${sW / 2}px)`;
+          }
+          if (nodes.page) {
+            nodes.page.style.width = `${openW - 2}px`;
+            nodes.page.style.transform = `translateZ(${sW / 2 - 1}px)`;
+          }
+          if (nodes.spine) {
+            nodes.spine.style.width = `${sW}px`;
+            nodes.spine.style.left = `${-sW / 2}px`;
+            nodes.spine.style.filter = `brightness(${(0.76 + eo * 0.24).toFixed(3)})`;
+          }
+          if (nodes.pRight) {
+            nodes.pRight.style.width = `${sW}px`;
+            nodes.pRight.style.left = `${openW - sW / 2}px`;
+          }
+          if (nodes.pTop) {
+            nodes.pTop.style.width = `${openW}px`;
+            nodes.pTop.style.height = `${sW}px`;
+            nodes.pTop.style.top = `${-sW / 2}px`;
+          }
+          if (nodes.pBot) {
+            nodes.pBot.style.width = `${openW}px`;
+            nodes.pBot.style.height = `${sW}px`;
+            nodes.pBot.style.bottom = `${-sW / 2}px`;
+          }
+          if (nodes.shadow) {
+            const shadowW = sW + eo * (openW * 0.88 - sW) + easeSwing * openW * 1.1;
+            const shadowCenter =
+              x + (1 - easeSwing) * eo * (openW / 2) + (1 - eo) * (sW * 0.35);
+            nodes.shadow.style.width = `${shadowW.toFixed(1)}px`;
+            nodes.shadow.style.transform = `translate3d(${shadowCenter.toFixed(1)}px, 0, 0)`;
+            nodes.shadow.style.opacity = String(
+              Math.max(
+                0.08,
+                (0.42 - easeRise * 0.22) * (s.opened !== -1 && s.opened !== i ? 0.12 : 1),
+              ),
+            );
+          }
         }
 
-        // Open book centers its stitched spine cleanly and floats at crisp native 1:1 scale
-        x += easeSwing * (openW / 2);
-        z += easeRise * (narrowStage ? 28 : 42);
-        y += easeRise * (narrowStage ? -28 : -44);
-
-        // Exact Cue 90deg spine-to-cover morph
-        const baseRotY = (1 - eo) * 90;
-        const zIndex = s.opened === i ? 200 : Math.round(100 - Math.abs(diff) * 14);
-        const bookScale = 1 + eo * 0.02 + easeSwing * (readScale - 1.02);
-        const rotZ = rotZs[i] * (1 - eo) * (1 - easeRise);
-
-        nodes.wrapper.style.zIndex = String(zIndex);
-        nodes.wrapper.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) scale(${bookScale.toFixed(4)}) rotateZ(${rotZ.toFixed(2)}deg)`;
-
-        if (nodes.inner) {
-          nodes.inner.style.width = `${openW}px`;
-          nodes.inner.style.height = `${Math.round(books[i].h * scale)}px`;
-          nodes.inner.style.transform = `rotateY(${baseRotY.toFixed(2)}deg)`;
-        }
-
-        if (nodes.hinge) {
-          nodes.hinge.style.width = `${openW}px`;
-          nodes.hinge.style.transform = `translateZ(${sW / 2}px) rotateY(${(easeSwing * -180).toFixed(2)}deg)`;
-        }
-
-        if (nodes.front) nodes.front.style.width = `${openW}px`;
-        if (nodes.inside) nodes.inside.style.width = `${openW}px`;
-        if (nodes.back) {
-          nodes.back.style.width = `${openW}px`;
-          nodes.back.style.transform = `rotateY(180deg) translateZ(${sW / 2}px)`;
-        }
-        if (nodes.page) {
-          nodes.page.style.width = `${openW - 2}px`;
-          nodes.page.style.transform = `translateZ(${sW / 2 - 1}px)`;
-        }
-        if (nodes.spine) {
-          nodes.spine.style.width = `${sW}px`;
-          nodes.spine.style.left = `${-sW / 2}px`;
-          nodes.spine.style.filter = `brightness(${(0.76 + eo * 0.24).toFixed(3)})`;
-        }
-        if (nodes.pRight) {
-          nodes.pRight.style.width = `${sW}px`;
-          nodes.pRight.style.left = `${openW - sW / 2}px`;
-        }
-        if (nodes.pTop) {
-          nodes.pTop.style.width = `${openW}px`;
-          nodes.pTop.style.height = `${sW}px`;
-          nodes.pTop.style.top = `${-sW / 2}px`;
-        }
-        if (nodes.pBot) {
-          nodes.pBot.style.width = `${openW}px`;
-          nodes.pBot.style.height = `${sW}px`;
-          nodes.pBot.style.bottom = `${-sW / 2}px`;
-        }
-        if (nodes.shadow) {
-          const shadowW = sW + eo * (openW * 0.88 - sW) + easeSwing * openW * 1.1;
-          const shadowCenter =
-            x + (1 - easeSwing) * eo * (openW / 2) + (1 - eo) * (sW * 0.35);
-          nodes.shadow.style.width = `${shadowW.toFixed(1)}px`;
-          nodes.shadow.style.transform = `translate3d(${shadowCenter.toFixed(1)}px, 0, 0)`;
-          nodes.shadow.style.opacity = String(
-            Math.max(
-              0.08,
-              (0.42 - easeRise * 0.22) * (s.opened !== -1 && s.opened !== i ? 0.12 : 1),
-            ),
-          );
+        if (progressRef.current && books.length > 1) {
+          progressRef.current.style.width = `${(s.current / (books.length - 1)) * 100}%`;
         }
       }
 
-      if (progressRef.current && books.length > 1) {
-        progressRef.current.style.width = `${(s.current / (books.length - 1)) * 100}%`;
+      if (isAnimating) {
+        rafRef.current = requestAnimationFrame(step);
       }
-
-      rafRef.current = requestAnimationFrame(step);
     };
+
+    const wakeIo =
+      stage && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              if (inView) wake();
+              else if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = 0;
+              }
+            },
+            { rootMargin: '250px 0px' },
+          )
+        : null;
+    if (wakeIo && stage) wakeIo.observe(stage);
+
+    const onVisibility = () => {
+      if (document.hidden && rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      } else if (!document.hidden) {
+        wake();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    // Keep external button/jump updates reactive even when loop sleeps
+    const origTargetCheck = window.setInterval(() => {
+      if (
+        inView &&
+        !document.hidden &&
+        !rafRef.current &&
+        (Math.abs(stateRef.current.target - stateRef.current.current) >= 0.0004 ||
+          stateRef.current.openness.some((v, i) =>
+            Math.abs((stateRef.current.opened === i ? 1 : 0) - v) >= 0.0004,
+          ))
+      ) {
+        wake();
+      }
+    }, 120);
 
     rafRef.current = requestAnimationFrame(step);
 
@@ -1122,6 +1178,7 @@ export function BookCarousel3D({
       e.preventDefault();
       const delta = e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       stateRef.current.target = clamp(stateRef.current.target + delta * 0.0055);
+      wake();
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -1136,6 +1193,7 @@ export function BookCarousel3D({
       stateRef.current.lastTime = now;
       stateRef.current.velocityX = 0;
       stateRef.current.scrollStart = stateRef.current.target;
+      wake();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -1148,6 +1206,7 @@ export function BookCarousel3D({
       stateRef.current.lastTime = now;
       if (Math.abs(dx) > 6) stateRef.current.moved = true;
       stateRef.current.target = clamp(stateRef.current.scrollStart + dx * -0.0058);
+      wake();
     };
 
     const onPointerUp = () => {
@@ -1156,17 +1215,21 @@ export function BookCarousel3D({
       // Add gentle flick inertia before settling softly onto the nearest spine/cover
       const inertia = stateRef.current.velocityX * -0.45;
       stateRef.current.target = clamp(Math.round(stateRef.current.target + inertia));
+      wake();
     };
 
     if (stage) {
       stage.addEventListener('wheel', onWheel, { passive: false });
       stage.addEventListener('pointerdown', onPointerDown);
     }
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
 
     return () => {
+      window.clearInterval(origTargetCheck);
+      wakeIo?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       mq.removeEventListener('change', onMq);
       if (ro) ro.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -1477,6 +1540,7 @@ export function BookCarousel3D({
                             <img
                               src={b.img}
                               alt={`${b.title} front cover`}
+                              decoding="async"
                               className="ep-bc-cover-img"
                               draggable={false}
                             />

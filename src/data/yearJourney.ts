@@ -18,12 +18,15 @@ export interface JourneyReel {
   durationHint?: string;
 }
 
+export type JourneyDisplayFont = 'poster' | 'puff' | 'brush' | 'zine';
+
 export interface JourneyChapter {
   id: string;
   num: string;
   month: 'JUL' | 'AUG' | 'SEP' | 'OCT' | 'BEYOND';
   date: string;
   title: string;
+  displayFont?: JourneyDisplayFont;
   tagline: string;
   story: string;
   location: string;
@@ -49,6 +52,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '01',
     month: 'JUL',
     date: '3 Jul 2026',
+    displayFont: 'brush',
     title: 'Karnival',
     tagline: 'Before the forms went out, we put a mic on stage.',
     story:
@@ -92,6 +96,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '02',
     month: 'JUL',
     date: '13-15 Jul 2026',
+    displayFont: 'poster',
     title: 'Membership Drive',
     tagline: 'Three days, dozens of classrooms, one honest pitch.',
     story:
@@ -132,6 +137,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '03',
     month: 'JUL',
     date: '17-18 Jul 2026',
+    displayFont: 'zine',
     title: 'Trishool 3.0',
     tagline: 'Opening the chapter to every screen and branch on campus.',
     story:
@@ -177,6 +183,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '04',
     month: 'JUL',
     date: '24 Jul 2026',
+    displayFont: 'poster',
     title: 'EWT Orientation',
     tagline: 'Shared ground rules before the first Saturday bell.',
     story:
@@ -220,6 +227,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '05',
     month: 'AUG',
     date: 'Weekends · Jul-Oct',
+    displayFont: 'puff',
     title: 'School Visits',
     tagline: 'The heartbeat of the year: notebooks, patience, and laughter.',
     story:
@@ -299,6 +307,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '06',
     month: 'AUG',
     date: '7 Aug 2026',
+    displayFont: 'zine',
     title: 'Pen & Pixel',
     tagline: 'Campus debate turned straight into 20 printed magazine pages.',
     story:
@@ -356,6 +365,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '07',
     month: 'AUG',
     date: '14 Aug 2026',
+    displayFont: 'brush',
     title: 'Tiranga & Anti-Ragging',
     tagline: 'Street plays and flags that moved compliance into conversation.',
     story:
@@ -413,6 +423,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '08',
     month: 'AUG',
     date: '21 Aug 2026',
+    displayFont: 'puff',
     title: 'Rakhi Stall · Seva Vivek',
     tagline: 'Direct campus buyers meeting rural craft with zero middlemen.',
     story:
@@ -458,6 +469,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '09',
     month: 'SEP',
     date: 'Sep 2026',
+    displayFont: 'poster',
     title: 'Swachhata Pakhwada',
     tagline: 'Less lecturing about cleanliness. More hands building habits.',
     story:
@@ -503,6 +515,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '10',
     month: 'SEP',
     date: 'Sep 2026',
+    displayFont: 'puff',
     title: 'Save Art Foundation',
     tagline: 'A full morning of Ganesha sketches, colour, and prizes.',
     story:
@@ -542,6 +555,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '11',
     month: 'OCT',
     date: '1 Oct 2026',
+    displayFont: 'brush',
     title: 'Bhajan Sandhya',
     tagline: 'Eight student singers representing TCET at the Gateway of India.',
     story:
@@ -591,6 +605,7 @@ export const YEAR_JOURNEY_CHAPTERS: JourneyChapter[] = [
     num: '12',
     month: 'BEYOND',
     date: 'Oct 2026 & Archive',
+    displayFont: 'zine',
     title: 'Diwali, SLP & Beyond',
     tagline: 'What kept rolling after the October pages went to press.',
     story:

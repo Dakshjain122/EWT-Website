@@ -1,60 +1,69 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowUpRight,
   BookOpen,
   BookText,
-  UserPlus,
+  CalendarClock,
+  ChevronDown,
+  ShieldCheck,
+  UserCheck,
   Users,
 } from 'lucide-react';
-import { BookLogo, BrandLockup } from '@/components/BookLogo';
+import { BrandLockup } from '@/components/BookLogo';
 import { BlankLastPage } from '@/components/BlankLastPage';
 import { JoinSpreadSection } from '@/components/JoinSpreadSection';
 import { ConnectFlipLinks } from '@/components/ui/flip-links';
-import { NavBar, type NavItem } from '@/components/ui/tubelight-navbar';
+import type { NavItem } from '@/components/ui/tubelight-navbar';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { cn } from '@/lib/utils';
 
 const ROUTE_PREFETCH: Record<string, () => Promise<unknown>> = {
   '/programmes': () => import('@/pages/WorkHubPage'),
+  '/upcoming': () => import('@/pages/UpcomingEventsPage'),
   '/team': () => import('@/pages/TeamPage'),
   '/epiphany': () => import('@/pages/EpiphanyPage'),
   '/join': () => import('@/pages/JoinPage'),
+  '/member': () => import('@/pages/MemberPortalPage'),
+  '/admin': () => import('@/pages/AdminPage'),
 };
 
-const TOP_NAV: readonly NavItem[] = [
-  { name: 'Work & Events', url: '/programmes', icon: BookOpen },
-  { name: 'Team', url: '/team', icon: Users },
-  { name: 'Epiphany', url: '/epiphany', icon: BookText },
+const TOP_NAV: readonly (NavItem & { shortName: string; tabletName: string })[] = [
+  { name: 'Work & Events', tabletName: 'Work', shortName: 'Work', url: '/programmes', icon: BookOpen },
+  { name: 'Upcoming Events', tabletName: 'Upcoming', shortName: 'Next', url: '/upcoming', icon: CalendarClock },
+  { name: 'Team', tabletName: 'Team', shortName: 'Team', url: '/team', icon: Users },
+  { name: 'Epiphany', tabletName: 'Epiphany', shortName: 'Mag', url: '/epiphany', icon: BookText },
 ];
 
-const MOBILE_BAR: readonly NavItem[] = [
-  { name: 'Work', url: '/programmes', icon: BookOpen },
-  { name: 'Team', url: '/team', icon: Users },
-  { name: 'Epiphany', url: '/epiphany', icon: BookText },
-  { name: 'Join', url: '/join', icon: UserPlus },
-];
+type PillBox = { x: number; y: number; width: number; height: number };
 
-const ALL_ROUTES = [
-  { code: '00', label: 'Home', to: '/' },
-  { code: '01', label: 'Our work', to: '/programmes' },
-  { code: '02', label: 'Stories', to: '/stories' },
-  { code: '03', label: 'Calendar', to: '/calendar' },
-  { code: '04', label: 'Epiphany', to: '/epiphany' },
-  { code: '05', label: 'About', to: '/about' },
-  { code: '06', label: 'Team', to: '/team' },
-  { code: '07', label: 'Passport', to: '/passport' },
-  { code: '08', label: 'Contact', to: '/contact' },
-  { code: '09', label: 'Join', to: '/join' },
-  { code: '10', label: 'Wada chapter', to: '/wada' },
-] as const;
+const NAV_PILL_TRANSITION =
+  'transform 360ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out';
+
+const NAV_HOVER_TRANSITION =
+  'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), height 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease-out';
+
+function resolveActiveNavUrl(pathname: string): string | null {
+  if (
+    pathname === '/programmes' ||
+    pathname.startsWith('/stories') ||
+    pathname === '/calendar'
+  ) {
+    return '/programmes';
+  }
+  const match = TOP_NAV.find(
+    (item) => pathname === item.url || (item.url !== '/' && pathname.startsWith(`${item.url}/`)),
+  );
+  return match?.url ?? null;
+}
 
 const FOOTER_GROUPS = [
   {
     heading: 'Explore',
     links: [
       ['/programmes', 'Our work'],
+      ['/upcoming', 'Upcoming events'],
       ['/stories', 'Stories'],
       ['/calendar', 'Calendar'],
       ['/epiphany', 'Epiphany'],
@@ -87,14 +96,84 @@ interface LayoutProps {
 export function Layout({ children, hideBlankPage = false }: LayoutProps) {
   const { pathname, hash } = useLocation();
   const snapshot = useSnapshot();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [optimisticUrl, setOptimisticUrl] = useState<string | null>(null);
+  const [hoveredUrl, setHoveredUrl] = useState<string | null>(null);
+  const [activePill, setActivePill] = useState<PillBox | null>(null);
+  const [hoverPill, setHoverPill] = useState<PillBox | null>(null);
+  const [pillAnimated, setPillAnimated] = useState(false);
+  const loginRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const lenisRef = useSmoothScroll();
 
+  const routeActiveUrl = useMemo(() => resolveActiveNavUrl(pathname), [pathname]);
+  const visualActiveUrl = optimisticUrl ?? routeActiveUrl;
+
+  const measureTab = useCallback((url: string | null): PillBox | null => {
+    if (!url) return null;
+    const navEl = navRef.current;
+    const tabEl = tabRefs.current[url];
+    if (!navEl || !tabEl) return null;
+    const navRect = navEl.getBoundingClientRect();
+    const tabRect = tabEl.getBoundingClientRect();
+    return {
+      x: Math.round((tabRect.left - navRect.left) * 100) / 100,
+      y: Math.round((tabRect.top - navRect.top) * 100) / 100,
+      width: Math.round(tabRect.width * 100) / 100,
+      height: Math.round(tabRect.height * 100) / 100,
+    };
+  }, []);
+
+  // Clear optimistic selection as soon as the router lands on the new path
   useEffect(() => {
-    setDrawerOpen(false);
-    setNavHidden(false);
+    setOptimisticUrl(null);
+  }, [pathname]);
+
+  // Measure active pill cleanly on route changes, font load, and viewport resizes
+  useLayoutEffect(() => {
+    if (!visualActiveUrl) return;
+    const next = measureTab(visualActiveUrl);
+    if (!next) return;
+    setActivePill(next);
+    if (!pillAnimated) {
+      const raf = requestAnimationFrame(() => setPillAnimated(true));
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [visualActiveUrl, measureTab, pillAnimated]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const sync = () => {
+      if (visualActiveUrl) {
+        const next = measureTab(visualActiveUrl);
+        if (next) setActivePill(next);
+      }
+      if (hoveredUrl) {
+        const nextHover = measureTab(hoveredUrl);
+        if (nextHover) setHoverPill(nextHover);
+      }
+    };
+    const ro = new ResizeObserver(sync);
+    ro.observe(navEl);
+    window.addEventListener('resize', sync);
+    document.fonts?.ready?.then(sync).catch(() => {});
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', sync);
+    };
+  }, [visualActiveUrl, hoveredUrl, measureTab]);
+
+  useLayoutEffect(() => {
+    if (!hoveredUrl) return;
+    const nextHover = measureTab(hoveredUrl);
+    if (nextHover) setHoverPill(nextHover);
+  }, [hoveredUrl, measureTab]);
+
+  useEffect(() => {
+    setLoginOpen(false);
     setNavScrolled(false);
     if (hash) {
       const targetId = hash.slice(1);
@@ -126,20 +205,10 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
   }, [pathname, hash, lenisRef]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let last = window.scrollY;
-    let travel = 0;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const y = window.scrollY;
-      setNavScrolled(y > 32);
-      const delta = y - last;
-      last = y;
-      if (!delta) return;
-      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
-      if (y < 120 || travel < -24) setNavHidden(false);
-      else if (travel > 24 && !drawerOpen) setNavHidden(true);
+      setNavScrolled(window.scrollY > 32);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -149,16 +218,25 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
       window.removeEventListener('scroll', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [drawerOpen]);
+  }, []);
 
   useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+    if (!loginOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (loginRef.current && !loginRef.current.contains(e.target as Node)) {
+        setLoginOpen(false);
+      }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLoginOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [drawerOpen]);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [loginOpen]);
 
   return (
     <div className="relative min-h-svh bg-cream text-espresso">
@@ -166,143 +244,207 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
         Skip to content
       </a>
 
-      {/* Unified floating white pill navbar across every page with real EWT logo & Join us ↗ effect */}
+      {/* Unified floating white pill navbar pinned and always visible across every page */}
       <header
-        data-hidden={navHidden ? 'true' : 'false'}
         data-scrolled={navScrolled ? 'true' : 'false'}
-        onFocus={() => setNavHidden(false)}
-        className="smart-header pointer-events-none fixed inset-x-0 top-3 z-40 border-b-0 px-3 sm:top-4 sm:px-6"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+        className="smart-header pointer-events-none fixed inset-x-0 top-0 z-40 border-b-0 px-1.5 sm:px-5 sm:pt-4 lg:px-6"
       >
-        <div className="pointer-events-auto mx-auto flex h-[56px] max-w-[1000px] items-center justify-between gap-3 rounded-full bg-[#FFFFFF] pl-2.5 pr-1.5 text-[#141414] shadow-[0_14px_40px_rgba(0,0,0,0.22)] ring-1 ring-[#141414]/8 sm:h-[60px] sm:pl-3 sm:pr-2">
+        <div
+          className={cn(
+            'pointer-events-auto relative mx-auto flex h-[46px] max-w-[1140px] items-center justify-between gap-0.5 rounded-full bg-[#FFFFFF] pl-1.5 pr-1 text-[#141414] ring-1 ring-[#141414]/8 transition-shadow duration-300 sm:h-[58px] sm:gap-2 sm:pl-2.5 sm:pr-1.5 lg:h-[60px] lg:gap-3 lg:pl-3 lg:pr-2',
+            navScrolled
+              ? 'shadow-[0_18px_46px_rgba(0,0,0,0.28)]'
+              : 'shadow-[0_12px_34px_rgba(0,0,0,0.18)]',
+          )}
+        >
           <Link
             to="/"
+            onPointerDown={() => setOptimisticUrl(null)}
             aria-label={`${snapshot.site.name}, back to home`}
-            className="inline-flex shrink-0 items-center rounded-full px-2 py-1 transition-opacity hover:opacity-80"
+            className="inline-flex shrink-0 items-center rounded-full px-0.5 py-1 transition-opacity hover:opacity-80 active:scale-[0.96] sm:px-1.5 lg:px-2 [-webkit-tap-highlight-color:transparent]"
           >
             <img
               src="/images/brand/ewt-logo.png"
               alt="EWT TCET Extension Work Team"
               width={168}
               height={78}
-              className="h-9 w-auto shrink-0 object-contain sm:h-[42px]"
+              decoding="async"
+              className="h-[20px] w-auto shrink-0 object-contain min-[390px]:h-[22px] sm:h-[34px] lg:h-[42px]"
             />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+          <nav
+            ref={navRef}
+            aria-label="Primary navigation"
+            onMouseLeave={() => setHoveredUrl(null)}
+            className="relative isolate flex shrink-0 items-center gap-0 md:gap-0.5 lg:gap-1"
+          >
+            {/* Desktop soft magnetic hover pill gliding effortlessly between tabs */}
+            {hoverPill && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0 -z-20 hidden rounded-full bg-[#141414]/[0.05] md:block"
+                style={{
+                  transform: `translate3d(${hoverPill.x}px, ${hoverPill.y}px, 0)`,
+                  width: `${hoverPill.width}px`,
+                  height: `${hoverPill.height}px`,
+                  opacity: hoveredUrl && hoveredUrl !== visualActiveUrl ? 1 : 0,
+                  transition: NAV_HOVER_TRANSITION,
+                  willChange: 'transform, width, opacity',
+                }}
+              />
+            )}
+
+            {/* Shared compositor-gliding active pill (zero JS freeze during lazy route loads!) */}
+            {activePill && (
+              <span
+                data-nav-active-pill="true"
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0 -z-10 rounded-full bg-[#141414]/[0.095] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.06)]"
+                style={{
+                  transform: `translate3d(${activePill.x}px, ${activePill.y}px, 0)`,
+                  width: `${activePill.width}px`,
+                  height: `${activePill.height}px`,
+                  opacity: visualActiveUrl ? 1 : 0,
+                  transition: pillAnimated ? NAV_PILL_TRANSITION : 'none',
+                  willChange: 'transform, width, opacity',
+                }}
+              />
+            )}
+
             {TOP_NAV.map((item) => {
-              const isWorkHub =
-                item.url === '/programmes' &&
-                (pathname === '/programmes' ||
-                  pathname.startsWith('/stories') ||
-                  pathname === '/calendar');
-              const active =
-                isWorkHub ||
-                pathname === item.url ||
-                (item.url !== '/' && pathname.startsWith(`${item.url}/`));
+              const active = visualActiveUrl === item.url;
               return (
                 <Link
                   key={item.url}
+                  ref={(el) => {
+                    tabRefs.current[item.url] = el;
+                  }}
                   to={item.url}
-                  onMouseEnter={() => ROUTE_PREFETCH[item.url]?.()}
+                  onPointerDown={() => setOptimisticUrl(item.url)}
+                  onMouseEnter={() => {
+                    setHoveredUrl(item.url);
+                    ROUTE_PREFETCH[item.url]?.();
+                  }}
                   onFocus={() => ROUTE_PREFETCH[item.url]?.()}
-                  aria-current={active ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${
+                  aria-current={routeActiveUrl === item.url ? 'page' : undefined}
+                  className={cn(
+                    'relative inline-flex h-[32px] shrink-0 touch-manipulation select-none items-center justify-center whitespace-nowrap rounded-full px-1.5 text-[11px] font-medium transition-[color,transform] duration-150 ease-out active:scale-[0.95] min-[390px]:px-2 min-[390px]:text-[11.5px] sm:h-[36px] sm:px-3 sm:text-[13px] md:h-[38px] md:px-3.5 md:text-[13.5px] lg:h-[40px] lg:px-4 lg:text-[14px] [-webkit-tap-highlight-color:transparent]',
                     active
-                      ? 'bg-[#141414]/8 text-[#141414]'
-                      : 'text-[#141414]/75 hover:text-[#141414]'
-                  }`}
+                      ? 'text-[#141414]'
+                      : 'text-[#141414]/65 hover:text-[#141414]',
+                  )}
                 >
-                  {item.name}
+                  <span className="md:hidden">{item.shortName}</span>
+                  <span className="hidden md:inline lg:hidden">{item.tabletName}</span>
+                  <span className="hidden lg:inline">{item.name}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-2">
+            {/* Sleek Login dropdown pill inside the floating navbar (Member / Admin) */}
+            <div ref={loginRef} className="sm:relative">
+              <button
+                type="button"
+                aria-expanded={loginOpen}
+                aria-haspopup="menu"
+                onClick={() => setLoginOpen((v) => !v)}
+                onMouseEnter={() => {
+                  ROUTE_PREFETCH['/member']?.();
+                  ROUTE_PREFETCH['/admin']?.();
+                }}
+                className={cn(
+                  'inline-flex h-[30px] items-center gap-0.5 rounded-full bg-[#141414] px-2 text-[10.5px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#232323] min-[390px]:h-[32px] min-[390px]:px-2.5 min-[390px]:text-[11.5px] sm:h-[40px] sm:gap-1.5 sm:px-3.5 sm:text-[13.5px] sm:font-medium lg:h-[44px] lg:px-4 lg:text-[14px]',
+                  pathname !== '/member' &&
+                    pathname !== '/admin' &&
+                    'sm:border sm:border-[#141414]/14 sm:bg-[#F5F4F0] sm:text-[#141414] sm:hover:bg-[#EAE8E1]',
+                )}
+              >
+                <span>Login</span>
+                <ChevronDown
+                  className={cn('h-3 w-3 transition-transform duration-200 sm:h-4 sm:w-4', loginOpen && 'rotate-180')}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {loginOpen && (
+                <div
+                  role="menu"
+                  aria-label="Login options"
+                  className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(264px,calc(100vw-24px))] origin-top-right overflow-hidden rounded-[22px] border border-[#141414]/10 bg-[#FFFFFF] p-2 text-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.22)]"
+                >
+                  <Link
+                    role="menuitem"
+                    to="/member"
+                    onClick={() => setLoginOpen(false)}
+                    onMouseEnter={() => ROUTE_PREFETCH['/member']?.()}
+                    className="group flex items-start gap-3 rounded-[16px] p-3 transition-colors hover:bg-[#EEF0F3]"
+                  >
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#3d84f7] text-[#0e0e10]">
+                      <UserCheck className="h-4.5 w-4.5" strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between text-[14px] font-semibold text-[#0e0e10]">
+                        <span>Login as Member</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      </span>
+                      <span className="mt-0.5 block text-[12px] leading-snug text-[#575a62]">
+                        120 hrs, AICTE pts &amp; upcoming drives
+                      </span>
+                    </span>
+                  </Link>
+
+                  <Link
+                    role="menuitem"
+                    to="/admin"
+                    onClick={() => setLoginOpen(false)}
+                    onMouseEnter={() => ROUTE_PREFETCH['/admin']?.()}
+                    className="group mt-1 flex items-start gap-3 rounded-[16px] p-3 transition-colors hover:bg-[#EEF0F3]"
+                  >
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#ffb300] text-[#0e0e10]">
+                      <ShieldCheck className="h-4.5 w-4.5" strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between text-[14px] font-semibold text-[#0e0e10]">
+                        <span>Login as Admin</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      </span>
+                      <span className="mt-0.5 block text-[12px] leading-snug text-[#575a62]">
+                        Site editor &amp; verification gate
+                      </span>
+                    </span>
+                  </Link>
+                </div>
+              )}
+            </div>
+
             <Link
               to="/join"
               onMouseEnter={() => ROUTE_PREFETCH['/join']?.()}
               onFocus={() => ROUTE_PREFETCH['/join']?.()}
-              className="kf-cta-btn kf-cta-dark max-md:!hidden md:inline-flex"
+              className="kf-cta-btn kf-cta-dark kf-cta-nav-compact !min-h-[30px] !gap-1 !py-0.5 !pl-2 !pr-0.5 !text-[10.5px] min-[390px]:!min-h-[32px] min-[390px]:!pl-2.5 min-[390px]:!text-[11.5px] sm:!min-h-[42px] sm:!gap-2.5 sm:!py-1 sm:!pl-4 sm:!pr-1 sm:!text-[13.5px] lg:!min-h-[46px] lg:!gap-3.5 lg:!py-[5px] lg:!pl-[22px] lg:!pr-[5px] lg:!text-[14px]"
             >
               <span className="kf-cta-label">
-                <span>Join us</span>
-                <span aria-hidden="true">Join us</span>
+                <span>
+                  <span className="lg:hidden">Join</span>
+                  <span className="hidden lg:inline">Join us</span>
+                </span>
+                <span aria-hidden="true">
+                  <span className="lg:hidden">Join</span>
+                  <span className="hidden lg:inline">Join us</span>
+                </span>
               </span>
-              <span className="kf-cta-circle" aria-hidden="true">
-                <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-out" strokeWidth={2.2} />
-                <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-in" strokeWidth={2.2} />
+              <span className="kf-cta-circle !h-[24px] !w-[24px] min-[390px]:!h-[26px] min-[390px]:!w-[26px] sm:!h-[34px] sm:!w-[34px] lg:!h-[36px] lg:!w-[36px]" aria-hidden="true">
+                <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-out !h-[12px] !w-[12px] sm:!h-[15px] sm:!w-[15px]" strokeWidth={2.2} />
+                <ArrowUpRight className="kf-cta-arrow kf-cta-arrow-in !h-[12px] !w-[12px] sm:!h-[15px] sm:!w-[15px]" strokeWidth={2.2} />
               </span>
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={drawerOpen}
-              className="btn-press inline-flex min-h-[42px] items-center rounded-full bg-[#141414] px-4 text-[13.5px] font-semibold text-[#ECE6D8] md:hidden"
-            >
-              Menu
-            </button>
           </div>
         </div>
       </header>
-
-      {/* Warm cream mobile drawer */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-espresso/45 md:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation menu"
-          onClick={() => setDrawerOpen(false)}
-        >
-          <div
-            className="overlay-scroll flex h-full w-[min(320px,90vw)] flex-col justify-between overflow-y-auto bg-cream p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div>
-              <div className="flex items-center justify-between border-b border-rule pb-4">
-                <div className="flex items-center gap-2.5">
-                  <BookLogo className="h-9" />
-                  <span className="font-display text-[19px] text-espresso">Menu</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close menu"
-                  className="btn-press inline-flex min-h-[44px] items-center rounded-full bg-oat px-4 text-[13px] font-medium text-espresso"
-                >
-                  Close
-                </button>
-              </div>
-              <nav aria-label="All routes" className="mt-3 divide-y divide-rule">
-                {ALL_ROUTES.map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.to === '/'}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[15px] font-medium',
-                        isActive ? 'bg-oat text-espresso' : 'text-ink-2 hover:bg-oat hover:text-espresso',
-                      )
-                    }
-                  >
-                    <span className="w-7 font-mono-label text-[13px] text-brass-ink">{link.code}</span>
-                    <span>{link.label}</span>
-                  </NavLink>
-                ))}
-              </nav>
-            </div>
-            <div className="mt-6 border-t border-rule pt-4 text-[13px] text-ink-2">
-              <p className="font-mono-label text-espresso">{snapshot.site.email}</p>
-              <p className="mt-1">{snapshot.site.instagram} · {snapshot.site.linkedin || 'in/tcet-ewt-a5b5923b7'}</p>
-              <p className="mt-1">Kandivali East, Mumbai</p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Main content (top padding clears fixed pill navbar on non-dark-hero routes) */}
       <main
@@ -314,7 +456,10 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
           pathname === '/passport' ||
           pathname === '/programmes' ||
           pathname === '/stories' ||
-          pathname === '/calendar'
+          pathname === '/calendar' ||
+          pathname === '/upcoming' ||
+          pathname === '/member' ||
+          pathname === '/admin'
             ? undefined
             : 'pt-[78px] sm:pt-[90px]'
         }
@@ -337,12 +482,12 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
               tone="dark"
               bleed
             />
-            {pathname !== '/join' && <JoinSpreadSection />}
+            {pathname !== '/join' && pathname !== '/member' && <JoinSpreadSection />}
           </>
         )}
 
         {/* Warm airy cream footer */}
-        <footer className="border-t border-rule bg-cream pb-28 text-espresso md:pb-0">
+        <footer className="border-t border-rule bg-cream text-espresso">
           <div className="spread py-14 lg:py-16">
             <div className="grid gap-10 md:grid-cols-12 md:items-start">
               <div className="md:col-span-5">
@@ -391,16 +536,6 @@ export function Layout({ children, hideBlankPage = false }: LayoutProps) {
           </div>
         </footer>
       </div>
-
-      {/* Mobile floating Tubelight navigation dock */}
-      <NavBar
-        items={MOBILE_BAR}
-        variant="floating"
-        layoutId="ewt-tubelight-mobile"
-        labelVisibility="mobile-stacked"
-        ariaLabel="Mobile quick navigation"
-        className="md:hidden"
-      />
     </div>
   );
 }

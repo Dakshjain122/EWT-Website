@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
-import { CORE_MANAGERS, FACULTY_PROFILES } from '@/data/teamMedia';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { SourceChip } from '@/components/SourceChip';
 import { cn } from '@/lib/utils';
@@ -18,22 +18,43 @@ const PILLAR_STYLES = [
   { card: 'bg-[#FF4D1F] text-[#141414]', muted: 'text-[#141414]/80' },
 ] as const;
 
+const tiltRafMap = new WeakMap<HTMLElement, number>();
+
 const applyTilt3D = (e: MouseEvent<HTMLElement>, maxDeg = 8, liftPx = 14) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width - 0.5;
-  const py = (e.clientY - r.top) / r.height - 0.5;
-  el.style.transform = `perspective(900px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(${liftPx}px)`;
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+  const prev = tiltRafMap.get(el);
+  if (prev) cancelAnimationFrame(prev);
+  tiltRafMap.set(
+    el,
+    requestAnimationFrame(() => {
+      tiltRafMap.delete(el);
+      const r = el.getBoundingClientRect();
+      const px = (clientX - r.left) / r.width - 0.5;
+      const py = (clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(${liftPx}px)`;
+    }),
+  );
 };
 
 const resetTilt3D = (e: MouseEvent<HTMLElement>) => {
-  e.currentTarget.style.transform = '';
+  const el = e.currentTarget;
+  const prev = tiltRafMap.get(el);
+  if (prev) {
+    cancelAnimationFrame(prev);
+    tiltRafMap.delete(el);
+  }
+  el.style.transform = '';
 };
 
 export default function AboutPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
+  const CORE_MANAGERS = cms.team.managers;
+  const FACULTY_PROFILES = cms.team.faculty;
   const picturedFaculty = FACULTY_PROFILES.filter((f) => f.image !== null);
 
   usePageMeta(
@@ -228,10 +249,12 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-9">
-              <h1 className="kf-about-rise break-words font-kf text-[clamp(1.62rem,5.4vw,4.6rem)] leading-[0.94] text-[#ECE6D8]">
+              <h1 className="kf-about-rise break-words font-poster text-[clamp(2.9rem,7.2vw,6.2rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-[#ECE6D8]">
                 Education today.{' '}
                 <br />
-                Empowerment tomorrow.
+                <span className="font-brush font-normal normal-case tracking-[0.01em] text-[#FF4D1F]">
+                  Empowerment tomorrow.
+                </span>
               </h1>
               <p className="kf-about-rise mt-4 max-w-[56ch] text-[15.5px] leading-relaxed text-[#A7A194] sm:mt-6 sm:text-[17px]">
                 The Extension Work Team runs under the {snapshot.site.mandate} mandate. Engineering undergraduates teach underprivileged children, run skill workshops, and lead campus awareness drives. University of Mumbai, Dept. of Lifelong Learning &amp; Extension. EWT, a part of TCET.{' '}
@@ -268,6 +291,8 @@ export default function AboutPage() {
                 alt="Thirteen TCET-EWT student volunteers smiling behind illuminated white EWT letters"
                 width={1200}
                 height={750}
+                decoding="async"
+                fetchPriority="high"
                 className="kf-about-banner-img h-full w-full object-cover object-center will-change-transform"
               />
             </div>
@@ -280,6 +305,7 @@ export default function AboutPage() {
                     alt="Orientation slide confirming University of Mumbai Department of Lifelong Learning and Extension, EWT a part of TCET"
                     width={440}
                     height={330}
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_76%]"
                   />
                 </div>
@@ -427,6 +453,7 @@ export default function AboutPage() {
                           width={190}
                           height={238}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover object-[50%_18%]"
                         />
                       </div>
@@ -499,6 +526,7 @@ export default function AboutPage() {
                         width={512}
                         height={640}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full origin-[62%_30%] scale-[1.9] object-cover object-[62%_30%]"
                       />
                     </div>

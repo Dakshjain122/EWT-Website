@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { SourceChip } from '@/components/SourceChip';
 
@@ -49,6 +50,7 @@ const AUDIENCES = [
 export default function ContactPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
 
   usePageMeta(
     'Contact',
@@ -101,14 +103,14 @@ export default function ContactPage() {
         <section className="contact-arch-panel rounded-[40px] bg-coral p-6 text-espresso sm:rounded-[64px] sm:p-12 lg:p-16">
           <div className="max-w-2xl">
             <span className="inline-flex items-center rounded-full bg-cream px-3.5 py-1 font-mono-label text-[13px] text-espresso">
-              Direct email desks
+              {cms.pages.contact.eyebrow}
             </span>
-            <h1 className="mt-4 font-display text-[clamp(2.4rem,5.2vw,3.9rem)] leading-[0.98] tracking-[-0.035em] text-espresso">
-              Write to the right desk.
+            <h1 className="mt-4 font-poster text-[clamp(3.1rem,6.4vw,5.1rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-espresso">
+              {cms.pages.contact.headline}
             </h1>
             <p className="mt-4 max-w-[54ch] text-[17px] leading-relaxed text-espresso/85">
-              Pick a desk below to open a pre-addressed email to{' '}
-              <span className="font-mono-label font-medium text-espresso">{snapshot.site.email}</span>.
+              {cms.pages.contact.lead}{' '}
+              <span className="font-mono-label font-medium text-espresso">{snapshot.site.email}</span>
             </p>
           </div>
 
@@ -159,6 +161,11 @@ export default function ContactPage() {
               <p className="mt-2 max-w-[54ch] text-[18px] leading-snug text-espresso">
                 {snapshot.site.address}
               </p>
+              {cms.pages.contact.officeHours && (
+                <p className="mt-1.5 font-mono-label text-[13px] text-ink-2">
+                  {cms.pages.contact.officeHours}
+                </p>
+              )}
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <SourceChip
                   source="Epiphany 8.1 p.49"

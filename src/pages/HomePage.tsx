@@ -4,6 +4,7 @@ import { BookOpen, Plus } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
 import { SourceChip } from '@/components/SourceChip';
@@ -16,7 +17,7 @@ const STEPS = [
   {
     step: 'Step 1',
     title: 'Pick one Saturday',
-    body: 'Browse 12 dated drives and 16 tentative odd-semester rows on the calendar.',
+    body: 'Browse 19 tentative even-semester rows and 12 completed odd-semester drives on the calendar.',
     shape: 'circle',
     color: 'bg-mustard',
   },
@@ -211,7 +212,7 @@ const MORPH_FRAMES: ScrollMorphItem[] = [
 const LEDGER_ROWS = [
   { label: 'Children reached each month', note: 'Published magazine claim, Epiphany p.3', value: '50 to 100' },
   { label: 'Dated Epiphany events', note: 'Documented across pages 31 to 41', value: '12' },
-  { label: 'Odd-semester calendar rows', note: 'Listed with tentative flags on /calendar', value: '16' },
+  { label: 'Even-semester calendar rows', note: 'Signed A.Y. 2026-27 tentative plan on /calendar', value: '19' },
   { label: 'Named core volunteers', note: 'Instagram reveal captions, 25 Sep 2026', value: '16' },
   { label: 'Pages in Epiphany Vol. 8.1', note: 'Readable in-site or 13.7 MB web PDF', value: '50' },
   { label: 'Chapters in the stamp book', note: 'Collect local stamps on /passport', value: '10' },
@@ -252,8 +253,25 @@ function StepMark({ shape, color }: { shape: string; color: string }) {
 
 export default function HomePage() {
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
   const rootRef = useRef<HTMLDivElement>(null);
   const teamRailRef = useRef<HTMLUListElement>(null);
+
+  const liveLedgerRows = LEDGER_ROWS.map((row) => {
+    if (row.label === 'Even-semester calendar rows') {
+      return { ...row, value: String(cms.upcomingEvents.length) };
+    }
+    if (row.label === 'Dated Epiphany events') {
+      return { ...row, value: String(cms.journeyChapters.length) };
+    }
+    if (row.label === 'Chapters in the stamp book') {
+      return { ...row, value: String(cms.storyChapters.length) };
+    }
+    if (row.label === 'Named core volunteers') {
+      return { ...row, value: String(cms.team.managers.length + cms.team.members.length) };
+    }
+    return row;
+  });
 
   // Mobile 3D perspective carousel physics for team spotlight rail
   useMobileRibbon3D(teamRailRef, {
@@ -474,21 +492,19 @@ export default function HomePage() {
         <div className="spread relative z-10 text-center">
           <h1
             id="hero-title"
-            className="hero-stagger mx-auto max-w-[20ch] font-display text-[clamp(2rem,8.6vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-espresso lg:leading-[1.03]"
+            className="hero-stagger mx-auto max-w-[20ch] font-sans text-[clamp(2rem,8.6vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-espresso lg:leading-[1.03]"
           >
-            Warm, steady, real.{' '}
-            <br />
-            Work that shows up.
+            {cms.pages.home.headline}
           </h1>
           <p className="hero-stagger mx-auto mt-4 max-w-[52ch] text-[15.5px] leading-[1.52] text-ink-2 sm:mt-6 sm:text-[17px] sm:leading-[1.55]">
-            TCET-EWT Students' Chapter in Kandivali East, Mumbai. Weekend school visits, campus drives, and all 50 pages of Epiphany Vol. 8.1.
+            {cms.pages.home.subtitle}
           </p>
           <div className="hero-stagger mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3">
             <a href="#contact" className="btn-arch !min-h-[48px] !px-5 text-[14.5px] sm:!min-h-[52px] sm:!px-[26px] sm:text-[15px]">
-              Give one Saturday
+              {cms.pages.home.primaryCta}
             </a>
             <Link to="/epiphany" className="btn-arch-inv !min-h-[48px] !px-5 text-[14.5px] sm:!min-h-[52px] sm:!px-[26px] sm:text-[15px]">
-              Read Epiphany 8.1
+              {cms.pages.home.secondaryCta}
             </Link>
           </div>
         </div>
@@ -502,6 +518,7 @@ export default function HomePage() {
               width={1200}
               height={750}
               fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover object-[50%_10%]"
             />
           </div>
@@ -509,8 +526,11 @@ export default function HomePage() {
 
         {/* 4-step strip */}
         <div className="spread reveal-band py-12 sm:py-16 lg:py-24">
-          <h2 className="text-center font-kf text-[clamp(1.55rem,2.9vw,2.5rem)] leading-[1.02] text-espresso">
-            Come in. Here&apos;s how a Saturday goes.
+          <h2 className="text-center font-poster text-[clamp(2.2rem,4.5vw,3.9rem)] font-black uppercase leading-[0.92] tracking-[-0.01em] text-espresso">
+            Come in. Here&apos;s how a{' '}
+            <span className="font-puff font-bold normal-case tracking-[-0.015em] text-coral">
+              Saturday goes.
+            </span>
           </h2>
           <div className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
             {STEPS.map((s) => (
@@ -538,13 +558,15 @@ export default function HomePage() {
             <span aria-hidden="true" className="mx-auto mb-5 block h-10 w-8 rounded-t-full bg-coral sm:mb-6 sm:h-11 sm:w-9" />
             <h2
               id="doors-heading"
-              className="font-kf text-[clamp(1.65rem,2.6vw,2.3rem)] leading-[0.98] text-espresso"
+              className="font-poster text-[clamp(2.4rem,4.2vw,3.8rem)] font-black uppercase leading-[0.9] tracking-[-0.015em] text-espresso"
             >
               Two worlds.
               <br />
               One team
               <br />
-              every Saturday.
+              <span className="font-brush font-normal normal-case tracking-[0.01em] text-coral">
+                every Saturday.
+              </span>
             </h2>
             <p className="mx-auto mt-4 max-w-[36ch] text-[15px] leading-relaxed text-ink-2 sm:mt-5">
               Half our work happens inside partner low-income schools. The other half fills TCET&apos;s campus, lobby stalls, and annual magazine.
@@ -621,9 +643,12 @@ export default function HomePage() {
           <div className="mx-auto max-w-[62ch] text-center">
             <h2
               id="focus-heading"
-              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
+              className="font-zine text-[clamp(2.1rem,4.4vw,3.8rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-espresso"
             >
-              Campus, classroom, stage or city.
+              Campus, classroom,{' '}
+              <span className="font-puff font-bold tracking-[-0.015em] text-coral">
+                stage or city.
+              </span>
             </h2>
             <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[16px]">
               Sixteen named core roles, partner schools, and one printed volume tying every effort together.
@@ -847,7 +872,7 @@ export default function HomePage() {
           <div className="lg:col-span-7">
             <div className="rounded-[24px] bg-oat p-5 text-espresso sm:rounded-[32px] sm:p-9">
               <dl className="divide-y divide-espresso/20">
-                {LEDGER_ROWS.map((row) => (
+                {liveLedgerRows.map((row) => (
                   <div
                     key={row.label}
                     className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1 sm:gap-6 sm:py-4"

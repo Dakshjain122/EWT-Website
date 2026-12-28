@@ -8,9 +8,8 @@ interface ScrollBlurLineProps {
 }
 
 /**
- * Halo-style scroll-linked depth-of-field blur per headline line:
- * each line pulls razor sharp across the reading zone and smoothly blurs
- * out (opacity + blur + subtle Y drift) as it enters or leaves the viewport.
+ * Halo-style scroll-linked depth reveal per headline line:
+ * GPU-composited opacity + subtle Y drift (no per-pixel blur rasterization stalls).
  */
 export function ScrollBlurLine({ children, className }: ScrollBlurLineProps) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -20,17 +19,10 @@ export function ScrollBlurLine({ children, className }: ScrollBlurLineProps) {
     offset: ['start end', 'end start'],
   });
 
-  const blur = useTransform(
-    scrollYProgress,
-    [0, 0.14, 0.78, 0.92, 1],
-    reduced
-      ? ['blur(0px)', 'blur(0px)', 'blur(0px)', 'blur(0px)', 'blur(0px)']
-      : ['blur(10px)', 'blur(0px)', 'blur(0px)', 'blur(9px)', 'blur(13px)'],
-  );
   const opacity = useTransform(
     scrollYProgress,
-    [0, 0.12, 0.8, 0.94, 1],
-    reduced ? [1, 1, 1, 1, 1] : [0.22, 1, 1, 0.35, 0.14],
+    [0, 0.14, 0.8, 0.94, 1],
+    reduced ? [1, 1, 1, 1, 1] : [0.18, 1, 1, 0.35, 0.14],
   );
   const y = useTransform(
     scrollYProgress,
@@ -41,8 +33,8 @@ export function ScrollBlurLine({ children, className }: ScrollBlurLineProps) {
   return (
     <motion.span
       ref={ref}
-      style={{ filter: blur, opacity, y }}
-      className={cn('block will-change-[transform,filter,opacity]', className)}
+      style={{ opacity, y }}
+      className={cn('block will-change-[transform,opacity]', className)}
     >
       {children}
     </motion.span>

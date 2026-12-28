@@ -22,6 +22,7 @@ const STATIC_ROUTES = new Set([
   '/team',
   '/contact',
   '/join',
+  '/member',
   '/admin',
   '/404',
 ]);

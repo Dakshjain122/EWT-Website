@@ -7,7 +7,7 @@ describe('consent-gated image whitelist', () => {
   it('allows verified real Epiphany assets', () => {
     expect(getSafePublicImage('/images/hero-editorial.webp')).toBe('/images/hero-editorial.webp');
     expect(getSafePublicImage('/images/p30_x2814.webp')).toBe('/images/p30_x2814.webp');
-    expect(getSafePublicImage('/images/epiphany_cover.png')).toBe('/images/epiphany_cover.png');
+    expect(getSafePublicImage('/images/epiphany_cover.webp')).toBe('/images/epiphany_cover.webp');
     expect(getSafePublicImage('/images/p28_x2806.webp')).toBe('/images/p28_x2806.webp');
     expect(getSafePublicImage('/images/p35_x2858.webp')).toBe('/images/p35_x2858.webp');
     expect(getSafePublicImage('/images/p35_x2859.webp')).toBe('/images/p35_x2859.webp');

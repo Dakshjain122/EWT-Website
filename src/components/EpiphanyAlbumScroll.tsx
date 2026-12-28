@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
+import { resolveAssetUrl } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -98,15 +99,22 @@ function PrintCard({
   imgClass?: string;
 }) {
   const btnRef = useRef<HTMLButtonElement>(null);
+  const moveRafRef = useRef(0);
 
   const handleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = btnRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `perspective(900px) rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg) translateY(-6px) scale(1.025)`;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (moveRafRef.current) cancelAnimationFrame(moveRafRef.current);
+    moveRafRef.current = requestAnimationFrame(() => {
+      moveRafRef.current = 0;
+      const el = btnRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const px = (clientX - r.left) / r.width - 0.5;
+      const py = (clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg) translateY(-6px) scale(1.025)`;
+    });
   };
 
   const handleDown = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -137,6 +145,8 @@ function PrintCard({
       <img
         src={src}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         draggable={false}
         className={`h-full w-full rounded-[13px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${imgClass}`}
       />
@@ -495,8 +505,10 @@ export function EpiphanyAlbumScroll({
           </div>
           <a
             data-album-enter
-            href={`/${pdfFilename}`}
-            download
+            href={resolveAssetUrl(pdfFilename)}
+            download={pdfFilename.trim().startsWith('/') || !pdfFilename.includes(':')}
+            target={pdfFilename.trim().startsWith('/') || !pdfFilename.includes(':') ? undefined : '_blank'}
+            rel="noreferrer"
             className="pointer-events-auto inline-flex min-h-[42px] items-center rounded-full border border-[#ECE6D8]/25 bg-[#1F1F1D] px-5 font-album text-[15px] text-[#ECE6D8] shadow-[0_6px_18px_rgba(0,0,0,0.3)] transition-all hover:-translate-y-0.5 hover:bg-[#ECE6D8] hover:text-[#141414]"
           >
             Download PDF{pdfSizeMB ? ` (${pdfSizeMB} MB)` : ''}
@@ -783,8 +795,10 @@ export function EpiphanyAlbumScroll({
               Open 3D shelf
             </a>
             <a
-              href={`/${pdfFilename}`}
-              download
+              href={resolveAssetUrl(pdfFilename)}
+              download={pdfFilename.trim().startsWith('/') || !pdfFilename.includes(':')}
+              target={pdfFilename.trim().startsWith('/') || !pdfFilename.includes(':') ? undefined : '_blank'}
+              rel="noreferrer"
               className="btn-press inline-flex min-h-[46px] items-center rounded-full border border-[#ECE6D8]/25 bg-[#1F1F1D] px-5 font-album text-[15px] text-[#ECE6D8]"
             >
               PDF{pdfSizeMB ? ` (${pdfSizeMB} MB)` : ''}

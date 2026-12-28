@@ -313,7 +313,7 @@ export function HeroCarousel({
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.h2
               key={index}
-              className="max-w-full font-kf font-medium leading-[0.9] tracking-[-0.03em] text-white"
+              className="max-w-full font-poster font-black uppercase leading-[0.86] tracking-[-0.01em] text-white"
               style={{ fontSize: titleSize }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -417,6 +417,8 @@ export function HeroCarousel({
                 alt={i === index ? item.alt ?? item.title.replace(/\n/g, ' ') : ''}
                 aria-hidden={i !== index || undefined}
                 draggable={false}
+                decoding="async"
+                loading="lazy"
                 className="h-full w-full object-cover"
                 style={{ objectPosition: '50% 24%' }}
               />

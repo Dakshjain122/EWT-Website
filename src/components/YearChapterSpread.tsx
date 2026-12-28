@@ -14,17 +14,35 @@ import {
 import type { JourneyChapter, JourneyPhoto, JourneyReel } from '@/data/yearJourney';
 import { cn } from '@/lib/utils';
 
+const tiltRafMap = new WeakMap<HTMLElement, number>();
+
 const applyTilt = (e: MouseEvent<HTMLElement>, maxDeg = 7) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width - 0.5;
-  const py = (e.clientY - r.top) / r.height - 0.5;
-  el.style.transform = `perspective(1000px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(14px)`;
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+  const prev = tiltRafMap.get(el);
+  if (prev) cancelAnimationFrame(prev);
+  tiltRafMap.set(
+    el,
+    requestAnimationFrame(() => {
+      tiltRafMap.delete(el);
+      const r = el.getBoundingClientRect();
+      const px = (clientX - r.left) / r.width - 0.5;
+      const py = (clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(1000px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(14px)`;
+    }),
+  );
 };
 
 const resetTilt = (e: MouseEvent<HTMLElement>) => {
-  e.currentTarget.style.transform = '';
+  const el = e.currentTarget;
+  const prev = tiltRafMap.get(el);
+  if (prev) {
+    cancelAnimationFrame(prev);
+    tiltRafMap.delete(el);
+  }
+  el.style.transform = '';
 };
 
 function LazyReelCard({ reel, accent }: { reel: JourneyReel; accent: string }) {
@@ -81,7 +99,7 @@ function LazyReelCard({ reel, accent }: { reel: JourneyReel; accent: string }) {
       onMouseLeave={resetTilt}
       className="group relative overflow-hidden rounded-[22px] border border-[#F5EFE2]/18 bg-[#12100E] shadow-[0_24px_64px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out will-change-transform"
     >
-      <div className="relative aspect-[9/14] w-full max-h-[540px] bg-black sm:aspect-[4/5]">
+      <div className="relative aspect-[9/14] w-full max-h-[420px] bg-black sm:aspect-[4/5] sm:max-h-[540px]">
         <video
           ref={videoRef}
           src={reel.src}
@@ -209,15 +227,10 @@ export function YearChapterSpread({ chapter, onActive }: YearChapterSpreadProps)
   const mediaY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [36, -36]);
   const copyY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [18, -18]);
   const giantNumX = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-30, 30]);
-  // Halo-style 3D come-and-go choreography as each chapter travels through the viewport
+  // Halo-style 3D come-and-go choreography (GPU compositor-only transform + opacity)
   const stageRotateX = useTransform(scrollYProgress, [0, 0.22, 0.78, 1], reduced ? [0, 0, 0, 0] : [8, 0, 0, -6]);
   const stageScale = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], reduced ? [1, 1, 1, 1] : [0.94, 1, 1, 0.95]);
-  const stageOpacity = useTransform(scrollYProgress, [0, 0.14, 0.84, 1], reduced ? [1, 1, 1, 1] : [0.25, 1, 1, 0.32]);
-  const stageBlur = useTransform(
-    scrollYProgress,
-    [0, 0.16, 0.82, 1],
-    reduced ? ['blur(0px)', 'blur(0px)', 'blur(0px)', 'blur(0px)'] : ['blur(8px)', 'blur(0px)', 'blur(0px)', 'blur(6px)'],
-  );
+  const stageOpacity = useTransform(scrollYProgress, [0, 0.14, 0.84, 1], reduced ? [1, 1, 1, 1] : [0.22, 1, 1, 0.28]);
 
   useEffect(() => {
     const el = ref.current;
@@ -235,15 +248,16 @@ export function YearChapterSpread({ chapter, onActive }: YearChapterSpreadProps)
   const hasReel = Boolean(chapter.reel);
   const isReelLeft = chapter.layout === 'reel-left';
   const isGallerySpread = chapter.layout === 'gallery-spread';
+  const titleFontClass = 'font-poster uppercase text-[clamp(2.15rem,5.2vw,4.75rem)] leading-[0.88] tracking-[-0.015em]';
 
   const copyBlock = (
     <motion.div
       style={{ y: copyY }}
-      initial={reduced ? undefined : { opacity: 0, y: 28, filter: 'blur(8px)' }}
-      whileInView={reduced ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={reduced ? undefined : { opacity: 0, y: 28 }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
-      className="relative z-10 flex w-full min-w-0 flex-col items-start gap-5 overflow-hidden rounded-[22px] border border-[#F5EFE2]/14 bg-[#0D0B0A]/90 p-6 shadow-[0_20px_56px_rgba(0,0,0,0.42)] sm:p-8 lg:p-9"
+      transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
+      className="relative z-10 flex w-full min-w-0 flex-col items-start gap-4 overflow-hidden rounded-[22px] border border-[#F5EFE2]/14 bg-[#0D0B0A]/90 p-5 shadow-[0_20px_56px_rgba(0,0,0,0.42)] sm:gap-5 sm:p-8 lg:p-9"
     >
       <div className="flex flex-wrap items-center gap-2.5">
         <span
@@ -259,26 +273,32 @@ export function YearChapterSpread({ chapter, onActive }: YearChapterSpreadProps)
 
       <h3
         id={`${chapter.id}-heading`}
-        className="w-full max-w-full break-words font-album text-[clamp(2.2rem,3.9vw,3.65rem)] font-medium leading-[1.02] tracking-[-0.025em] text-[#F5EFE2] [overflow-wrap:anywhere]"
+        className={cn(
+          'w-full max-w-full break-words text-[#F5EFE2] [overflow-wrap:anywhere]',
+          titleFontClass,
+        )}
       >
         {chapter.title}
       </h3>
 
       <p
-        className="max-w-[36ch] font-display text-[clamp(1.12rem,1.7vw,1.38rem)] font-medium leading-[1.34]"
+        className="max-w-[36ch] font-display text-[clamp(1.12rem,1.65vw,1.34rem)] font-bold leading-[1.28] tracking-[-0.02em]"
         style={{ color: chapter.accent }}
       >
         {chapter.tagline}
       </p>
 
-      <p className="max-w-[54ch] text-[15.5px] leading-[1.68] text-[#F5EFE2]/82 sm:text-[16.5px]">
+      <p className="max-w-[54ch] text-[15.5px] leading-[1.68] text-[#F5EFE2]/84 sm:text-[16.5px]">
         {chapter.story}
       </p>
 
       {chapter.quote && (
-        <blockquote className="max-w-[46ch] border-l-2 pl-4 font-album text-[16.5px] italic leading-relaxed text-[#F5EFE2]/82" style={{ borderColor: chapter.accent }}>
+        <blockquote
+          className="max-w-[46ch] border-l-[3px] pl-4 font-hand text-[21px] leading-[1.3] text-[#F5EFE2]/90"
+          style={{ borderColor: chapter.accent }}
+        >
           &ldquo;{chapter.quote.text}&rdquo;
-          <footer className="mt-1.5 not-italic font-mono-label text-[11.5px] text-[#F5EFE2]/60">
+          <footer className="mt-1.5 font-mono-label text-[11.5px] text-[#F5EFE2]/64">
             {chapter.quote.by}
           </footer>
         </blockquote>
@@ -322,13 +342,17 @@ export function YearChapterSpread({ chapter, onActive }: YearChapterSpreadProps)
       id={chapter.id}
       aria-labelledby={`${chapter.id}-heading`}
       style={{ perspective: '1400px' }}
-      className="relative overflow-x-clip border-t border-[#F5EFE2]/12 py-20 sm:py-28 lg:py-36"
+      className="relative overflow-x-clip border-t border-[#F5EFE2]/12 py-12 sm:py-20 lg:py-36"
     >
-      {/* Monumental kinetic background chapter numeral drifting across the spread */}
+      {/* Monumental kinetic background chapter numeral — bold & clearly legible behind media */}
       <motion.span
         aria-hidden="true"
-        style={{ x: giantNumX }}
-        className="pointer-events-none absolute -top-6 right-4 select-none font-kf text-[clamp(7rem,22vw,18rem)] leading-none text-[#F5EFE2]/[0.05] lg:right-10"
+        style={{
+          x: giantNumX,
+          color: chapter.accent,
+          WebkitTextStroke: '2px rgba(245, 239, 226, 0.28)',
+        }}
+        className="pointer-events-none absolute right-4 top-2 z-[2] select-none font-poster text-[clamp(8.5rem,24vw,20rem)] font-black leading-[0.82] tracking-[-0.03em] opacity-55 lg:right-10"
       >
         {chapter.num}
       </motion.span>
@@ -338,9 +362,8 @@ export function YearChapterSpread({ chapter, onActive }: YearChapterSpreadProps)
           rotateX: stageRotateX,
           scale: stageScale,
           opacity: stageOpacity,
-          filter: stageBlur,
         }}
-        className="spread relative z-10 origin-center will-change-[transform,opacity,filter]"
+        className="spread relative z-10 origin-center will-change-[transform,opacity]"
       >
         {isGallerySpread ? (
           <div className="space-y-10">

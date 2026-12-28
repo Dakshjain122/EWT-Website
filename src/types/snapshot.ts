@@ -42,7 +42,13 @@ export const TentativeCalendarRowSchema = z.object({
   category: z.string(),
   tentative: z.boolean(),
   source: z.string(),
+  dayTime: z.string().optional(),
+  faculty: z.string().optional(),
+  isoDate: z.string().optional(),
+  endIsoDate: z.string().optional(),
 });
+
+export type TentativeCalendarRow = z.infer<typeof TentativeCalendarRowSchema>;
 
 export const ProgrammeItemSchema = z.object({
   id: z.string(),

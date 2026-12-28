@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useSiteContent } from '@/lib/cms-store';
 import { JoinForm } from '@/components/JoinForm';
 import { SourceChip } from '@/components/SourceChip';
 
@@ -35,6 +36,7 @@ const JOIN_STEPS = [
 ];
 
 export default function JoinPage() {
+  const cms = useSiteContent();
   const rootRef = useRef<HTMLDivElement>(null);
 
   usePageMeta(
@@ -94,14 +96,26 @@ export default function JoinPage() {
         <div className="spread pb-10 pt-12 lg:pb-12 lg:pt-16">
           <div className="max-w-2xl">
             <span className="inline-flex items-center rounded-full bg-oat px-3.5 py-1 font-mono-label text-[13px] text-espresso">
-              Five short fields
+              {cms.pages.join.eyebrow}
             </span>
-            <h1 className="mt-4 font-display text-[clamp(2.4rem,5.2vw,3.9rem)] leading-[0.98] tracking-[-0.035em] text-espresso">
-              Join in five fields
+            <h1 className="mt-4 font-poster text-[clamp(3.1rem,6.4vw,5.1rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-espresso">
+              {cms.pages.join.headline}
             </h1>
             <p className="mt-4 max-w-[54ch] text-[17px] leading-relaxed text-ink-2">
-              Tell us who you are, how to reach you, and whether you can give one Saturday this semester.
+              {cms.pages.join.lead}
             </p>
+            {cms.pages.join.checklist.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {cms.pages.join.checklist.map((item) => (
+                  <li
+                    key={item}
+                    className="inline-flex items-center rounded-full border border-rule bg-white px-3 py-1 font-mono-label text-[11.5px] text-espresso"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <ol className="join-steps-row mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

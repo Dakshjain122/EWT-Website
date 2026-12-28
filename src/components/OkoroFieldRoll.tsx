@@ -403,7 +403,12 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
     let phase = 0;
     let smoothedScroll = 0;
     let smoothedVel = 0;
+    let inView = typeof IntersectionObserver === 'undefined';
+    const sectionEl = sectionRef.current;
+
     const tick = () => {
+      raf = 0;
+      if (!inView || document.hidden) return;
       smoothedScroll += (scrollBiasRef.current - smoothedScroll) * 0.08;
       smoothedVel += (scrollVelRef.current - smoothedVel) * 0.12;
       scrollVelRef.current *= 0.9;
@@ -413,14 +418,48 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
       applyRibbon(phase + smoothedScroll, smoothedVel);
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+
+    const startLoop = () => {
+      if (!raf && inView && !document.hidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const io =
+      sectionEl && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              if (inView) startLoop();
+              else stopLoop();
+            },
+            { rootMargin: '250px 0px' },
+          )
+        : null;
+    if (io && sectionEl) io.observe(sectionEl);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    startLoop();
     return () => {
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('scroll', onWinScroll);
-      cancelAnimationFrame(raf);
+      stopLoop();
       cancelAnimationFrame(inertiaRafRef.current);
     };
   }, []);
 
+  const lastActiveIdxRef = useRef(0);
   const handleRailScroll = useCallback(() => {
     const rail = railRef.current;
     if (!rail) return;
@@ -442,7 +481,10 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
         bestIdx = idx;
       }
     });
-    setActiveIndex(bestIdx);
+    if (bestIdx !== lastActiveIdxRef.current) {
+      lastActiveIdxRef.current = bestIdx;
+      setActiveIndex(bestIdx);
+    }
   }, []);
 
   const scrollFilm = (dir: -1 | 1) => {
@@ -692,6 +734,7 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
                         src={frame.src}
                         alt={frame.alt}
                         loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className={`pointer-events-none h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] ${frame.imgClass ?? 'object-[50%_14%]'}`}
                       />
@@ -783,6 +826,7 @@ export function OkoroFieldRoll({ onJumpToPage }: OkoroFieldRollProps) {
                 <img
                   src={modalFrame.src}
                   alt={modalFrame.alt}
+                  decoding="async"
                   className="mx-auto max-h-[55vh] w-full rounded-[6px] object-contain"
                 />
                 <div className="mt-3 flex items-center justify-between font-mono-label text-[12px] tracking-[0.08em] text-[#F4F4F2]/75">

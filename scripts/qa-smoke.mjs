@@ -79,7 +79,7 @@ check('snapshot.json', () => {
   if (events !== 12) problems.push(`dated events = ${events}, expected 12`);
 
   const tentative = Array.isArray(data.calendarTentative) ? data.calendarTentative.length : 0;
-  if (tentative !== 16) problems.push(`tentative rows = ${tentative}, expected 16`);
+  if (tentative !== 19) problems.push(`tentative rows = ${tentative}, expected 19`);
 
   if (/(?<!\d)0\+/.test(raw)) problems.push('contains "0+" placeholder');
 

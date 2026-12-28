@@ -1,9 +1,37 @@
-import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { createClient } from '@supabase/supabase-js';
+import { CloudUpload, Eye, EyeOff, Lock, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { applySnapshot, loadDraft, resetSnapshot } from '@/lib/snapshot-loader';
+import {
+  applySnapshot,
+  clearRemoteSnapshot,
+  loadDraft,
+  publishSnapshotToRemote,
+  resetSnapshot,
+} from '@/lib/snapshot-loader';
+import {
+  clearAdminSession,
+  isAdminSessionActive,
+  verifySingleAdminLogin,
+} from '@/lib/admin-auth';
+import {
+  CORRECTIONS_UPDATED_EVENT,
+  getPendingCorrectionCount,
+} from '@/lib/corrections';
+import { loadMemberRoster } from '@/data/memberPortal';
+import { isSupabaseConfigured, uploadMediaToSupabase } from '@/lib/supabase';
+import { AdminHoursPanel } from '@/components/AdminHoursPanel';
+import {
+  CompletedEventsCmsPanel,
+  MediaAndPublishPanel,
+  PagesCmsPanel,
+  TeamCmsPanel,
+  UpcomingEventsCmsPanel,
+} from '@/components/AdminCmsPanels';
+import { useAdminCmsDraft } from '@/lib/cms-store';
+import type { SiteContent } from '@/data/cmsDefaults';
 import { cn, getVerifiedImagePaths } from '@/lib/utils';
 import type { SnapshotData } from '@/types/snapshot';
 
@@ -17,7 +45,34 @@ type EventItem = SnapshotData['events'][number];
 type ProgrammeItem = SnapshotData['programmes'][number];
 type ImpactItem = SnapshotData['impact'][number];
 
-const TABS = ['Site & images', 'Events', 'Magazines', 'Programmes & impact'] as const;
+const PRIMARY_TABS = [
+  { id: 'Members & hours', label: 'Members & hours' },
+  { id: 'Upcoming events', label: 'Upcoming events' },
+  { id: 'Completed events', label: 'Completed events' },
+  { id: 'Team page', label: 'Team page' },
+  { id: 'Pages & copy', label: 'Pages & copy' },
+  { id: 'Publish & media', label: 'Publish & media' },
+] as const;
+
+const ARCHIVE_TABS = [
+  { id: 'Magazines', label: 'Magazines & PDFs' },
+  { id: 'Site & images', label: 'Snapshot identity' },
+  { id: 'Events', label: 'Snapshot events' },
+  { id: 'Programmes & impact', label: 'Programmes & impact' },
+] as const;
+
+const TABS = [
+  'Members & hours',
+  'Completed events',
+  'Upcoming events',
+  'Team page',
+  'Pages & copy',
+  'Site & images',
+  'Events',
+  'Magazines',
+  'Programmes & impact',
+  'Publish & media',
+] as const;
 type Tab = (typeof TABS)[number];
 
 async function fileToWebpDataUrl(file: File): Promise<string> {
@@ -92,9 +147,9 @@ function ImageField({
     setBusy(true);
     setError(null);
     try {
-      onChange(await fileToWebpDataUrl(file));
+      onChange(isSupabaseConfigured ? await uploadMediaToSupabase(file, 'images') : await fileToWebpDataUrl(file));
     } catch {
-      setError('Could not read that image. Try JPG, PNG, or WebP.');
+      setError('Could not upload that image. Try JPG, PNG, or WebP.');
     } finally {
       setBusy(false);
     }
@@ -157,14 +212,105 @@ function ImageField({
   );
 }
 
+/** Uploads a magazine PDF straight to the Supabase ewt-media bucket (pdfs/ folder). */
+function PdfUploadButton({
+  onUploaded,
+}: {
+  onUploaded: (url: string, sizeMB: number) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      setError('Choose a PDF file.');
+      return;
+    }
+    if (!isSupabaseConfigured) {
+      setError('Uploading to ewt-media needs Supabase (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY). Without it, place the PDF in public/ and paste its path.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const url = await uploadMediaToSupabase(file, 'pdfs');
+      const sizeMB = Math.round((file.size / 1048576) * 10) / 10;
+      onUploaded(url, sizeMB);
+    } catch (err) {
+      setError(`Upload failed: ${err instanceof Error ? err.message : 'Check ewt-media bucket limits and admin sign-in.'}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+          className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-espresso px-4 font-mono-label text-[12px] text-cream disabled:opacity-50"
+        >
+          <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{busy ? 'Uploading PDF…' : 'Upload PDF to ewt-media'}</span>
+        </button>
+        <input ref={fileRef} type="file" accept="application/pdf,.pdf" onChange={handleFile} className="hidden" />
+      </div>
+      {error && <p className="text-[12px] text-stamp-ink">{error}</p>}
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const snapshot = useSnapshot();
+  const {
+    draft: cms,
+    hasDraft: hasCmsDraft,
+    revisions: cmsRevisions,
+    setDraft: commitCms,
+    publish: publishCms,
+    discard: discardCms,
+    rollback: rollbackCms,
+  } = useAdminCmsDraft();
   const [draft, setDraft] = useState<SnapshotData>(() => loadDraft() ?? snapshot);
-  const [tab, setTab] = useState<Tab>('Site & images');
+  const [tab, setTab] = useState<Tab>('Members & hours');
+  const [publishingCms, setPublishingCms] = useState(false);
+  const [pendingCorrections, setPendingCorrections] = useState<number>(() => getPendingCorrectionCount());
+  const memberCount = loadMemberRoster().length;
+
+  useEffect(() => {
+    const sync = () => setPendingCorrections(getPendingCorrectionCount());
+    window.addEventListener(CORRECTIONS_UPDATED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(CORRECTIONS_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  async function handleQuickPublish() {
+    setPublishingCms(true);
+    const res = await publishCms('Published from Admin header');
+    setPublishingCms(false);
+    if (res.remoteSynced) {
+      setNotice('Published live to Supabase! Previous version archived in Publish & media for rollback.');
+    } else if (res.remoteError) {
+      setNotice(`Published locally (Supabase error: ${res.remoteError}).`);
+    } else {
+      setNotice('Published live on this device! Previous version archived in Publish & media for rollback.');
+    }
+  }
   const [notice, setNotice] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [signedIn, setSignedIn] = useState(!IS_CONFIGURED);
+  const [showPassword, setShowPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean>(() => isAdminSessionActive());
   const [openEvent, setOpenEvent] = useState<number | null>(null);
   const [openArchive, setOpenArchive] = useState<number | null>(null);
   const [openProgramme, setOpenProgramme] = useState<number | null>(null);
@@ -224,10 +370,57 @@ export default function AdminPage() {
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
-    setNotice('Downloaded snapshot.json. Replace public/data/snapshot.json and rebuild to publish.');
+    setNotice(
+      isSupabaseConfigured
+        ? 'Downloaded snapshot.json backup. Use "Publish snapshot live" to publish without rebuilding.'
+        : 'Downloaded snapshot.json. Replace public/data/snapshot.json and rebuild to publish.'
+    );
+  }
+
+  async function handlePublishSnapshotLive() {
+    const res = await publishSnapshotToRemote(draft);
+    setNotice(
+      res.ok
+        ? 'Published magazine and snapshot changes live via Supabase (no rebuild needed).'
+        : `Live publish failed: ${res.error}. Sign in with a Supabase admin account or check RLS.`
+    );
+  }
+
+  async function handleCurrentPdfUploaded(url: string, sizeMB: number) {
+    const next: SnapshotData = {
+      ...draft,
+      epiphany: { ...draft.epiphany, pdfFilename: url, pdfSizeMB: sizeMB },
+    };
+    commit(next);
+    const res = await publishSnapshotToRemote(next);
+    setNotice(
+      res.ok
+        ? 'Uploaded PDF to ewt-media and published live to /epiphany.'
+        : `Uploaded to Storage, but live publish failed: ${res.error}. Click "Publish snapshot live" after signing in.`
+    );
+  }
+
+  async function handleArchivePdfUploaded(index: number, url: string, sizeMB: number) {
+    const next: SnapshotData = {
+      ...draft,
+      epiphany: {
+        ...draft.epiphany,
+        archive: draft.epiphany.archive.map((item, i) =>
+          i === index ? { ...item, sourceUrl: url, pdfSizeMB: sizeMB } : item
+        ),
+      },
+    };
+    commit(next);
+    const res = await publishSnapshotToRemote(next);
+    setNotice(
+      res.ok
+        ? 'Uploaded archive PDF to ewt-media and published live.'
+        : `Uploaded to Storage, but live publish failed: ${res.error}. Click "Publish snapshot live".`
+    );
   }
 
   async function handleReset() {
+    await clearRemoteSnapshot();
     const fresh = await resetSnapshot();
     setDraft(fresh);
     setOpenEvent(null);
@@ -238,8 +431,23 @@ export default function AdminPage() {
 
   async function handleSignIn(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!AUTH_URL || !AUTH_KEY) return;
+    setNotice(null);
+    setAuthBusy(true);
     try {
+      // 1. Always support the configured single-admin ID login for local/static management
+      if (!IS_CONFIGURED || !email.includes('@')) {
+        const res = await verifySingleAdminLogin(email, password);
+        if (!res.ok) {
+          setNotice(res.error);
+          return;
+        }
+        setSignedIn(true);
+        setPassword('');
+        return;
+      }
+
+      // 2. Production Supabase Auth (email + password mapped to admin/faculty profile)
+      if (!AUTH_URL || !AUTH_KEY) return;
       const client = createClient(AUTH_URL, AUTH_KEY);
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error || !data.user) {
@@ -253,61 +461,117 @@ export default function AdminPage() {
         .single();
       if (!profile || !['admin', 'faculty'].includes(profile.role)) {
         await client.auth.signOut();
-        setNotice('This account does not have admin or faculty access.');
+        setNotice('This account does not have admin access.');
         return;
       }
       setSignedIn(true);
-      setNotice(null);
+      setPassword('');
     } catch {
-      setNotice('Could not reach sign-in. Check Supabase configuration.');
+      setNotice('Could not verify credentials. Please try again.');
+    } finally {
+      setAuthBusy(false);
     }
+  }
+
+  async function handleSignOut() {
+    clearAdminSession();
+    if (IS_CONFIGURED && AUTH_URL && AUTH_KEY) {
+      try {
+        const client = createClient(AUTH_URL, AUTH_KEY);
+        await client.auth.signOut();
+      } catch {
+        // ignore network error on sign-out
+      }
+    }
+    setSignedIn(false);
+    setEmail('');
+    setPassword('');
+    setNotice(null);
   }
 
   if (!signedIn) {
     return (
-      <div className="graph-paper min-h-[calc(100svh-80px)] bg-cream text-espresso">
-        <div className="spread flex justify-center py-14 lg:py-20">
-          <div className="w-full max-w-lg rounded-[32px] border border-rule bg-cream p-7 sm:p-10">
-            <span className="stamp-tentative">Protected access</span>
-            <h1 className="mt-4 font-display text-[36px] leading-[1.06] tracking-[-0.03em]">
-              Faculty and admin sign in
+      <div className="graph-paper min-h-svh bg-cream text-espresso">
+        <div className="spread flex justify-center pb-16 pt-[118px] sm:pt-[136px] lg:pb-24">
+          <div className="w-full max-w-lg rounded-[32px] border border-rule bg-cream p-7 shadow-[0_24px_60px_rgba(31,11,8,0.12)] sm:p-10">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3.5 py-1.5 font-mono-label text-[12px] text-mustard">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Single admin access</span>
+              </span>
+              <Link
+                to="/member"
+                className="font-mono-label text-[12px] text-ink-2 underline underline-offset-4 hover:text-espresso"
+              >
+                Member login →
+              </Link>
+            </div>
+            <h1 className="mt-5 font-poster text-[clamp(2.6rem,5vw,3.6rem)] font-black uppercase leading-[0.9] tracking-[-0.015em] text-espresso">
+              Admin sign in
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
-              Sign in with an admin or faculty account to edit site content.
+              {IS_CONFIGURED
+                ? 'Sign in with your single admin ID or configured Supabase admin email.'
+                : 'Enter the single TCET-EWT admin user ID and password to manage member hours, events, team profiles, and site content.'}
             </p>
             <form onSubmit={handleSignIn} className="mt-6 space-y-5">
-              <Field label="Email">
+              <Field label={IS_CONFIGURED ? 'Admin user ID or email' : 'Admin user ID'}>
                 <input
                   id="admin-email"
-                  type="email"
-                  autoComplete="email"
+                  type="text"
+                  autoComplete="username"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="register-input"
-                  placeholder="faculty@tcetmumbai.in"
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setNotice(null);
+                  }}
+                  className="register-input font-mono text-[14.5px]"
+                  placeholder={IS_CONFIGURED ? 'Admin ID or email' : 'Enter admin user ID'}
                 />
               </Field>
               <Field label="Password">
-                <input
-                  id="admin-password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="register-input"
-                />
+                <div className="relative">
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setNotice(null);
+                    }}
+                    className="register-input !pr-12 font-mono text-[14.5px]"
+                    placeholder="Enter admin password"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-ink-2 hover:bg-oat hover:text-espresso"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
               </Field>
-              <button type="submit" className="btn-arch-dark w-full">
-                Sign in to editor
+              <button
+                type="submit"
+                disabled={authBusy}
+                className="btn-arch-dark w-full disabled:opacity-60"
+              >
+                {authBusy ? 'Checking…' : 'Sign in to admin panel'}
               </button>
             </form>
             {notice && (
-              <p role="status" className="mt-4 text-[13px] text-stamp-ink">
+              <p role="alert" className="mt-4 rounded-[12px] bg-coral/25 px-4 py-2.5 text-[13.5px] font-medium text-espresso">
                 {notice}
               </p>
             )}
+            <p className="mt-5 flex items-center gap-1.5 font-mono-label text-[11.5px] text-ink-2">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Session clears automatically when you close this tab.</span>
+            </p>
           </div>
         </div>
       </div>
@@ -318,66 +582,187 @@ export default function AdminPage() {
 
   return (
     <div className="w-full bg-cream text-espresso">
-      <section className="bg-espresso py-12 text-cream lg:py-16">
+      <section className="bg-espresso pb-12 pt-[104px] text-cream sm:pt-[118px] lg:pb-16">
         <div className="spread flex flex-wrap items-end justify-between gap-6">
           <div>
             <span className="inline-flex rounded-full bg-mustard px-4 py-1.5 font-mono-label text-[13px] font-medium text-espresso">
-              {hasDraft ? 'Local edits active' : 'Published snapshot'}
+              {hasCmsDraft ? 'Unpublished CMS draft' : hasDraft ? 'Local snapshot draft' : 'Admin workspace · Live'}
             </span>
-            <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,3.8rem)] uppercase leading-[0.96] tracking-[-0.03em]">
-              Site editor
+            <h1 className="mt-4 font-poster text-[clamp(3.1rem,6.6vw,5.2rem)] font-black uppercase leading-[0.88] tracking-[-0.015em]">
+              Admin panel
             </h1>
             <p className="mt-4 max-w-[62ch] text-[15px] leading-relaxed text-cream/80">
-              Edit text, swap photos, add events or magazine issues. Every change previews live on
-              this device; download <code className="text-mustard">snapshot.json</code> and replace{' '}
-              <code className="text-mustard">public/data/snapshot.json</code> to publish it for everyone.
+              Allot verified member hours &amp; AICTE points (synced live to <code className="text-mustard">/member</code>), or edit site text, events, and Epiphany issues.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={handleDownload} className="btn-arch">
-              Download snapshot.json ↓
-            </button>
+            {hasCmsDraft && (
+              <button
+                type="button"
+                disabled={publishingCms}
+                onClick={handleQuickPublish}
+                className="btn-arch !bg-coral !text-espresso hover:!bg-coral-hover disabled:opacity-60"
+              >
+                {publishingCms ? 'Publishing…' : 'Publish draft live'}
+              </button>
+            )}
             <Link
               to="/"
               className="inline-flex min-h-[52px] items-center rounded-[10px_10px_26px_26px] bg-oat px-6 text-[15px] font-medium text-espresso hover:bg-cream"
             >
               Preview site →
             </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[52px] items-center gap-2 rounded-[10px_10px_26px_26px] border border-cream/25 px-5 text-[14px] font-medium text-cream hover:bg-cream/10"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
           </div>
+        </div>
+
+        {/* Live readiness status strip */}
+        <div className="spread mt-8 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          <button
+            type="button"
+            onClick={() => setTab('Publish & media')}
+            className="rounded-[16px] bg-cream/10 px-4 py-3 text-left transition-colors hover:bg-cream/15"
+          >
+            <span className="block font-mono-label text-[11px] uppercase text-cream/65">Sync mode</span>
+            <span className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-cream">
+              <span className={cn('h-2 w-2 rounded-full', isSupabaseConfigured ? 'bg-sage-chip' : 'bg-mustard')} aria-hidden="true" />
+              {isSupabaseConfigured ? 'Supabase live DB' : 'Local / static mode'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('Publish & media')}
+            className="rounded-[16px] bg-cream/10 px-4 py-3 text-left transition-colors hover:bg-cream/15"
+          >
+            <span className="block font-mono-label text-[11px] uppercase text-cream/65">Site content</span>
+            <span className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-cream">
+              <span className={cn('h-2 w-2 rounded-full', hasCmsDraft ? 'bg-coral' : 'bg-sage-chip')} aria-hidden="true" />
+              {hasCmsDraft ? 'Draft pending publish' : 'All changes live'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('Members & hours')}
+            className="rounded-[16px] bg-cream/10 px-4 py-3 text-left transition-colors hover:bg-cream/15"
+          >
+            <span className="block font-mono-label text-[11px] uppercase text-cream/65">Members</span>
+            <span className="mt-1 block text-[14px] font-semibold text-cream tabular-nums">{memberCount} roster accounts</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('Members & hours')}
+            className="rounded-[16px] bg-cream/10 px-4 py-3 text-left transition-colors hover:bg-cream/15"
+          >
+            <span className="block font-mono-label text-[11px] uppercase text-cream/65">Correction inbox</span>
+            <span className={cn('mt-1 block text-[14px] font-semibold tabular-nums', pendingCorrections > 0 ? 'text-mustard' : 'text-cream')}>
+              {pendingCorrections > 0 ? `${pendingCorrections} pending review` : 'All caught up'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('Upcoming events')}
+            className="rounded-[16px] bg-cream/10 px-4 py-3 text-left transition-colors hover:bg-cream/15"
+          >
+            <span className="block font-mono-label text-[11px] uppercase text-cream/65">Upcoming drives</span>
+            <span className="mt-1 block text-[14px] font-semibold text-cream tabular-nums">{cms.upcomingEvents.length} scheduled</span>
+          </button>
         </div>
       </section>
 
-      <section className="w-full py-10 lg:py-14">
+      <section className="w-full py-10 pb-28 lg:py-14 lg:pb-28">
         <div className="spread">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Editor sections">
-              {TABS.map((item) => (
+          <div className="space-y-3 rounded-[24px] bg-oat/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Primary CMS sections">
+                <span className="mr-1 font-mono-label text-[11px] uppercase tracking-[0.06em] text-ink-2">
+                  Live site &amp; hours
+                </span>
+                {PRIMARY_TABS.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    onClick={() => setTab(id)}
+                    className={cn(
+                      'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 font-mono-label text-[12.5px] transition-colors',
+                      tab === id
+                        ? 'bg-espresso text-cream'
+                        : 'bg-cream text-espresso hover:bg-coral/25',
+                    )}
+                  >
+                    <span>{label}</span>
+                    {id === 'Members & hours' && pendingCorrections > 0 && (
+                      <span className="rounded-full bg-coral px-1.5 py-0.5 text-[10.5px] font-bold leading-none text-espresso">
+                        {pendingCorrections}
+                      </span>
+                    )}
+                    {id === 'Publish & media' && hasCmsDraft && (
+                      <span className="h-2 w-2 rounded-full bg-mustard" aria-label="Unpublished draft" />
+                    )}
+                  </button>
+                ))}
+              </div>
+              {hasDraft && (
                 <button
-                  key={item}
+                  type="button"
+                  onClick={handleReset}
+                  className="btn-press min-h-[38px] rounded-full border border-espresso/25 px-4 font-mono-label text-[12px] text-espresso hover:bg-coral/20"
+                >
+                  Discard snapshot edits
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-3" role="tablist" aria-label="Legacy snapshot archive sections">
+              <span className="mr-1 font-mono-label text-[11px] uppercase tracking-[0.06em] text-ink-2">
+                Magazines &amp; snapshot
+              </span>
+              {ARCHIVE_TABS.map(({ id, label }) => (
+                <button
+                  key={id}
                   type="button"
                   role="tab"
-                  aria-selected={tab === item}
-                  onClick={() => setTab(item)}
+                  aria-selected={tab === id}
+                  onClick={() => setTab(id)}
                   className={cn(
-                    'min-h-[42px] rounded-full px-5 font-mono-label text-[13px] transition-colors',
-                    tab === item
+                    'min-h-[34px] rounded-full px-3.5 font-mono-label text-[11.5px] transition-colors',
+                    tab === id
                       ? 'bg-espresso text-cream'
-                      : 'bg-oat text-espresso hover:bg-coral/30',
+                      : 'bg-cream/80 text-ink-2 hover:bg-cream hover:text-espresso',
                   )}
                 >
-                  {item}
+                  {label}
                 </button>
               ))}
-            </div>
-            {hasDraft && (
+              {isSupabaseConfigured && (
+                <button
+                  type="button"
+                  onClick={handlePublishSnapshotLive}
+                  className="ml-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-espresso px-3.5 font-mono-label text-[11.5px] text-cream hover:bg-espresso/90"
+                >
+                  <CloudUpload className="h-3 w-3" aria-hidden="true" />
+                  <span>Publish snapshot live</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={handleReset}
-                className="btn-press min-h-[42px] rounded-full border border-espresso/25 px-4 font-mono-label text-[13px] text-espresso hover:bg-coral/20"
+                onClick={handleDownload}
+                className={cn(
+                  'inline-flex min-h-[34px] items-center rounded-full border border-rule bg-cream px-3.5 font-mono-label text-[11.5px] text-espresso hover:bg-mustard/30',
+                  !isSupabaseConfigured && 'ml-auto'
+                )}
               >
-                Discard local edits
+                Download snapshot.json ↓
               </button>
-            )}
+            </div>
           </div>
 
           {notice && (
@@ -387,6 +772,23 @@ export default function AdminPage() {
           )}
 
           <div className="mt-7 space-y-6">
+            {tab === 'Members & hours' && <AdminHoursPanel />}
+            {tab === 'Completed events' && <CompletedEventsCmsPanel cms={cms} onChange={commitCms} />}
+            {tab === 'Upcoming events' && <UpcomingEventsCmsPanel cms={cms} onChange={commitCms} />}
+            {tab === 'Team page' && <TeamCmsPanel cms={cms} onChange={commitCms} />}
+            {tab === 'Pages & copy' && <PagesCmsPanel cms={cms} onChange={commitCms} />}
+            {tab === 'Publish & media' && (
+              <MediaAndPublishPanel
+                cms={cms}
+                onChange={commitCms}
+                hasDraft={hasCmsDraft}
+                revisions={cmsRevisions}
+                onPublish={publishCms}
+                onDiscard={discardCms}
+                onRollback={rollbackCms}
+              />
+            )}
+
             {tab === 'Site & images' && (
               <>
                 <Card title="Site identity" subtitle="Shown in the header, footer, and home page.">
@@ -676,7 +1078,22 @@ export default function AdminPage() {
 
             {tab === 'Magazines' && (
               <>
-                <Card title="Current issue" subtitle="Hero, flipbook, and download on /epiphany.">
+                <Card
+                  title="Current issue"
+                  subtitle="Hero, flipbook, and download on /epiphany. Upload a PDF to ewt-media to publish without a git commit."
+                  action={
+                    isSupabaseConfigured ? (
+                      <button
+                        type="button"
+                        onClick={handlePublishSnapshotLive}
+                        className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-espresso px-4 font-mono-label text-[12px] text-cream"
+                      >
+                        <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Publish magazine edits live</span>
+                      </button>
+                    ) : undefined
+                  }
+                >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Volume">
                       <input
@@ -717,7 +1134,7 @@ export default function AdminPage() {
                         }
                       />
                     </Field>
-                    <Field label="PDF filename in public/">
+                    <Field label="PDF filename or URL" hint="Upload below or paste /filename.pdf or https://...">
                       <input
                         className="register-input"
                         value={draft.epiphany.pdfFilename}
@@ -744,7 +1161,8 @@ export default function AdminPage() {
                       />
                     </Field>
                   </div>
-                  <div className="mt-4">
+                  <div className="mt-4 space-y-4">
+                    <PdfUploadButton onUploaded={(url, sizeMB) => void handleCurrentPdfUploaded(url, sizeMB)} />
                     <ImageField
                       label="Cover image"
                       value={draft.epiphany.coverImage}
@@ -887,7 +1305,7 @@ export default function AdminPage() {
                                   }
                                 />
                               </Field>
-                              <Field label="PDF URL (local path or external link)">
+                              <Field label="PDF URL (local path or external link)" hint={!item.readerPages ? 'Issues without page renders appear as an external download link.' : undefined}>
                                 <input
                                   className="register-input"
                                   value={item.sourceUrl}
@@ -895,6 +1313,9 @@ export default function AdminPage() {
                                     patchArchive(idx, { sourceUrl: e.target.value })
                                   }
                                 />
+                                <div className="mt-2">
+                                  <PdfUploadButton onUploaded={(url, sizeMB) => void handleArchivePdfUploaded(idx, url, sizeMB)} />
+                                </div>
                               </Field>
                               <Field
                                 label="Flipbook page path template"
@@ -1157,6 +1578,43 @@ export default function AdminPage() {
           </div>
         </div>
       </section>
+
+      {/* Sticky floating Publish Bar — visible from any tab whenever CMS changes are drafted */}
+      {hasCmsDraft && (
+        <div
+          role="region"
+          aria-label="Unpublished draft actions"
+          className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+        >
+          <div className="flex flex-wrap items-center gap-3 rounded-full border border-cream/15 bg-espresso px-5 py-2.5 text-cream shadow-[0_18px_40px_rgba(31,11,8,0.32)]">
+            <span className="flex items-center gap-2 font-mono-label text-[12px]">
+              <span className="h-2.5 w-2.5 rounded-full bg-mustard" aria-hidden="true" />
+              <span>Unpublished CMS draft</span>
+            </span>
+            <button
+              type="button"
+              disabled={publishingCms}
+              onClick={() => {
+                discardCms();
+                setNotice('Draft discarded. Editor now matches the live published site.');
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-cream/25 px-3.5 font-mono-label text-[12px] text-cream hover:bg-cream/10"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Discard</span>
+            </button>
+            <button
+              type="button"
+              disabled={publishingCms}
+              onClick={handleQuickPublish}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-coral px-4 font-mono-label text-[12px] font-semibold text-espresso hover:bg-coral-hover disabled:opacity-60"
+            >
+              <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{publishingCms ? 'Publishing…' : 'Publish live'}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

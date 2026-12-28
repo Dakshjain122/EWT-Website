@@ -23,9 +23,10 @@ function paintFilmFrame(
   if (!ctx) return;
   const W = canvas.width;
   const H = canvas.height;
+  const s = W / 512;
   const barH = Math.round(H * 0.14);
   const imgH = H - barH;
-  const border = 6;
+  const border = Math.max(3, Math.round(6 * s));
 
   ctx.fillStyle = '#14110F';
   ctx.fillRect(0, 0, W, H);
@@ -56,25 +57,25 @@ function paintFilmFrame(
 
   // Sprocket holes across left strip
   const holeCount = 5;
-  const holeW = 28;
+  const holeW = Math.round(28 * s);
   const holeH = Math.round(barH * 0.28);
   const holeY = imgH + Math.round((barH - holeH) * 0.5);
   ctx.fillStyle = 'rgba(245, 239, 226, 0.8)';
   for (let i = 0; i < holeCount; i += 1) {
-    ctx.fillRect(16 + i * 38, holeY, holeW, holeH);
+    ctx.fillRect(Math.round((16 + i * 38) * s), holeY, holeW, holeH);
   }
 
   // Accent vertical playhead marker cutting through the sprocket bar
-  const phX = 36 + (playheadIdx % 5) * 38;
+  const phX = Math.round((36 + (playheadIdx % 5) * 38) * s);
   ctx.fillStyle = accent;
-  ctx.fillRect(phX, imgH, 5, barH);
+  ctx.fillRect(phX, imgH, Math.max(2, Math.round(5 * s)), barH);
 
   // Stamp real event label + date tag at bottom right
   ctx.fillStyle = 'rgba(245, 239, 226, 0.94)';
-  ctx.font = '600 17px "Chivo Mono", monospace';
+  ctx.font = `600 ${Math.max(10, Math.round(17 * s))}px "Chivo Mono", monospace`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`${label} · ${dateTag}`, W - 16, imgH + barH * 0.52);
+  ctx.fillText(`${label} · ${dateTag}`, W - Math.round(16 * s), imgH + barH * 0.52);
 
   // Crisp cream hairline border around the entire 3D plate
   ctx.strokeStyle = 'rgba(245, 239, 226, 0.92)';
@@ -128,19 +129,19 @@ export function EwtMemoryTunnel({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isSmall = window.innerWidth < 768;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
-        powerPreference: 'high-performance',
+        antialias: !isSmall,
+        powerPreference: isSmall ? 'default' : 'high-performance',
       });
     } catch {
       return;
     }
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isSmall = window.innerWidth < 768;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 280);
@@ -169,11 +170,13 @@ export function EwtMemoryTunnel({
       ? TUNNEL_SLIDES.filter((_, idx) => idx % 2 === 0)
       : TUNNEL_SLIDES;
 
-    const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const maxAniso = isSmall ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const texW = isSmall ? 256 : 512;
+    const texH = isSmall ? 156 : 312;
     const textureEntries = slides.map((slide, idx) => {
       const texCanvas = document.createElement('canvas');
-      texCanvas.width = 512;
-      texCanvas.height = 312;
+      texCanvas.width = texW;
+      texCanvas.height = texH;
 
       paintFilmFrame(texCanvas, null, slide.label, slide.dateTag, accentRef.current, idx);
 
@@ -184,8 +187,15 @@ export function EwtMemoryTunnel({
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        paintFilmFrame(texCanvas, img, slide.label, slide.dateTag, accentRef.current, idx);
-        texture.needsUpdate = true;
+        const upload = () => {
+          paintFilmFrame(texCanvas, img, slide.label, slide.dateTag, accentRef.current, idx);
+          texture.needsUpdate = true;
+        };
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => requestAnimationFrame(upload)).catch(() => requestAnimationFrame(upload));
+        } else {
+          requestAnimationFrame(upload);
+        }
       };
       img.src = slide.src;
 
@@ -277,8 +287,8 @@ export function EwtMemoryTunnel({
       }
     };
 
-    // 1,100 ambient cream dust specks along the full curve (Halo depth cue)
-    const speckCount = isSmall ? 540 : 1100;
+    // Ambient cream dust specks along the full curve (lighter on phones)
+    const speckCount = isSmall ? 260 : 1100;
     const speckPos = new Float32Array(speckCount * 3);
     for (let j = 0; j < speckCount; j += 1) {
       const p = curve.getPoint(seeded(j * 11 + 5));
@@ -297,7 +307,7 @@ export function EwtMemoryTunnel({
     scene.add(new THREE.Points(speckGeo, speckMat));
 
     // Accent dust layer syncing to the current chapter's highlight color
-    const accentCount = isSmall ? 150 : 300;
+    const accentCount = isSmall ? 70 : 300;
     const accentPos = new Float32Array(accentCount * 3);
     for (let j = 0; j < accentCount; j += 1) {
       const p = curve.getPoint(seeded(j * 13 + 9));
@@ -325,17 +335,24 @@ export function EwtMemoryTunnel({
       vw = window.innerWidth;
       vh = window.innerHeight;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(isSmall ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.setSize(vw, vh, false);
       camera.aspect = vw / Math.max(1, vh);
       camera.updateProjectionMatrix();
       syncFramesToSections();
+      lastActivityAt = performance.now();
     };
+    let lastActivityAt = performance.now();
+    let roRaf = 0;
     measure();
 
     const ro = new ResizeObserver(() => {
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      syncFramesToSections();
+      if (roRaf) return;
+      roRaf = requestAnimationFrame(() => {
+        roRaf = 0;
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        syncFramesToSections();
+      });
     });
     ro.observe(document.documentElement);
 
@@ -347,20 +364,44 @@ export function EwtMemoryTunnel({
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX / Math.max(1, vw) - 0.5;
       my = e.clientY / Math.max(1, vh) - 0.5;
+      lastActivityAt = performance.now();
+    };
+
+    const onScrollMark = () => {
+      lastActivityAt = performance.now();
     };
 
     let smoothProgress = clamp(window.scrollY / maxScroll, 0, 1);
     let lastScrollY = window.scrollY;
     let vel = 0;
     let lastTime = performance.now();
+    let lastIdleRender = 0;
     let rafId = 0;
+    let lastBgHex = bgColorRef.current;
+    let lastAccentHex = accentRef.current;
+    let bgDirty = false;
+    let accentDirty = false;
 
     const renderFrame = (now: number) => {
+      if (!prefersReduced) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      const idleMs = now - lastActivityAt;
+      const isSettled = idleMs > 1200 && Math.abs(vel) < 1 && !bgDirty && !accentDirty;
+      if (!prefersReduced && isSettled && now - lastIdleRender < 50) {
+        return;
+      }
+      lastIdleRender = now;
+
       const dt = clamp((now - lastTime) / 1000, 0.001, 0.05);
       lastTime = now;
       const t = now * 0.001;
 
       const y = window.scrollY;
+      if (Math.abs(y - lastScrollY) > 0.25) {
+        lastActivityAt = now;
+      }
       const easeScroll = prefersReduced ? 1 : 1 - Math.exp(-dt * 3.4);
       const rawVel = (y - lastScrollY) / dt;
       lastScrollY = y;
@@ -373,14 +414,42 @@ export function EwtMemoryTunnel({
       sx += (mx - sx) * easePointer;
       sy += (my - sy) * easePointer;
 
-      targetBg.set(bgColorRef.current);
-      activeBg.lerp(targetBg, 1 - Math.exp(-dt * 3.2));
-      fog.color.copy(activeBg);
-      renderer.setClearColor(activeBg, 1);
+      if (bgColorRef.current !== lastBgHex) {
+        lastBgHex = bgColorRef.current;
+        targetBg.set(lastBgHex);
+        bgDirty = true;
+      }
+      if (bgDirty) {
+        activeBg.lerp(targetBg, 1 - Math.exp(-dt * 3.2));
+        fog.color.copy(activeBg);
+        renderer.setClearColor(activeBg, 1);
+        if (
+          Math.abs(activeBg.r - targetBg.r) < 0.004 &&
+          Math.abs(activeBg.g - targetBg.g) < 0.004 &&
+          Math.abs(activeBg.b - targetBg.b) < 0.004
+        ) {
+          activeBg.copy(targetBg);
+          bgDirty = false;
+        }
+      }
 
-      targetAccentColor.set(accentRef.current);
-      accentDustColor.lerp(targetAccentColor, 1 - Math.exp(-dt * 3.2));
-      accentMat.color.copy(accentDustColor);
+      if (accentRef.current !== lastAccentHex) {
+        lastAccentHex = accentRef.current;
+        targetAccentColor.set(lastAccentHex);
+        accentDirty = true;
+      }
+      if (accentDirty) {
+        accentDustColor.lerp(targetAccentColor, 1 - Math.exp(-dt * 3.2));
+        accentMat.color.copy(accentDustColor);
+        if (
+          Math.abs(accentDustColor.r - targetAccentColor.r) < 0.004 &&
+          Math.abs(accentDustColor.g - targetAccentColor.g) < 0.004 &&
+          Math.abs(accentDustColor.b - targetAccentColor.b) < 0.004
+        ) {
+          accentDustColor.copy(targetAccentColor);
+          accentDirty = false;
+        }
+      }
 
       const u = clamp(smoothProgress, 0, 1) * 0.92;
       const camPos = curve.getPoint(u);
@@ -395,7 +464,7 @@ export function EwtMemoryTunnel({
       if (!prefersReduced) {
         camera.rotateZ(clamp(-vel * 0.00008, -0.13, 0.13));
         const nextFov = 55 + clamp(Math.abs(vel) * 0.0055, 0, 16);
-        if (Math.abs(camera.fov - nextFov) > 0.05) {
+        if (Math.abs(camera.fov - nextFov) > 0.15) {
           camera.fov = nextFov;
           camera.updateProjectionMatrix();
         }
@@ -407,30 +476,31 @@ export function EwtMemoryTunnel({
       }
 
       renderer.render(scene, camera);
-
-      if (!prefersReduced) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
     };
 
     const onVisibility = () => {
       if (document.hidden) {
         cancelAnimationFrame(rafId);
-      } else if (!prefersReduced) {
+        rafId = 0;
+      } else if (!prefersReduced && !rafId) {
         lastTime = performance.now();
+        lastActivityAt = lastTime;
         rafId = requestAnimationFrame(renderFrame);
       }
     };
 
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('scroll', onScrollMark, { passive: true });
     window.addEventListener('pointermove', onPointer, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     rafId = requestAnimationFrame(renderFrame);
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (roRaf) cancelAnimationFrame(roRaf);
       ro.disconnect();
       window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', onScrollMark);
       window.removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', onVisibility);
       geometry.dispose();

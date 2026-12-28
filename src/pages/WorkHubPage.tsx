@@ -26,32 +26,47 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useSiteContent } from '@/lib/cms-store';
 import { YEAR_JOURNEY_CHAPTERS } from '@/data/yearJourney';
-import type { EventItem, LocalRsvp } from '@/types/snapshot';
+import type { EventItem, LocalRsvp, TentativeCalendarRow } from '@/types/snapshot';
 import { cn, downloadIcsFile } from '@/lib/utils';
 
 const KiboCalendarView = lazy(async () => {
   const mod = await import('@/components/kibo-ui/calendar');
-  function EmbeddedCalendar({ events }: { events: EventItem[] }) {
-    const features = useMemo(
-      () =>
-        events
-          .filter((e) => e.isoDate)
-          .map((e) => ({
-            id: e.id,
-            name: e.title,
-            startAt: new Date(`${e.isoDate}T09:00:00`),
-            endAt: new Date(`${e.isoDate}T12:00:00`),
-            status: { id: 'dated', name: 'Dated', color: '#F25C1F' },
-          })),
-      [events],
-    );
+  function EmbeddedCalendar({
+    events,
+    tentative,
+  }: {
+    events: EventItem[];
+    tentative: TentativeCalendarRow[];
+  }) {
+    const features = useMemo(() => {
+      const completed = events
+        .filter((e) => e.isoDate)
+        .map((e) => ({
+          id: e.id,
+          name: e.title,
+          startAt: new Date(`${e.isoDate}T09:00:00`),
+          endAt: new Date(`${e.isoDate}T12:00:00`),
+          status: { id: 'completed', name: 'Odd-Sem Completed', color: '#F25C1F' },
+        }));
+      const upcoming = tentative
+        .filter((r) => r.isoDate)
+        .map((r, idx) => ({
+          id: `even-${idx}-${r.title}`,
+          name: r.title,
+          startAt: new Date(`${r.isoDate}T09:00:00`),
+          endAt: new Date(`${r.endIsoDate ?? r.isoDate}T17:00:00`),
+          status: { id: 'even-tentative', name: 'Even-Sem Tentative', color: '#FFB300' },
+        }));
+      return [...upcoming, ...completed];
+    }, [events, tentative]);
 
     return (
       <mod.CalendarProvider
         locale="en-IN"
-        defaultMonth={6}
-        defaultYear={2026}
+        defaultMonth={0}
+        defaultYear={2027}
         className="rounded-[22px] border border-[#F5EFE2]/20 bg-[#F7EFE2] p-5 text-[#1F0B08]"
       >
         <mod.CalendarDate>
@@ -61,6 +76,16 @@ const KiboCalendarView = lazy(async () => {
           </mod.CalendarDatePicker>
           <mod.CalendarDatePagination />
         </mod.CalendarDate>
+        <div className="mt-3 flex flex-wrap gap-4 font-mono-label text-[11.5px] text-[#5c4a3d]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FFB300]" aria-hidden="true" />
+            Even-Sem 2026-27 (Tentative)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F25C1F]" aria-hidden="true" />
+            Odd-Sem 2026 (Completed)
+          </span>
+        </div>
         <mod.CalendarHeader className="mt-2 font-mono-label text-[13px]" />
         <mod.CalendarBody features={features}>
           {({ feature }) => <mod.CalendarItem feature={feature} key={feature.id} />}
@@ -70,20 +95,6 @@ const KiboCalendarView = lazy(async () => {
   }
   return { default: EmbeddedCalendar };
 });
-
-const HERO_SLIDES: HeroCarouselItem[] = YEAR_JOURNEY_CHAPTERS.slice(0, 11).map((ch) => ({
-  id: ch.id,
-  title: ch.title.includes(' ')
-    ? `${ch.title.split(' ').slice(0, Math.ceil(ch.title.split(' ').length / 2)).join(' ')}\n${ch.title.split(' ').slice(Math.ceil(ch.title.split(' ').length / 2)).join(' ')}`
-    : ch.title,
-  image: ch.photos[0]?.src ?? '/images/hero-editorial.webp',
-  alt: ch.photos[0]?.alt ?? ch.title,
-  credit: `CH. ${ch.num} · ${ch.partner.toUpperCase()}`,
-  meta: [ch.date.toUpperCase(), ch.month, 'MUMBAI'],
-  href: ch.route,
-  ctaLabel: ch.ctaLabel ?? 'Read chapter',
-  accent: ch.accent,
-}));
 
 const RIBBON_TOP = [
   'Karnival',
@@ -154,7 +165,7 @@ const SATURDAY_NOTES = [
 const FAQ_ITEMS = [
   {
     q: 'Do I have to attend every single Saturday?',
-    a: 'No. We publish the odd-semester calendar early and confirm weekend slots beforehand so you can sign up around exams and labs.',
+    a: 'No. We publish the even-semester calendar early and confirm weekend slots beforehand so you can sign up around exams and labs.',
   },
   {
     q: 'How do RSVPs on the calendar work?',
@@ -229,10 +240,32 @@ function KineticLine({
 
 export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
+  const journeyChapters = cms.journeyChapters;
+  const whCopy = cms.pages.workHub;
+  const heroSlides: HeroCarouselItem[] = useMemo(
+    () =>
+      journeyChapters.slice(0, 11).map((ch) => ({
+        id: ch.id,
+        title: ch.title.includes(' ')
+          ? `${ch.title.split(' ').slice(0, Math.ceil(ch.title.split(' ').length / 2)).join(' ')}\n${ch.title.split(' ').slice(Math.ceil(ch.title.split(' ').length / 2)).join(' ')}`
+          : ch.title,
+        image: ch.photos[0]?.src ?? '/images/hero-editorial.webp',
+        alt: ch.photos[0]?.alt ?? ch.title,
+        credit: `CH. ${ch.num} · ${ch.partner.toUpperCase()}`,
+        meta: [ch.date.toUpperCase(), ch.month, 'MUMBAI'],
+        href: ch.route,
+        ctaLabel: ch.ctaLabel ?? 'Read chapter',
+        accent: ch.accent,
+      })),
+    [journeyChapters],
+  );
+  const ribbonTop = whCopy.ribbonTop.length > 0 ? whCopy.ribbonTop : RIBBON_TOP;
+  const ribbonBottom = whCopy.ribbonBottom.length > 0 ? whCopy.ribbonBottom : RIBBON_BOTTOM;
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = Boolean(useReducedMotion());
 
-  const [activeChapterId, setActiveChapterId] = useState<string>(YEAR_JOURNEY_CHAPTERS[0].id);
+  const [activeChapterId, setActiveChapterId] = useState<string>(journeyChapters[0]?.id ?? YEAR_JOURNEY_CHAPTERS[0].id);
   const [navStage, setNavStage] = useState<string>('PROLOGUE');
   const [activeProgIdx, setActiveProgIdx] = useState(0);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
@@ -246,8 +279,8 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
   const [rsvpDone, setRsvpDone] = useState(false);
 
   const activeChapter = useMemo(
-    () => YEAR_JOURNEY_CHAPTERS.find((c) => c.id === activeChapterId) ?? YEAR_JOURNEY_CHAPTERS[0],
-    [activeChapterId],
+    () => journeyChapters.find((c) => c.id === activeChapterId) ?? journeyChapters[0] ?? YEAR_JOURNEY_CHAPTERS[0],
+    [journeyChapters, activeChapterId],
   );
 
   const { scrollY, scrollYProgress } = useScroll();
@@ -269,9 +302,9 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
 
   const handleChapterActive = useCallback((id: string) => {
     setActiveChapterId(id);
-    const ch = YEAR_JOURNEY_CHAPTERS.find((c) => c.id === id);
+    const ch = journeyChapters.find((c) => c.id === id);
     if (ch) setNavStage(ch.month === 'BEYOND' ? 'OCT' : ch.month);
-  }, []);
+  }, [journeyChapters]);
 
   // Track prologue and calendar sections so the bottom month pill always matches the viewport
   useEffect(() => {
@@ -416,7 +449,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
         <section
           id="prologue"
           aria-labelledby="journey-hero-title"
-          className="relative flex min-h-svh flex-col justify-between pb-28 pt-[104px] sm:pb-24 sm:pt-[128px] lg:pt-[142px]"
+          className="relative flex min-h-svh flex-col justify-between pb-14 pt-[104px] sm:pb-24 sm:pt-[128px] lg:pt-[142px]"
         >
           <motion.div
             style={{ y: heroParallaxY, opacity: heroOpacity }}
@@ -440,21 +473,21 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
               style={{ perspective: '1000px' }}
             >
               <ScrollBlurLine>
-                <KineticLine text="One year." delayBase={0.04} />
+                <KineticLine text={whCopy.prologueLine1} delayBase={0.04} />
               </ScrollBlurLine>
               <ScrollBlurLine>
-                <KineticLine text="Every drive." delayBase={0.22} />
+                <KineticLine text={whCopy.prologueLine2} delayBase={0.22} />
               </ScrollBlurLine>
               <ScrollBlurLine>
-                <span className="block font-album text-[clamp(2.65rem,8.4vw,7.8rem)] font-medium italic normal-case leading-[0.95] tracking-[-0.025em] text-[#FF5A2A]">
-                  In motion.
+                <span className="block font-serif-editorial text-[clamp(2.65rem,8.4vw,7.8rem)] font-medium italic normal-case leading-[0.95] tracking-[-0.025em] text-[#FF5A2A]">
+                  {whCopy.prologueAccent}
                 </span>
               </ScrollBlurLine>
             </h1>
 
             <div className="mt-10 flex flex-col justify-between gap-6 border-t border-[#F5EFE2]/20 pt-7 lg:flex-row lg:items-end">
               <p className="max-w-[52ch] rounded-[16px] border border-[#F5EFE2]/14 bg-[#0C0A09]/76 px-5 py-3.5 text-[16.5px] leading-[1.6] text-[#F5EFE2]/92 sm:text-[18px]">
-                Scroll through TCET-EWT’s entire year like a film reel. Real classroom visits, lobby craft stalls, street plays, live MP4 loops, and Mumbai University’s evening at the Gateway of India.
+                {whCopy.prologueSub}
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -493,7 +526,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
             className="-mx-6 -rotate-[2deg] border-y border-[#F5EFE2]/18 bg-[#FF5A2A] py-3.5 text-[#141210] shadow-[0_12px_32px_rgba(0,0,0,0.3)] sm:py-4"
           >
             <div className="journey-marquee-track-left flex w-max items-center gap-10 whitespace-nowrap font-kf text-[clamp(1.1rem,2.4vw,1.9rem)] uppercase tracking-[-0.02em]">
-              {[...RIBBON_TOP, ...RIBBON_TOP, ...RIBBON_TOP, ...RIBBON_TOP].map((item, i) => (
+              {[...ribbonTop, ...ribbonTop, ...ribbonTop, ...ribbonTop].map((item, i) => (
                 <span key={`top-${i}`} className="inline-flex items-center gap-10">
                   <span>{item}</span>
                   <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#141210]" />
@@ -507,7 +540,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
             className="-mx-6 mt-3 rotate-[1.4deg] border-y border-[#F5EFE2]/22 bg-[#141210] py-3.5 text-[#F5EFE2] sm:py-4"
           >
             <div className="journey-marquee-track-right flex w-max items-center gap-10 whitespace-nowrap font-kf text-[clamp(1.05rem,2.2vw,1.7rem)] uppercase tracking-[-0.02em]">
-              {[...RIBBON_BOTTOM, ...RIBBON_BOTTOM, ...RIBBON_BOTTOM, ...RIBBON_BOTTOM].map((item, i) => (
+              {[...ribbonBottom, ...ribbonBottom, ...ribbonBottom, ...ribbonBottom].map((item, i) => (
                 <span key={`bot-${i}`} className="inline-flex items-center gap-10">
                   <span>{item}</span>
                   <span aria-hidden="true" className="h-2 w-2 rotate-45 bg-[#FF5A2A]" />
@@ -524,7 +557,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
         >
           <div className="h-[78svh] min-h-[540px] max-h-[800px] w-full">
             <HeroCarousel
-              items={HERO_SLIDES}
+              items={heroSlides}
               defaultIndex={4}
               brand="CHAPTER REEL · 01 TO 11"
               autoplay
@@ -541,17 +574,22 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
             </p>
             <h2
               id="chapters-intro-heading"
-              className="mt-3 max-w-[17ch] font-album text-[clamp(2.5rem,5.4vw,4.8rem)] font-medium leading-[0.98] tracking-[-0.028em] text-[#F5EFE2]"
+              className="mt-3 max-w-[18ch] font-zine text-[clamp(2.3rem,5vw,4.5rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-[#F5EFE2]"
             >
               <ScrollBlurLine>From July kickoff</ScrollBlurLine>
-              <ScrollBlurLine>to the <span className="italic text-[#FF5A2A]">Gateway stage.</span></ScrollBlurLine>
+              <ScrollBlurLine>
+                to the{' '}
+                <span className="font-brush font-normal tracking-[0.01em] text-[#FF5A2A]">
+                  Gateway stage.
+                </span>
+              </ScrollBlurLine>
             </h2>
             <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-[#F5EFE2]/78">
               Every chapter below holds its own Drive photographs, live video reels, page citations, and click-to-zoom lightbox plates. Watch the room shift colour as you travel through the year.
             </p>
           </div>
 
-          {YEAR_JOURNEY_CHAPTERS.map((chapter) => (
+          {journeyChapters.map((chapter) => (
             <YearChapterSpread
               key={chapter.id}
               chapter={chapter}
@@ -560,64 +598,71 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
           ))}
         </section>
 
-        {/* HALO-STYLE GIANT KINETIC NUMBERS LEDGER (#achievements) */}
+        {/* HALO-STYLE FULL-BLEED GIANT KINETIC NUMBERS LEDGER (#achievements) */}
         <section
           id="achievements"
           aria-labelledby="achievements-heading"
           className="relative border-t border-[#F5EFE2]/18 py-20 sm:py-28 lg:py-32"
         >
-          <div className="spread">
-            <div className="flex flex-col justify-between gap-6 pb-12 lg:flex-row lg:items-end">
+          <div className="spread pb-12">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div>
                 <p className="font-mono-label text-[13px] text-[#FF5A2A]">
                   Verified ledger · Epiphany Vol. 8.1
                 </p>
                 <h2
                   id="achievements-heading"
-                  className="mt-3 font-album text-[clamp(2.5rem,5.4vw,4.8rem)] font-medium leading-[0.98] tracking-[-0.028em] text-[#F5EFE2]"
+                  className="mt-3 font-zine text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-[#F5EFE2]"
                 >
                   <ScrollBlurLine>Fewer promises.</ScrollBlurLine>
-                  <ScrollBlurLine><span className="italic text-[#FF5A2A]">More Saturdays.</span></ScrollBlurLine>
+                  <ScrollBlurLine>
+                    <span className="font-brush font-normal tracking-[0.01em] text-[#FF5A2A]">
+                      More Saturdays.
+                    </span>
+                  </ScrollBlurLine>
                 </h2>
               </div>
               <Link
                 to="/epiphany"
-                className="inline-flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-[#F5EFE2] px-6 text-[15px] font-semibold text-[#141210] transition-transform hover:scale-[1.03]"
+                className="inline-flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-[#F5EFE2] px-6 font-display text-[15px] font-bold text-[#141210] transition-transform hover:scale-[1.03]"
               >
                 <span>Open Epiphany 8.1</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
+          </div>
 
-            <div className="divide-y divide-[#F5EFE2]/14 overflow-hidden rounded-[18px] border border-[#F5EFE2]/16 bg-[#0D0B0A]/84">
-              {IMPACT_ROWS.map((row) => (
-                <motion.article
-                  key={row.figure}
-                  tabIndex={0}
-                  initial={reduced ? undefined : { opacity: 0, y: 20 }}
-                  whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.35 }}
-                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="group relative grid items-center gap-5 px-6 py-9 transition-all duration-300 ease-out hover:bg-[#F5EFE2] focus-visible:bg-[#F5EFE2] sm:px-10 sm:py-11 lg:grid-cols-12 lg:gap-10"
-                >
-                  <p className="whitespace-nowrap font-album text-[clamp(3rem,5.8vw,5.25rem)] font-medium leading-[0.95] tracking-[-0.03em] text-[#F5EFE2] tabular-nums transition-colors duration-300 group-hover:text-[#D63F14] group-focus-visible:text-[#D63F14] lg:col-span-5">
+          {/* Full-bleed edge-to-edge Halo strips with massive ultra-wide extended sans numerals */}
+          <div className="w-full divide-y divide-[#F5EFE2]/16 border-y border-[#F5EFE2]/18 bg-[#0C0A09]/76">
+            {IMPACT_ROWS.map((row) => (
+              <motion.article
+                key={row.figure}
+                tabIndex={0}
+                initial={reduced ? undefined : { opacity: 0, y: 20 }}
+                whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="group relative w-full transition-colors duration-300 ease-out hover:bg-[#F5EFE2] focus-visible:bg-[#F5EFE2] focus-visible:outline-none"
+              >
+                <div className="spread grid items-center gap-4 py-9 sm:py-12 lg:grid-cols-12 lg:gap-10">
+                  <p className="whitespace-nowrap font-mega-num text-[clamp(2.9rem,6.4vw,6.2rem)] uppercase text-[#F5EFE2] transition-colors duration-300 group-hover:text-[#D63F14] group-focus-visible:text-[#D63F14] lg:col-span-6">
                     {row.figure}
                   </p>
-                  <div className="relative lg:col-span-7">
+                  <div className="relative lg:col-span-6">
                     <span
                       aria-hidden="true"
-                      className="absolute -left-4 top-2.5 h-2 w-2 rounded-full bg-[#FF5A2A] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      className="absolute -left-5 top-2.5 h-2.5 w-2.5 rounded-full bg-[#FF5A2A] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                     />
-                    <h3 className="font-display text-[clamp(1.3rem,2.1vw,1.75rem)] font-semibold leading-[1.22] tracking-[-0.02em] text-[#F5EFE2] transition-colors duration-300 group-hover:text-[#D63F14] group-focus-visible:text-[#D63F14]">
+                    <h3 className="font-display text-[clamp(1.35rem,2.2vw,1.9rem)] font-bold leading-[1.18] tracking-[-0.025em] text-[#F5EFE2] transition-colors duration-300 group-hover:text-[#D63F14] group-focus-visible:text-[#D63F14]">
                       {row.title}
                     </h3>
-                    <p className="mt-2 max-w-[54ch] font-sans text-[15.5px] leading-[1.6] text-[#F5EFE2]/78 transition-colors duration-300 group-hover:text-[#3A1F18] group-focus-visible:text-[#3A1F18]">
+                    <p className="mt-2 max-w-[52ch] font-sans text-[15.5px] leading-[1.58] text-[#F5EFE2]/80 transition-colors duration-300 group-hover:text-[#2B140E] group-focus-visible:text-[#2B140E]">
                       {row.detail}
                     </p>
                   </div>
-                </motion.article>
-              ))}
-            </div>
+                </div>
+              </motion.article>
+            ))}
           </div>
         </section>
 
@@ -628,15 +673,18 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
           className="relative border-t border-[#F5EFE2]/16 bg-[#14110E]/54 py-20 sm:py-28 lg:py-32"
         >
           <div className="spread grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
+            <div className="rounded-[24px] border border-[#F5EFE2]/14 bg-[#0D0B0A]/86 p-6 shadow-[0_20px_56px_rgba(0,0,0,0.42)] sm:p-8 lg:col-span-6">
               <p className="font-mono-label text-[13px] text-[#EBB736]">
                 Recurring programmes
               </p>
               <h2
                 id="programmes-heading"
-                className="mt-3 font-album text-[clamp(2.3rem,4.6vw,4.1rem)] font-medium leading-[1.0] tracking-[-0.025em] text-[#F5EFE2]"
+                className="mt-3 font-zine text-[clamp(2.15rem,4.4vw,3.9rem)] font-extrabold leading-[0.96] tracking-[-0.035em] text-[#F5EFE2]"
               >
-                The rhythm behind <span className="italic">the highlights.</span>
+                {whCopy.recurringHeading}{' '}
+                <span className="mt-1 inline-block text-[#EBB736]">
+                  {whCopy.recurringSub}
+                </span>
               </h2>
 
               <div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Recurring programmes">
@@ -711,6 +759,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                       src={progPair[0]}
                       alt={`${activeProg?.title ?? 'Programme'} field photograph`}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-[50%_20%]"
                     />
                   </div>
@@ -721,6 +770,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                       src={progPair[1]}
                       alt={`${activeProg?.title ?? 'Programme'} second field photograph`}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-[50%_20%]"
                     />
                   </div>
@@ -739,27 +789,29 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
           <div className="spread grid items-start gap-12 lg:grid-cols-12">
             <div className="lg:sticky lg:top-28 lg:col-span-4">
               <p className="font-mono-label text-[13px] text-[#FF5A2A]">
-                Odd-Semester Plan · 2026-27
+                Even-Semester Plan · A.Y. 2026-27
               </p>
               <h2
                 id="calendar-heading"
-                className="mt-3 font-album text-[clamp(2.3rem,3.6vw,3.3rem)] font-medium leading-[0.98] tracking-[-0.025em] text-[#F5EFE2]"
+                className="mt-3 font-poster text-[clamp(3rem,5vw,4.6rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-[#F5EFE2]"
               >
                 Event
                 <br />
-                <span className="italic text-[#FF5A2A]">calendar</span>
+                <span className="font-brush font-normal normal-case tracking-[0.01em] text-[#FF5A2A]">
+                  calendar
+                </span>
               </h2>
               <p className="mt-4 max-w-[36ch] text-[16px] leading-relaxed text-[#F5EFE2]/76">
-                Twelve dated drives from Epiphany Vol. 8.1 plus sixteen tentative odd-semester rows. RSVP locally and download an .ics file straight to your phone.
+                Nineteen tentative even-semester activities (Jan-Apr 2027) from the signed A.Y. 2026-27 calendar, plus twelve completed odd-semester drives from Epiphany Vol. 8.1.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="Filter calendar rows">
                 {(
                   [
                     { key: 'all', label: 'All' },
-                    { key: 'dated', label: 'Dated' },
-                    { key: 'tentative', label: 'Tentative' },
+                    { key: 'tentative', label: 'Even Sem' },
                     { key: 'recurring', label: 'Recurring' },
+                    { key: 'dated', label: 'Odd Sem' },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -797,104 +849,27 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                       <div className="h-64 rounded-[22px] border border-[#F5EFE2]/18 bg-[#1A1613]" aria-busy="true" />
                     }
                   >
-                    <KiboCalendarView events={snapshot.events} />
+                    <KiboCalendarView events={snapshot.events} tentative={snapshot.calendarTentative} />
                   </Suspense>
                 </div>
               )}
 
-              {showDated && (
-                <ol className="divide-y divide-[#F5EFE2]/16 border-y border-[#F5EFE2]/18">
-                  {datedEvents.map((event, idx) => {
-                    const hasRsvp = rsvpIds.has(event.id);
-                    const isHot = hoveredRow === idx;
-                    return (
-                      <li
-                        key={event.id}
-                        onMouseEnter={() => setHoveredRow(idx)}
-                        onMouseLeave={() => setHoveredRow(null)}
-                        className={cn(
-                          'grid grid-cols-12 items-center gap-x-4 gap-y-2 px-3 py-5 transition-colors duration-200 sm:min-h-[88px] sm:px-4',
-                          isHot ? 'bg-[#FF5A2A] text-[#141210]' : 'bg-transparent text-[#F5EFE2]',
-                        )}
-                      >
-                        <time
-                          dateTime={event.isoDate ?? undefined}
-                          className="col-span-12 font-mono-label text-[14px] font-medium tabular-nums sm:col-span-3"
-                        >
-                          {event.date}
-                        </time>
-
-                        <div className="col-span-12 sm:col-span-4">
-                          <Link
-                            to={event.route}
-                            className="text-[18px] font-semibold leading-snug hover:underline"
-                          >
-                            {event.title}
-                          </Link>
-                          <p
-                            className={cn(
-                              'font-mono-label text-[12px]',
-                              isHot ? 'text-[#141210]/78' : 'text-[#F5EFE2]/58',
-                            )}
-                          >
-                            {event.partner}
-                          </p>
-                        </div>
-
-                        <div className="col-span-5 sm:col-span-2">
-                          <span
-                            className={cn(
-                              'inline-flex min-h-[26px] items-center rounded-full border px-3 font-mono-label text-[11px] font-semibold uppercase tracking-[0.04em]',
-                              isHot
-                                ? 'border-[#141210]/45 text-[#141210]'
-                                : 'border-[#F5EFE2]/24 text-[#F5EFE2]/82',
-                            )}
-                          >
-                            {hasRsvp ? 'Saved' : 'Confirmed'}
-                          </span>
-                        </div>
-
-                        <div className="col-span-7 flex items-center justify-end gap-4 sm:col-span-3">
-                          <button
-                            type="button"
-                            onClick={() => openRsvp(event)}
-                            className="font-mono-label text-[13px] font-medium underline underline-offset-4 hover:opacity-75"
-                          >
-                            {hasRsvp ? 'Saved' : 'RSVP'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              downloadIcsFile({
-                                title: event.title,
-                                isoDate: event.isoDate,
-                                location: event.location,
-                                description: `${event.summary} Source: ${event.source}`,
-                              })
-                            }
-                            aria-label={`Download .ics file for ${event.title}`}
-                            className="font-mono-label text-[12px] opacity-80 underline underline-offset-4 hover:opacity-100"
-                          >
-                            .ics
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-
               {showTentative && (
-                <div className="mt-12">
+                <div className="mb-12">
                   <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-kf text-[22px] text-[#F5EFE2]">
-                      Tentative odd-semester rows
-                    </h3>
+                    <div>
+                      <h3 className="font-kf text-[22px] text-[#F5EFE2]">
+                        Even Semester 2026-27 (Tentative)
+                      </h3>
+                      <p className="mt-1 font-mono-label text-[11.5px] text-[#F5EFE2]/60">
+                        Dates may change as per EWT Field Co-ordinators · Faculty: Dr. Nidhi Tiwari, Mr. Mahesh Biradar
+                      </p>
+                    </div>
                     <SourceChip
                       tone="dark"
-                      source="TCET EWT page"
-                      label="[TCET]"
-                      note="Odd-semester plan. Dates stay tentative until faculty confirm them."
+                      source="TCET-EWT Even Sem Calendar 2026-27"
+                      label="[Signed PDF]"
+                      note="Signed 15-17 Dec 2026 by Programme Officers, HoD (ES&H), Dean SSW, Vice Principal, and Principal."
                     />
                   </div>
                   <div className="divide-y divide-[#F5EFE2]/12 border-y border-[#F5EFE2]/16">
@@ -903,16 +878,40 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                         key={`${row.title}-${idx}`}
                         className="grid grid-cols-12 items-center gap-x-3 gap-y-1 px-2 py-3.5 transition-colors hover:bg-[#F5EFE2]/6"
                       >
-                        <span className="col-span-5 font-mono-label text-[12.5px] text-[#F5EFE2]/62 tabular-nums sm:col-span-3">
-                          {row.date}
-                        </span>
-                        <span className="col-span-7 text-[15px] font-medium text-[#F5EFE2] sm:col-span-5">
+                        <div className="col-span-12 sm:col-span-3">
+                          <span className="font-mono-label text-[12.5px] font-medium text-[#F5EFE2]/86 tabular-nums">
+                            {row.date}
+                          </span>
+                          {row.dayTime && row.dayTime !== 'TBD' && (
+                            <span className="block font-mono-label text-[11px] text-[#F5EFE2]/54">
+                              {row.dayTime}
+                            </span>
+                          )}
+                        </div>
+                        <span className="col-span-12 text-[15px] font-medium text-[#F5EFE2] sm:col-span-5">
                           {row.title}
                         </span>
                         <span className="col-span-6 text-[13px] capitalize text-[#F5EFE2]/60 sm:col-span-2">
                           {row.category}
                         </span>
-                        <span className="col-span-6 text-right sm:col-span-2">
+                        <span className="col-span-6 flex items-center justify-end gap-2.5 sm:col-span-2">
+                          {row.isoDate && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadIcsFile({
+                                  title: `${row.title} (Tentative)`,
+                                  isoDate: row.isoDate ?? null,
+                                  location: 'TCET / Partner School (TBA)',
+                                  description: `${row.dayTime ?? ''} · Faculty: ${row.faculty ?? 'Dr. Nidhi Tiwari, Mr. Mahesh Biradar'}. Source: ${row.source}`,
+                                })
+                              }
+                              aria-label={`Download .ics file for ${row.title}`}
+                              className="font-mono-label text-[11.5px] text-[#F5EFE2]/75 underline underline-offset-4 hover:text-[#F5EFE2]"
+                            >
+                              .ics
+                            </button>
+                          )}
                           <span className="inline-flex rounded-full border border-[#FF5A2A]/55 bg-[#FF5A2A]/12 px-2.5 py-0.5 font-mono-label text-[11px] font-medium text-[#FF8A65]">
                             Tentative
                           </span>
@@ -920,6 +919,93 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {showDated && (
+                <div>
+                  <h3 className="mb-4 font-kf text-[22px] text-[#F5EFE2]">
+                    Completed Odd-Semester Events (Jul-Oct 2026)
+                  </h3>
+                  <ol className="divide-y divide-[#F5EFE2]/16 border-y border-[#F5EFE2]/18">
+                    {datedEvents.map((event, idx) => {
+                      const hasRsvp = rsvpIds.has(event.id);
+                      const isHot = hoveredRow === idx;
+                      return (
+                        <li
+                          key={event.id}
+                          onMouseEnter={() => setHoveredRow(idx)}
+                          onMouseLeave={() => setHoveredRow(null)}
+                          className={cn(
+                            'grid grid-cols-12 items-center gap-x-4 gap-y-2 px-3 py-5 transition-colors duration-200 sm:min-h-[88px] sm:px-4',
+                            isHot ? 'bg-[#FF5A2A] text-[#141210]' : 'bg-transparent text-[#F5EFE2]',
+                          )}
+                        >
+                          <time
+                            dateTime={event.isoDate ?? undefined}
+                            className="col-span-12 font-mono-label text-[14px] font-medium tabular-nums sm:col-span-3"
+                          >
+                            {event.date}
+                          </time>
+
+                          <div className="col-span-12 sm:col-span-4">
+                            <Link
+                              to={event.route}
+                              className="text-[18px] font-semibold leading-snug hover:underline"
+                            >
+                              {event.title}
+                            </Link>
+                            <p
+                              className={cn(
+                                'font-mono-label text-[12px]',
+                                isHot ? 'text-[#141210]/78' : 'text-[#F5EFE2]/58',
+                              )}
+                            >
+                              {event.partner}
+                            </p>
+                          </div>
+
+                          <div className="col-span-5 sm:col-span-2">
+                            <span
+                              className={cn(
+                                'inline-flex min-h-[26px] items-center rounded-full border px-3 font-mono-label text-[11px] font-semibold uppercase tracking-[0.04em]',
+                                isHot
+                                  ? 'border-[#141210]/45 text-[#141210]'
+                                  : 'border-[#F5EFE2]/24 text-[#F5EFE2]/82',
+                              )}
+                            >
+                              {hasRsvp ? 'Saved' : 'Completed'}
+                            </span>
+                          </div>
+
+                          <div className="col-span-7 flex items-center justify-end gap-4 sm:col-span-3">
+                            <button
+                              type="button"
+                              onClick={() => openRsvp(event)}
+                              className="font-mono-label text-[13px] font-medium underline underline-offset-4 hover:opacity-75"
+                            >
+                              {hasRsvp ? 'Saved' : 'Save'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadIcsFile({
+                                  title: event.title,
+                                  isoDate: event.isoDate,
+                                  location: event.location,
+                                  description: `${event.summary} Source: ${event.source}`,
+                                })
+                              }
+                              aria-label={`Download .ics file for ${event.title}`}
+                              className="font-mono-label text-[12px] opacity-80 underline underline-offset-4 hover:opacity-100"
+                            >
+                              .ics
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               )}
             </div>
@@ -937,11 +1023,13 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
               <p className="font-mono-label text-[13px] text-[#63A4BC]">Questions</p>
               <h2
                 id="faq-heading"
-                className="mt-3 font-album text-[clamp(2.3rem,4.4vw,3.9rem)] font-medium leading-[0.98] tracking-[-0.025em] text-[#F5EFE2]"
+                className="mt-3 font-zine text-[clamp(2.2rem,4.2vw,3.6rem)] font-extrabold leading-[0.96] tracking-[-0.03em] text-[#F5EFE2]"
               >
                 Ask us
                 <br />
-                <span className="italic text-[#63A4BC]">anything.</span>
+                <span className="font-puff font-bold tracking-[-0.015em] text-[#63A4BC]">
+                  anything.
+                </span>
               </h2>
               <a
                 href={`mailto:${snapshot.site.email}`}
@@ -984,11 +1072,11 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
           <div className="spread">
             <h2
               id="saturdays-heading"
-              className="font-album text-[clamp(3.2rem,10.5vw,9.4rem)] font-medium italic leading-[0.9] tracking-[-0.03em] text-[#F5EFE2]"
+              className="font-zine text-[clamp(2.6rem,9.2vw,8.4rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#F5EFE2]"
             >
               <ScrollBlurLine>
                 Saturdays
-                <span aria-hidden="true" className="ml-3 not-italic text-[#FF5A2A]">
+                <span aria-hidden="true" className="ml-3 font-brush font-normal text-[#FF5A2A]">
                   ✦
                 </span>
               </ScrollBlurLine>
@@ -1040,6 +1128,7 @@ export default function WorkHubPage({ initialSection }: WorkHubPageProps) {
                       src="/images/p41_x2896.webp"
                       alt="Eight TCET-EWT student singers gathered at the Gateway of India for Bhajan Sandhya"
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-[50%_20%]"
                     />
                   </div>

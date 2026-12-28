@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'rea
 import { Link, useParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CHAPTER_BY_SLUG, STORY_CHAPTERS } from '@/data/snapshot';
+import { CHAPTER_BY_SLUG } from '@/data/snapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { SourceChip } from '@/components/SourceChip';
@@ -16,6 +16,7 @@ import {
   MorphingDialogImage,
   MorphingDialogTrigger,
 } from '@/components/ui/morphing-dialog';
+import { useSiteContent } from '@/lib/cms-store';
 import type { MarginNoteDraft } from '@/types/snapshot';
 import { getSafePublicImage } from '@/lib/utils';
 
@@ -27,7 +28,10 @@ const MARGIN_NOTES_KEY = 'ewt_margin_notes_v1';
 
 export default function StoryDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const chapter = slug ? CHAPTER_BY_SLUG.get(slug) : undefined;
+  const cms = useSiteContent();
+  const chapter = slug
+    ? cms.storyChapters.find((item) => item.slug === slug) ?? CHAPTER_BY_SLUG.get(slug)
+    : undefined;
   const [notes, setNotes] = useLocalStorageState<MarginNoteDraft[]>(MARGIN_NOTES_KEY, []);
   const [authorLabel, setAuthorLabel] = useState('');
   const [noteText, setNoteText] = useState('');
@@ -72,9 +76,9 @@ export default function StoryDetailPage() {
     );
   }
 
-  const index = STORY_CHAPTERS.findIndex((item) => item.slug === chapter.slug);
-  const prevChapter = index > 0 ? STORY_CHAPTERS[index - 1] : null;
-  const nextChapter = index < STORY_CHAPTERS.length - 1 ? STORY_CHAPTERS[index + 1] : null;
+  const index = cms.storyChapters.findIndex((item) => item.slug === chapter.slug);
+  const prevChapter = index > 0 ? cms.storyChapters[index - 1] : null;
+  const nextChapter = index < cms.storyChapters.length - 1 ? cms.storyChapters[index + 1] : null;
   const safeHero = chapter.consentVerified ? getSafePublicImage(chapter.heroImage) : null;
   const chapterNotes = notes.filter((n) => n.slug === chapter.slug);
   const pdfPageMatch = chapter.epiphanyPage.match(/\d+/);
@@ -124,7 +128,7 @@ export default function StoryDetailPage() {
                   {chapter.date} · {chapter.category}
                 </span>
               </div>
-              <h1 className="mt-5 font-display text-[clamp(2.25rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-0.03em] text-espresso">
+              <h1 className="mt-5 font-poster text-[clamp(3rem,6.4vw,5.2rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-espresso">
                 {chapter.title}
               </h1>
             </header>
@@ -216,6 +220,7 @@ export default function StoryDetailPage() {
                             src={item.src}
                             alt={item.alt}
                             loading="lazy"
+                            decoding="async"
                             className="h-full w-full rounded-[8px] object-contain"
                           />
                         </div>
