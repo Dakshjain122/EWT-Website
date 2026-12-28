@@ -19,6 +19,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { TEAM_DOMAINS, type DomainPerson, type DomainProfile } from '@/data/teamMedia';
+import { useMobileAutoScroll } from '@/hooks/useMobileRibbon';
 import { SourceChip } from '@/components/SourceChip';
 import { cn } from '@/lib/utils';
 
@@ -99,6 +100,7 @@ function LeaderMiniCard({
           width={320}
           height={400}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover object-top"
         />
       </div>
@@ -142,7 +144,6 @@ export function DomainDeck({
   const sectionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const dossierRef = useRef<HTMLDivElement>(null);
   const pillRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const didInitDeepLink = useRef(false);
 
@@ -151,6 +152,15 @@ export function DomainDeck({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const activeIndexRef = useRef(0);
+
+  // Smooth touch-yielding auto-scroll on mobile/tablet while dossier & lightbox are closed
+  useMobileAutoScroll(railRef, {
+    maxWidth: 1024,
+    speedPxPerSec: 32,
+    pauseAtEdgeMs: 1600,
+    resumeIdleMs: 3600,
+    enabled: !expandedId && !lightboxOpen,
+  });
 
   // Desktop click-and-drag state (with movement threshold so drags never trigger click-to-open)
   const dragState = useRef<{
@@ -225,9 +235,6 @@ export function DomainDeck({
     if (closestIdx !== activeIndexRef.current) {
       activeIndexRef.current = closestIdx;
       setActiveIndex(closestIdx);
-      // Close any open dossier whenever the user scrolls to a new front domain
-      setExpandedId(null);
-      setLightboxOpen(false);
     }
   }, [prefersReduced]);
 
@@ -264,10 +271,6 @@ export function DomainDeck({
       if (!rail || !card) return;
 
       const targetLeft = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
-      if (clamped !== activeIndexRef.current) {
-        setExpandedId(null);
-        setLightboxOpen(false);
-      }
       rail.scrollTo({
         left: Math.max(0, targetLeft),
         behavior: instant || prefersReduced ? 'auto' : 'smooth',
@@ -324,7 +327,17 @@ export function DomainDeck({
     }
   }, [activeIndex, prefersReduced]);
 
-  // Escape key closes lightbox first, then expanded dossier
+  // Lock background page scroll while the popup modal or photo lightbox is open
+  useEffect(() => {
+    if (!expandedId && !lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [expandedId, lightboxOpen]);
+
+  // Escape key closes lightbox first, then popup modal
   useEffect(() => {
     if (!expandedId && !lightboxOpen) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -351,29 +364,15 @@ export function DomainDeck({
       return;
     }
 
-    // Clicking a side card brings it to the front first without prematurely opening details
-    if (index !== activeIndex) {
+    // Center the tapped card smoothly behind the popup modal and open its info immediately
+    if (index !== activeIndexRef.current) {
+      activeIndexRef.current = index;
+      setActiveIndex(index);
       scrollToDomain(index);
-      return;
     }
 
-    // Clicking the front card toggles its dossier (Head, Deputy Head, Team Photo, Description, Events)
-    setExpandedId((prev) => {
-      const next = prev === domain.id ? null : domain.id;
-      if (next) {
-        requestAnimationFrame(() => {
-          window.setTimeout(() => {
-            dossierRef.current?.scrollIntoView({
-              behavior: prefersReduced ? 'auto' : 'smooth',
-              block: 'nearest',
-            });
-          }, 120);
-        });
-      } else {
-        setLightboxOpen(false);
-      }
-      return next;
-    });
+    setLightboxOpen(false);
+    setExpandedId(domain.id);
   };
 
   const handleCopyDomainLink = async (domainId: string) => {
@@ -454,7 +453,7 @@ export function DomainDeck({
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="font-mono-label text-[13px] font-medium text-[#B3401F]">
-              08 Domains · Scroll &amp; tap front card
+              08 Domains · Tap any card
             </p>
             <h2
               id="domains-heading"
@@ -466,7 +465,7 @@ export function DomainDeck({
             </h2>
           </div>
           <p className="max-w-[42ch] text-[16px] leading-relaxed text-[#5C5A55] lg:col-span-5 lg:justify-self-end">
-            Scroll or swipe through Sponsorship, Creative, Cultural, Documentation, Technical, Events, Editorial, and Social Media. Click the front card to reveal its head, deputy head, team photo, description, and events conducted.
+            Swipe or scroll through Sponsorship, Creative, Cultural, Documentation, Technical, Events, Editorial, and Social Media. Tap any domain card to open its head, deputy head, team photo, description, and events conducted.
           </p>
         </div>
 
@@ -547,15 +546,7 @@ export function DomainDeck({
                 type="button"
                 aria-expanded={isOpenCard}
                 aria-controls={isOpenCard ? `domain-dossier-${domain.id}` : undefined}
-                aria-label={
-                  isFront
-                    ? `${domain.name} domain. ${
-                        isOpenCard
-                          ? 'Click to hide head, deputy head, team photo, description, and events.'
-                          : 'Click to view head, deputy head, team photo, description, and events.'
-                      }`
-                    : `Bring ${domain.name} domain card to the front`
-                }
+                aria-label={`Open ${domain.name} domain details: head, deputy head, team photo, description, and events.`}
                 onClick={() => handleCardClick(idx, domain)}
                 className={cn(
                   'group relative flex aspect-[4/5] w-[min(288px,78vw)] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[22px] border p-5 text-left transition-shadow duration-300 will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4D1F] sm:w-[320px] sm:p-6 lg:w-[356px] lg:p-7',
@@ -578,7 +569,7 @@ export function DomainDeck({
                       isFront ? tone.badgeBg : cn(tone.subtleBg, tone.muted),
                     )}
                   >
-                    {isOpenCard ? 'Open' : isFront ? 'Front' : 'Bring front'}
+                    {isOpenCard ? 'Open' : isFront ? 'Front' : 'Tap'}
                   </span>
                 </div>
 
@@ -611,11 +602,7 @@ export function DomainDeck({
                       {getMemberSummaryLabel(domain)}
                     </p>
                     <p className="mt-0.5 text-[13.5px] font-semibold leading-tight">
-                      {isOpenCard
-                        ? 'Hide domain details'
-                        : isFront
-                          ? 'Tap to open details'
-                          : 'Click to focus card'}
+                      {isOpenCard ? 'Viewing details' : 'Tap to open details'}
                     </p>
                   </div>
 
@@ -668,35 +655,43 @@ export function DomainDeck({
           </div>
 
           <p className="font-mono-label text-[12.5px] text-[#5C5A55]">
-            {isExpanded
-              ? 'Details open · Press Esc or click card to close'
-              : 'Click the front card to view head, deputy, team photo & events'}
+            Tap any domain card to open its popup details
           </p>
         </div>
       </div>
 
-      {/* Click-to-Reveal Domain Dossier (STRICTLY hidden until the front domain card is clicked) */}
-      <div ref={dossierRef} className="spread">
-        <AnimatePresence mode="wait">
-          {isExpanded && (
+      {/* Centered Popup Modal — opens whenever ANY domain card is clicked/tapped */}
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div
+            key={`domain-backdrop-${activeDomain.id}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`domain-modal-title-${activeDomain.id}`}
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: prefersReduced ? 0.01 : 0.2 }}
+            onClick={() => setExpandedId(null)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[#141414]/80 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          >
             <motion.div
               key={activeDomain.id}
               id={`domain-dossier-${activeDomain.id}`}
-              role="region"
-              aria-label={`${activeDomain.name} domain details`}
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 20, scale: 0.985 }}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 28, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.99 }}
-              transition={{ duration: prefersReduced ? 0.01 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.98 }}
+              transition={{ duration: prefersReduced ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
               className={cn(
-                'relative mt-8 overflow-hidden rounded-[22px] border-2 bg-[#141414] p-5 text-[#ECE6D8] shadow-[0_28px_64px_rgba(20,20,20,0.28)] sm:p-7 lg:mt-10 lg:p-9',
+                'overlay-scroll relative flex max-h-[90svh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[24px] border-2 bg-[#141414] text-[#ECE6D8] shadow-[0_32px_90px_rgba(0,0,0,0.68)] sm:max-h-[88svh] sm:rounded-[24px]',
                 activeTone.dossierBorder,
               )}
             >
-              {/* Dossier Header */}
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ECE6D8]/15 pb-5">
-                <div>
-                  <div className="flex flex-wrap items-center gap-3">
+              {/* Sticky Popup Header */}
+              <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-[#ECE6D8]/15 bg-[#141414] px-5 py-4 sm:items-center sm:px-7 sm:py-5">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="inline-flex items-center rounded-full bg-[#FF4D1F] px-3 py-1 font-mono-label text-[12px] font-semibold text-[#141414]">
                       Domain {activeDomain.number}
                     </span>
@@ -708,27 +703,30 @@ export function DomainDeck({
                       note={`${activeDomain.name} domain activity recorded in ${activeDomain.source}.`}
                     />
                   </div>
-                  <h3 className="mt-3 font-kf text-[clamp(1.85rem,3.6vw,3rem)] leading-[0.94] text-[#ECE6D8]">
+                  <h3
+                    id={`domain-modal-title-${activeDomain.id}`}
+                    className="mt-2 font-kf text-[clamp(1.6rem,3.4vw,2.6rem)] leading-[0.94] text-[#ECE6D8]"
+                  >
                     {activeDomain.name}
                   </h3>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleCopyDomainLink(activeDomain.id)}
                     aria-label={`Copy shareable link to ${activeDomain.name} domain`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#ECE6D8]/25 bg-[#1D1D1B] px-4 font-mono-label text-[12.5px] font-medium text-[#ECE6D8] transition-colors hover:border-[#FF4D1F] hover:text-[#FF4D1F]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#ECE6D8]/25 bg-[#1D1D1B] px-3.5 font-mono-label text-[12px] font-medium text-[#ECE6D8] transition-colors hover:border-[#FF4D1F] hover:text-[#FF4D1F]"
                   >
                     {copiedId === activeDomain.id ? (
                       <>
                         <Check className="h-4 w-4 text-[#FF4D1F]" strokeWidth={2.2} />
-                        <span>Copied link</span>
+                        <span className="hidden sm:inline">Copied</span>
                       </>
                     ) : (
                       <>
                         <Link2 className="h-4 w-4" strokeWidth={2} />
-                        <span>Copy link</span>
+                        <span className="hidden sm:inline">Copy link</span>
                       </>
                     )}
                   </button>
@@ -737,13 +735,16 @@ export function DomainDeck({
                     type="button"
                     onClick={() => setExpandedId(null)}
                     aria-label={`Close ${activeDomain.name} details`}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#ECE6D8]/25 bg-[#1D1D1B] px-4 font-mono-label text-[12.5px] font-medium text-[#ECE6D8] transition-colors hover:border-[#FF4D1F] hover:bg-[#FF4D1F] hover:text-[#141414]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#ECE6D8]/25 bg-[#1D1D1B] px-3.5 font-mono-label text-[12px] font-medium text-[#ECE6D8] transition-colors hover:border-[#FF4D1F] hover:bg-[#FF4D1F] hover:text-[#141414]"
                   >
                     <span>Close</span>
                     <X className="h-4 w-4" strokeWidth={2.2} />
                   </button>
                 </div>
               </div>
+
+              {/* Scrollable Popup Body */}
+              <div className="overlay-scroll overflow-y-auto px-5 pb-8 pt-6 sm:px-7 sm:pb-8">
 
               {/* Dossier Body: Team Photo + Description + Head & Deputy Head */}
               <div className="mt-7 grid gap-8 lg:grid-cols-12 lg:items-start">
@@ -761,6 +762,7 @@ export function DomainDeck({
                         alt={activeDomain.teamPhotoAlt}
                         width={960}
                         height={600}
+                        decoding="async"
                         className={cn(
                           'h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]',
                           activeDomain.teamPhotoPosition,
@@ -912,10 +914,11 @@ export function DomainDeck({
                   </ul>
                 </div>
               )}
+              </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Team Photo Zoom Lightbox */}
       <AnimatePresence>
@@ -929,7 +932,7 @@ export function DomainDeck({
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
             transition={{ duration: prefersReduced ? 0.01 : 0.2 }}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/92 p-4 backdrop-blur-sm sm:p-8"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#141414]/94 p-4 backdrop-blur-sm sm:p-8"
           >
             <motion.div
               initial={prefersReduced ? { scale: 1 } : { scale: 0.96, opacity: 0 }}
@@ -963,6 +966,7 @@ export function DomainDeck({
                 <img
                   src={activeDomain.teamPhoto}
                   alt={activeDomain.teamPhotoAlt}
+                  decoding="async"
                   className="max-h-[72svh] w-auto rounded-[10px] object-contain"
                 />
               </div>

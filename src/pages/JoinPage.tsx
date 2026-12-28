@@ -176,7 +176,7 @@ export default function JoinPage() {
                       width={380}
                       height={475}
                       loading="lazy"
-                      className="h-full w-full object-cover object-[50%_20%]"
+                      className="h-full w-full object-cover object-[50%_20%]" decoding="async"
                     />
                   </div>
                   <figcaption className="mt-3 flex items-center justify-between gap-3 px-1 font-mono-label text-[13px] text-espresso/80">

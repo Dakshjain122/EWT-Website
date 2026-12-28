@@ -169,7 +169,13 @@ export function useMobileAutoScroll(
 
     // Yield immediately on any touch/drag/wheel/keyboard interaction
     const onInteract = () => pauseForUser();
+    const onScrollSync = () => {
+      if (performance.now() < userPausedUntil) {
+        virtualLeft = rail.scrollLeft;
+      }
+    };
     rail.addEventListener('touchstart', onInteract, { passive: true });
+    rail.addEventListener('scroll', onScrollSync, { passive: true });
     rail.addEventListener('pointerdown', onInteract, { passive: true });
     rail.addEventListener('wheel', onInteract, { passive: true });
     rail.addEventListener('focusin', onInteract);
@@ -182,6 +188,7 @@ export function useMobileAutoScroll(
       stopLoop();
       io?.disconnect();
       rail.removeEventListener('touchstart', onInteract);
+      rail.removeEventListener('scroll', onScrollSync);
       rail.removeEventListener('pointerdown', onInteract);
       rail.removeEventListener('wheel', onInteract);
       rail.removeEventListener('focusin', onInteract);

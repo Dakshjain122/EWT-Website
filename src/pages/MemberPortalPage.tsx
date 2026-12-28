@@ -238,7 +238,7 @@ function MergeEventTunnel() {
                 className="h-24 w-40 shrink-0 overflow-hidden rounded-[12px] border border-white/15 sm:h-28 sm:w-52"
                 style={{ transform: `rotateX(-38deg) translateY(${i % 2 === 0 ? '4px' : '0px'})` }}
               >
-                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" />
+                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
               </div>
             ))}
           </motion.div>
@@ -254,7 +254,7 @@ function MergeEventTunnel() {
                 className="h-24 w-36 overflow-hidden rounded-[12px] border border-white/20"
                 style={{ transform: 'perspective(600px) rotateY(32deg)' }}
               >
-                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" />
+                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
               </div>
             ))}
           </motion.div>
@@ -270,7 +270,7 @@ function MergeEventTunnel() {
                 className="h-24 w-36 overflow-hidden rounded-[12px] border border-white/20"
                 style={{ transform: 'perspective(600px) rotateY(-32deg)' }}
               >
-                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" />
+                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
               </div>
             ))}
           </motion.div>
@@ -286,7 +286,7 @@ function MergeEventTunnel() {
                 className="h-24 w-40 shrink-0 overflow-hidden rounded-[12px] border border-white/15 sm:h-28 sm:w-52"
                 style={{ transform: 'rotateX(38deg)' }}
               >
-                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" />
+                <img src={src} alt="" aria-hidden="true" loading="lazy" className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
               </div>
             ))}
           </motion.div>
@@ -577,7 +577,7 @@ function RulesCollageSection() {
                 src="/images/drive/school-aug1-group.webp"
                 alt="TCET-EWT volunteers and Vidya Vikas School students grouped together during a Saturday session"
                 loading="lazy"
-                className="h-full w-full object-cover object-[50%_25%]"
+                className="h-full w-full object-cover object-[50%_25%]" decoding="async"
               />
               <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-full bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0e0e10]">
                 <span>Verified hours · Admin-allotted records · Report annexures</span>

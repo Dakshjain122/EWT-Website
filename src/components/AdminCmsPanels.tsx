@@ -147,7 +147,7 @@ export function AdminImagePicker({
       <div className="flex flex-wrap items-start gap-3">
         <div className="h-[64px] w-[86px] shrink-0 overflow-hidden rounded-[10px] bg-cream">
           {value ? (
-            <img src={value} alt={label} className="h-full w-full object-cover object-[50%_20%]" />
+            <img src={value} alt={label} className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-ink-2/50">
               <ImagePlus className="h-5 w-5" aria-hidden="true" />
@@ -441,7 +441,7 @@ export function CompletedEventsCmsPanel({
                   >
                     <span className="h-12 w-16 shrink-0 overflow-hidden rounded-[8px] bg-cream">
                       {ch.photos[0]?.src && (
-                        <img src={ch.photos[0].src} alt={ch.title} className="h-full w-full object-cover object-[50%_20%]" />
+                        <img src={ch.photos[0].src} alt={ch.title} className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
                       )}
                     </span>
                     <span>
@@ -1294,7 +1294,7 @@ export function TeamCmsPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <button type="button" onClick={() => setOpenKey(openKey === m.slug ? null : m.slug)} className="flex items-center gap-3 text-left">
                     <span className="h-11 w-11 shrink-0 overflow-hidden rounded-[8px] bg-cream">
-                      <img src={m.image} alt={m.name} className="h-full w-full object-cover object-[50%_20%]" />
+                      <img src={m.image} alt={m.name} className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
                     </span>
                     <span>
                       <span className="block font-display text-[20px] text-espresso">{m.number} · {m.name}</span>
@@ -1402,7 +1402,7 @@ export function TeamCmsPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <button type="button" onClick={() => setOpenKey(openKey === m.slug ? null : m.slug)} className="flex items-center gap-3 text-left">
                     <span className="h-11 w-11 shrink-0 overflow-hidden rounded-[8px] bg-cream">
-                      <img src={m.image} alt={m.name} className="h-full w-full object-cover object-[50%_20%]" />
+                      <img src={m.image} alt={m.name} className="h-full w-full object-cover object-[50%_20%]" decoding="async" />
                     </span>
                     <span>
                       <span className="block font-display text-[20px] text-espresso">{m.number} · {m.name}</span>

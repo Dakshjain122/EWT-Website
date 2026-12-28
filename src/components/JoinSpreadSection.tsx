@@ -16,7 +16,7 @@ export function JoinSpreadSection() {
                   src="/images/p35_x2859.webp"
                   alt="Smiling Vidya Vikas School student seated in the classroom during an EWT weekend learning visit"
                   loading="lazy"
-                  className="h-full w-full object-cover object-[50%_20%]"
+                  className="h-full w-full object-cover object-[50%_20%]" decoding="async"
                 />
               </div>
               <figcaption className="mt-4 flex items-center justify-between gap-3 px-1 font-mono-label text-[13px] text-ink-2">

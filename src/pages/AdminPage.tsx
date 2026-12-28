@@ -159,7 +159,7 @@ function ImageField({
     <div className="rounded-[20px] bg-oat p-4">
       <div className="flex flex-wrap items-start gap-4">
         <div className="h-[72px] w-[96px] shrink-0 overflow-hidden rounded-[8px] bg-cream">
-          {value && <img src={value} alt={label} className="size-full object-cover" />}
+          {value && <img src={value} alt={label} className="size-full object-cover" decoding="async" />}
         </div>
         <div className="min-w-[220px] flex-1 space-y-2">
           <p className="font-mono-label text-[13px] text-ink-2">{label}</p>
@@ -951,7 +951,7 @@ export default function AdminPage() {
                               <img
                                 src={event.image}
                                 alt={event.title}
-                                className="size-full object-cover"
+                                className="size-full object-cover" decoding="async"
                               />
                             )}
                           </span>
@@ -1208,7 +1208,7 @@ export default function AdminPage() {
                                 <img
                                   src={item.coverImage}
                                   alt={item.title}
-                                  className="size-full object-cover"
+                                  className="size-full object-cover" decoding="async"
                                 />
                               )}
                             </span>
@@ -1413,7 +1413,7 @@ export default function AdminPage() {
                                 <img
                                   src={prog.image}
                                   alt={prog.title}
-                                  className="size-full object-cover"
+                                  className="size-full object-cover" decoding="async"
                                 />
                               )}
                             </span>
