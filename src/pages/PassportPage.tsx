@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState, type FormEvent } 
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { STORY_CHAPTERS } from '@/data/snapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import {
@@ -59,17 +59,8 @@ const BADGE_TONES = [
   'bg-orchid-chip text-espresso',
 ];
 
-const CHAPTER_STAMPS: PassportStamp[] = STORY_CHAPTERS.map((ch) => ({
-  id: ch.slug,
-  chapterCode: ch.chapterCode,
-  title: ch.title,
-  dateLabel: ch.date,
-  isoDate: CHAPTER_ISO_MAP[ch.slug] ?? '2026-09-19',
-  source: ch.source,
-  epiphanyPage: Number(ch.epiphanyPage.replace(/\D/g, '')) || 31,
-}));
-
 export default function PassportPage() {
+  const cms = useSiteContent();
   const rootRef = useRef<HTMLDivElement>(null);
   const [stamps, setStamps] = useLocalStorageState<PassportStamp[]>(STAMPS_STORAGE_KEY, []);
   const [rsvps] = useLocalStorageState<LocalRsvp[]>(RSVP_STORAGE_KEY, []);
@@ -77,7 +68,21 @@ export default function PassportPage() {
   const [displayName, setDisplayName] = useState('');
   const [cardOpen, setCardOpen] = useState(false);
 
-  const [noteChapter, setNoteChapter] = useState(STORY_CHAPTERS[0]?.slug ?? 'karnival');
+  const chapterStamps = useMemo<PassportStamp[]>(
+    () =>
+      cms.storyChapters.map((ch) => ({
+        id: ch.slug,
+        chapterCode: ch.chapterCode,
+        title: ch.title,
+        dateLabel: ch.date,
+        isoDate: CHAPTER_ISO_MAP[ch.slug] ?? '2026-09-19',
+        source: ch.source,
+        epiphanyPage: Number(ch.epiphanyPage.replace(/\D/g, '')) || 31,
+      })),
+    [cms.storyChapters],
+  );
+
+  const [noteChapter, setNoteChapter] = useState(() => cms.storyChapters[0]?.slug ?? 'karnival');
   const [noteAuthor, setNoteAuthor] = useState('');
   const [noteText, setNoteText] = useState('');
   const [noteSaved, setNoteSaved] = useState(false);
@@ -199,8 +204,11 @@ export default function PassportPage() {
               <span className="inline-flex items-center rounded-full bg-coral px-3.5 py-1 font-mono-label text-[13px] font-medium text-espresso">
                 Vol. 2026-27 pass
               </span>
-              <h1 className="mt-4 font-display text-[clamp(2.5rem,5.4vw,4rem)] leading-[0.98] tracking-[-0.035em] text-cream">
-                Volunteer passport
+              <h1 className="mt-4 font-zine text-[clamp(2.6rem,5.8vw,4.6rem)] font-extrabold leading-[0.95] tracking-[-0.04em] text-cream">
+                Volunteer{' '}
+                <span className="font-brush font-normal tracking-[0.01em] text-coral">
+                  passport
+                </span>
               </h1>
               <p className="mt-4 max-w-[56ch] text-[17px] leading-relaxed text-cream/80">
                 Mark the chapters you read or joined, leave a note on the margin wall, and download a 9:16 chapter card.
@@ -220,7 +228,7 @@ export default function PassportPage() {
             <div className="rounded-[24px] bg-cream p-5 text-espresso">
               <dt className="font-mono-label text-[13px] text-ink-2">Chapter stamps</dt>
               <dd className="mt-2 font-display text-[40px] leading-none text-coral tabular-nums">
-                {stamps.length} / {CHAPTER_STAMPS.length}
+                {stamps.length} / {chapterStamps.length}
               </dd>
             </div>
             <div className="rounded-[24px] bg-oat p-5 text-espresso">
@@ -300,7 +308,7 @@ export default function PassportPage() {
                     group: 'OPEN',
                     passenger: displayName.trim() || 'Reader',
                     status: stamps.length >= 3 ? 'boarding' : 'on-time',
-                    note: `${stamps.length} of ${CHAPTER_STAMPS.length} chapters stamped`,
+                    note: `${stamps.length} of ${chapterStamps.length} chapters stamped`,
                   }}
                 />
               </Suspense>
@@ -345,7 +353,7 @@ export default function PassportPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-              {CHAPTER_STAMPS.map((chapter, idx) => {
+              {chapterStamps.map((chapter, idx) => {
                 const active = stampedIds.has(chapter.id);
                 const badgeTone = active ? 'bg-coral text-espresso' : BADGE_TONES[idx % BADGE_TONES.length];
                 return (
@@ -476,7 +484,7 @@ export default function PassportPage() {
                       onChange={(e) => setNoteChapter(e.target.value)}
                       className="register-input mt-1.5"
                     >
-                      {STORY_CHAPTERS.map((ch) => (
+                      {cms.storyChapters.map((ch) => (
                         <option key={ch.slug} value={ch.slug}>
                           {ch.chapterCode} · {ch.title}
                         </option>

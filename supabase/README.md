@@ -6,35 +6,32 @@ Free-tier backend for RSVPs, Join submissions, moderated margin notes, volunteer
 
 1. Create a new project on the free tier at `https://supabase.com/dashboard` in the closest region such as `ap-south-1` Mumbai.
 2. Copy the Project URL and `anon` public key from Project Settings -> API.
-3. Add them to local `.env.local` and Cloudflare Pages environment variables:
+3. Copy `.env.example` to `.env.local` with those two values, and add the same two as Cloudflare Pages environment variables:
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 Never commit the `service_role` key or expose it in Vite env vars.
 
-## 2. Apply schema and RLS
+## 2. Apply schema, RLS, CMS, and member tables
 
 Open the SQL Editor in Supabase and run these files in order:
 
-1. `supabase/schema.sql` creates all 10 tables, constraints, indexes, and `updated_at` triggers (`profiles`, `events`, `registrations`, `chapters`, `artifacts`, `notes`, `stamps`, `photos`, `epiphany_issues`, `epiphany_articles`).
-2. `supabase/rls.sql` enables RLS on every table and sets public read, public insert, and admin or faculty write policies.
+1. `supabase/schema.sql` creates all 10 tables, constraints, indexes, `pgcrypto`, and `updated_at` triggers (`profiles`, `events`, `registrations`, `chapters`, `artifacts`, `notes`, `stamps`, `photos`, `epiphany_issues`, `epiphany_articles`).
+2. `supabase/rls.sql` enables RLS on every table and defines `public.is_admin_or_faculty()` plus public read, public insert, and admin or faculty write policies.
+3. `supabase/migrations_cms_and_members.sql` adds `site_state`, `ewt_event_columns`, `ewt_members`, `ewt_correction_requests`, and the `ewt_member_login` / `ewt_member_change_password` RPCs.
+4. `private/supabase-seed-members.sql` (local, gitignored) upserts the 153 credentialed members with salted SHA-256 hashes and verified activity hours.
+5. `supabase/bootstrap.sql` creates the `ewt-media` bucket/policies and promotes the admin account.
 
 ## 3. Configure admin and faculty access
 
 1. Enable Email auth (or magic link) under Authentication -> Providers.
-2. Create the initial admin account for the faculty PO or club lead.
-3. Insert a matching row in `public.profiles` with `role = 'admin'` or `role = 'faculty'`:
-```sql
-insert into public.profiles (id, email, display_name, role, academic_year)
-values ('<auth-user-uuid>', 'tcetewt@gmail.com', 'TCET-EWT Admin', 'admin', '2026-27');
-```
-Optionally mirror `{"role": "admin"}` into `auth.users.raw_app_meta_data` so JWT checks in `public.is_admin_or_faculty()` also pass.
+2. Create the initial admin auth account for `tcetewt@gmail.com`.
+3. Run `supabase/bootstrap.sql`. It inserts the matching `public.profiles` row with `role = 'admin'` and mirrors `{"role": "admin"}` into `auth.users.raw_app_meta_data` so `public.is_admin_or_faculty()` passes. For additional faculty, insert their profile with `role = 'faculty'`.
 
 ## 4. Storage bucket
 
-Create one bucket under Storage:
-- `ewt-media`, kept private until photo consent is verified. Alternatively, serve only consented optimized assets committed under `public/images/`.
+`supabase/bootstrap.sql` creates the public `ewt-media` bucket because `/admin` reads uploaded PDFs and images through `storage.getPublicUrl()`. Uploads are restricted to `public.is_admin_or_faculty()`. Consent-gated school photos stay on the local static assets until written consent is recorded.
 
 ## 5. Privacy and consent checks
 

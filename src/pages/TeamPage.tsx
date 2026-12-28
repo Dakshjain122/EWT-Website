@@ -3,15 +3,9 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useSiteContent } from '@/lib/cms-store';
 import {
-  CHAPTER_PROMISES,
-  CORE_MANAGERS,
-  CORE_MEMBERS,
-  FACULTY_PROFILES,
-  VOLUNTEER_FAQS,
   WORKING_COMMITTEE_CONTRIBUTORS,
-  WORKING_COMMITTEE_EDITORS,
-  WORKING_COMMITTEE_TRACKS,
   type CoreManagerProfile,
   type WorkingContributor,
 } from '@/data/teamMedia';
@@ -56,34 +50,73 @@ const MEMBER_SLOT_BG: Record<string, string> = {
   orange: 'bg-[#FF4D1F]',
 };
 
-const MARQUEE_VOICES = [
-  ...CORE_MANAGERS.map((m) => ({
-    quote: m.povQuote,
-    who: m.name,
-    role: `${m.role} · Epiphany p.${m.povPage}`,
-  })),
-  ...FACULTY_PROFILES.slice(0, 3).map((f) => ({
-    quote: f.quote,
-    who: f.fullName,
-    role: `Faculty Mentor · Epiphany p.${f.epiphanyPage}`,
-  })),
-];
+function splitMemberRoleTitle(role: string): { kicker: string; main: string; isDeputy: boolean } {
+  const clean = role.trim();
+  const deputyMatch = clean.match(/^Deputy\s+(.+?)\s+Head$/i);
+  if (deputyMatch) {
+    return { kicker: 'DEPUTY HEAD', main: deputyMatch[1].trim(), isDeputy: true };
+  }
+  const headMatch = clean.match(/^(.+?)\s+Head$/i);
+  if (headMatch) {
+    return { kicker: 'HEAD', main: headMatch[1].trim(), isDeputy: false };
+  }
+  return { kicker: 'CORE MEMBER', main: clean, isDeputy: false };
+}
+
+const tiltRafMap = new WeakMap<HTMLElement, number>();
 
 const applyTilt3D = (e: MouseEvent<HTMLElement>, maxDeg = 8, liftPx = 10) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width - 0.5;
-  const py = (e.clientY - r.top) / r.height - 0.5;
-  el.style.transform = `perspective(900px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(${liftPx}px)`;
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+  const prev = tiltRafMap.get(el);
+  if (prev) cancelAnimationFrame(prev);
+  tiltRafMap.set(
+    el,
+    requestAnimationFrame(() => {
+      tiltRafMap.delete(el);
+      const r = el.getBoundingClientRect();
+      const px = (clientX - r.left) / r.width - 0.5;
+      const py = (clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateY(${(px * maxDeg * 2).toFixed(2)}deg) rotateX(${(-py * maxDeg * 2).toFixed(2)}deg) translateZ(${liftPx}px)`;
+    }),
+  );
 };
 
 const resetTilt3D = (e: MouseEvent<HTMLElement>) => {
-  e.currentTarget.style.transform = '';
+  const el = e.currentTarget;
+  const prev = tiltRafMap.get(el);
+  if (prev) {
+    cancelAnimationFrame(prev);
+    tiltRafMap.delete(el);
+  }
+  el.style.transform = '';
 };
 
 export default function TeamPage() {
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
+  const teamData = cms.team;
+  const CORE_MANAGERS = teamData.managers;
+  const CORE_MEMBERS = teamData.members;
+  const FACULTY_PROFILES = teamData.faculty;
+  const WORKING_COMMITTEE_EDITORS = teamData.editors;
+  const WORKING_COMMITTEE_TRACKS = teamData.tracks;
+  const CHAPTER_PROMISES = teamData.promises;
+  const VOLUNTEER_FAQS = teamData.faqs;
+  const MARQUEE_VOICES = [
+    ...CORE_MANAGERS.map((m) => ({
+      quote: m.povQuote,
+      who: m.name,
+      role: `${m.role} · Epiphany p.${m.povPage}`,
+    })),
+    ...FACULTY_PROFILES.slice(0, 3).map((f) => ({
+      quote: f.quote,
+      who: f.fullName,
+      role: `Faculty Mentor · Epiphany p.${f.epiphanyPage}`,
+    })),
+  ];
   const rootRef = useRef<HTMLDivElement>(null);
   const weekWrapRef = useRef<HTMLElement>(null);
   const weekTrackRef = useRef<HTMLDivElement>(null);
@@ -242,6 +275,11 @@ export default function TeamPage() {
         const rail = memberScrollRef.current;
         if (rail && track) {
           const cards = gsap.utils.toArray<HTMLElement>('.kf-member-card', track);
+          const labels = cards.map((card) =>
+            card.querySelector<HTMLElement>('.kf-member-outline'),
+          );
+          let cachedBaseCenters: number[] = [];
+          let cachedHalf = window.innerWidth / 2;
           const deadZone = 0.16;
           const maxSpeed = 640;
           let targetVelocity = 0;
@@ -250,30 +288,38 @@ export default function TeamPage() {
           let lastTime = performance.now();
           let rafId = 0;
 
-          const drift3D = () => {
-            const half = window.innerWidth / 2;
-            cards.forEach((card) => {
+          const measureCards = () => {
+            cachedHalf = window.innerWidth / 2;
+            const currentScroll = rail.scrollLeft;
+            cachedBaseCenters = cards.map((card) => {
               const r = card.getBoundingClientRect();
-              const center = r.left + r.width / 2;
-              const norm = Math.max(-1.4, Math.min(1.4, (center - half) / half));
+              return r.left + r.width / 2 + currentScroll;
+            });
+          };
+
+          const drift3D = () => {
+            const currentScroll = rail.scrollLeft;
+            for (let i = 0; i < cards.length; i += 1) {
+              const card = cards[i];
+              const center = (cachedBaseCenters[i] ?? 0) - currentScroll;
+              const norm = Math.max(-1.4, Math.min(1.4, (center - cachedHalf) / cachedHalf));
               const abs = Math.abs(norm);
               const scale = 1 + 0.065 * Math.max(0, 1 - abs * 1.1);
+              const ry = -norm * 14;
+              const rx = -abs * 2.5;
+              const rz = norm * 2.2;
+              const z = -abs * abs * 64 + 34;
+              const y = abs * abs * 14;
 
-              gsap.set(card, {
-                rotateY: -norm * 14,
-                rotateX: -abs * 2.5,
-                rotateZ: norm * 2.2,
-                z: -abs * abs * 64 + 34,
-                y: abs * abs * 14,
-                scale,
-                zIndex: Math.round(100 - abs * 40),
-              });
+              card.style.transform = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+              const nextZ = String(Math.round(100 - abs * 40));
+              if (card.style.zIndex !== nextZ) card.style.zIndex = nextZ;
 
-              const label = card.querySelector('.kf-member-outline');
+              const label = labels[i];
               if (label) {
-                gsap.set(label, { x: norm * -8 });
+                label.style.transform = `translate3d(${(norm * -8).toFixed(1)}px, 0, 0)`;
               }
-            });
+            }
           };
 
           const onPointerMove = (e: PointerEvent) => {
@@ -301,6 +347,11 @@ export default function TeamPage() {
             drift3D();
           };
 
+          const onResize = () => {
+            measureCards();
+            drift3D();
+          };
+
           const tick = (now: number) => {
             rafId = requestAnimationFrame(tick);
             const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -321,8 +372,8 @@ export default function TeamPage() {
           rail.addEventListener('pointermove', onPointerMove, { passive: true });
           rail.addEventListener('pointerleave', onPointerLeave);
           rail.addEventListener('scroll', onScroll, { passive: true });
-          window.addEventListener('resize', drift3D, { passive: true });
-
+          window.addEventListener('resize', onResize, { passive: true });
+          measureCards();
           drift3D();
           rafId = requestAnimationFrame(tick);
 
@@ -331,7 +382,7 @@ export default function TeamPage() {
             rail.removeEventListener('pointermove', onPointerMove);
             rail.removeEventListener('pointerleave', onPointerLeave);
             rail.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', drift3D);
+            window.removeEventListener('resize', onResize);
             cards.forEach((card) => {
               gsap.set(card, { clearProps: 'transform,zIndex' });
               const label = card.querySelector('.kf-member-outline');
@@ -572,13 +623,13 @@ export default function TeamPage() {
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
             <div className="kf-open-rise lg:col-span-3 lg:pt-2">
               <p className="text-[13px] leading-snug text-[#A7A194]">
-                TCET-EWT · Kandivali, Mumbai · 2026-27
+                {teamData.heroEyebrow}
               </p>
             </div>
 
             <div className="lg:col-span-9">
-              <h1 className="kf-open-rise max-w-[23ch] font-kf-sentence text-[clamp(1.38rem,3.85vw,3.35rem)] leading-[1.03] text-[#ECE6D8]">
-                Sixteen named students, five faculty guides, and a working committee showing up every Saturday. Every drive logged. Every issue printed.
+              <h1 className="kf-open-rise max-w-[23ch] font-kf-sentence text-[clamp(1.85rem,4.8vw,3.35rem)] leading-[1.03] text-[#ECE6D8]">
+                {teamData.heroLead} {teamData.heroHighlight} {teamData.heroTrailing}
               </h1>
               <div className="kf-open-rise mt-7 flex flex-wrap items-center gap-6 sm:mt-9">
                 <a href="#leaders" className="kf-cta-btn kf-cta-orange">
@@ -617,13 +668,15 @@ export default function TeamPage() {
           </div>
 
           <figure className="mt-7 sm:mt-8 lg:mt-10">
-            <div className="kf-huddle-frame aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[#242422] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(250px,46svh,440px)]">
+            <div className="kf-huddle-frame aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[#242422] sm:aspect-[16/9] lg:aspect-auto lg:h-[clamp(290px,48svh,470px)]">
               <img
-                src="/images/p34_x2850.webp"
-                alt="Full TCET-EWT 2026-27 volunteer cohort and faculty guides seated and standing together during orientation"
+                src={teamData.huddleImage}
+                alt={teamData.huddleAlt}
                 width={1200}
                 height={520}
-                className="kf-huddle-img h-full w-full object-cover object-[50%_24%] will-change-transform"
+                decoding="async"
+                fetchPriority="high"
+                className="kf-huddle-img h-full w-full object-cover object-[50%_28%] will-change-transform"
               />
             </div>
             <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-label text-[13px] text-[#A7A194]">
@@ -644,7 +697,7 @@ export default function TeamPage() {
       <section
         id="leaders"
         aria-labelledby="leaders-heading"
-        className="scroll-mt-24 w-full bg-[#F6F3EC] py-20 text-[#141414] lg:py-28"
+        className="scroll-mt-24 w-full bg-[#F6F3EC] py-12 text-[#141414] sm:py-16 lg:py-28"
       >
         <div className="spread">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -661,7 +714,7 @@ export default function TeamPage() {
             </p>
           </div>
 
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:mt-14 lg:grid-cols-3">
             {CORE_MANAGERS.map((person) => {
               const style = MANAGER_CARD_TONES[person.tone];
               const isOpen = expandedSlug === person.slug;
@@ -725,6 +778,7 @@ export default function TeamPage() {
                           width={512}
                           height={640}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                         <span
@@ -771,7 +825,7 @@ export default function TeamPage() {
                 id="members-heading"
                 className="font-kf text-[clamp(2.5rem,5.6vw,4.6rem)] leading-[0.9] text-[#ECE6D8]"
               >
-                Ten core
+                Core
                 <br />
                 members
               </h2>
@@ -801,17 +855,37 @@ export default function TeamPage() {
           >
             {CORE_MEMBERS.map((member, idx) => {
               const isEven = idx % 2 === 1;
+              const titleParts = splitMemberRoleTitle(member.role);
+              const mainLen = titleParts.main.length;
               return (
                 <article
                   key={member.slug}
                   className="kf-member-card kf-preserve-3d relative grid w-[268px] shrink-0 snap-center content-start gap-2 sm:w-[284px] lg:w-[290px] will-change-transform"
                 >
-                  <div className="relative h-[40px] w-full overflow-hidden px-3 sm:h-[42px] lg:h-[44px]">
+                  <div className="relative flex min-h-[60px] w-full flex-col items-center justify-end gap-1 overflow-x-clip px-2 pb-0.5 pt-1 sm:min-h-[66px] lg:min-h-[68px]">
                     <span
                       aria-hidden="true"
-                      className="kf-member-outline kf-outline-card pointer-events-none block select-none text-center text-[28px] leading-[1.1] sm:text-[32px] lg:text-[35px] will-change-transform"
+                      className={cn(
+                        'block select-none font-mono-label text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.2em]',
+                        titleParts.isDeputy ? 'text-[#FF4D1F]' : 'text-[#A7A194]',
+                      )}
                     >
-                      {member.bgCode}
+                      {titleParts.kicker}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'kf-member-outline kf-outline-card pointer-events-none block select-none text-center leading-[1.1] will-change-transform',
+                        mainLen >= 14
+                          ? 'text-[18.5px] sm:text-[20px] lg:text-[20.5px]'
+                          : mainLen >= 12
+                            ? 'text-[20.5px] sm:text-[22.5px] lg:text-[23px]'
+                            : mainLen >= 9
+                              ? 'text-[24px] sm:text-[26px] lg:text-[27px]'
+                              : 'text-[27px] sm:text-[31px] lg:text-[33px]',
+                      )}
+                    >
+                      {titleParts.main}
                     </span>
                   </div>
 
@@ -830,6 +904,7 @@ export default function TeamPage() {
                       width={512}
                       height={640}
                       loading="lazy"
+                      decoding="async"
                       className={cn(
                         'h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]',
                         isEven ? 'object-[50%_22%]' : 'object-top',
@@ -931,6 +1006,7 @@ export default function TeamPage() {
                           width={196}
                           height={245}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover object-[50%_18%]"
                         />
                       ) : (
@@ -1017,6 +1093,7 @@ export default function TeamPage() {
                         width={320}
                         height={400}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover object-top"
                       />
                     </div>
@@ -1040,6 +1117,7 @@ export default function TeamPage() {
                     src="/images/p34_x2850.webp"
                     alt="Working committee volunteers and faculty at TCET-EWT orientation"
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_24%] transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                 </div>
@@ -1068,6 +1146,7 @@ export default function TeamPage() {
                         src={shot.src}
                         alt={shot.alt}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-[1.04]"
                       />
                     </div>

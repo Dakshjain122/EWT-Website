@@ -14,7 +14,9 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
@@ -448,7 +450,7 @@ export const CalendarHeader = ({ className }: CalendarHeaderProps) => {
   return (
     <div className={cn("grid flex-grow grid-cols-7", className)}>
       {daysData.map((day) => (
-        <div className="p-3 text-right text-muted-foreground text-xs" key={day}>
+        <div className="p-2 text-left text-muted-foreground text-xs" key={day}>
           {day}
         </div>
       ))}
@@ -480,6 +482,8 @@ CalendarItem.displayName = "CalendarItem";
 export type CalendarProviderProps = {
   locale?: Intl.LocalesArgument;
   startDay?: number;
+  defaultMonth?: CalendarState["month"];
+  defaultYear?: CalendarState["year"];
   children: ReactNode;
   className?: string;
 };
@@ -487,10 +491,25 @@ export type CalendarProviderProps = {
 export const CalendarProvider = ({
   locale = "en-US",
   startDay = 0,
+  defaultMonth,
+  defaultYear,
   children,
   className,
-}: CalendarProviderProps) => (
-  <CalendarContext.Provider value={{ locale, startDay }}>
-    <div className={cn("relative flex flex-col", className)}>{children}</div>
-  </CalendarContext.Provider>
-);
+}: CalendarProviderProps) => {
+  const [, setMonth] = useCalendarMonth();
+  const [, setYear] = useCalendarYear();
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    if (defaultMonth !== undefined) setMonth(defaultMonth);
+    if (defaultYear !== undefined) setYear(defaultYear);
+  }, [defaultMonth, defaultYear, setMonth, setYear]);
+
+  return (
+    <CalendarContext.Provider value={{ locale, startDay }}>
+      <div className={cn("relative flex flex-col", className)}>{children}</div>
+    </CalendarContext.Provider>
+  );
+};

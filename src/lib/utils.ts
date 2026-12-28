@@ -5,6 +5,23 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
+/** Swaps an item with its neighbour at +dir, leaving the array untouched at boundaries. */
+export function moveListItem<T>(list: T[], index: number, dir: -1 | 1): T[] {
+  const target = index + dir;
+  if (index < 0 || index >= list.length || target < 0 || target >= list.length) return list;
+  const copy = [...list];
+  [copy[index], copy[target]] = [copy[target], copy[index]];
+  return copy;
+}
+
+/** Resolves local filenames/paths and absolute https:// or data: URLs into a usable href/src. */
+export function resolveAssetUrl(value: string | null | undefined): string {
+  const v = (value ?? '').trim();
+  if (!v) return '';
+  if (/^(https?:|data:|blob:|\/)/i.test(v)) return v;
+  return `/${v}`;
+}
+
 export function safeGetStorage(key: string): string | null {
   try {
     return window.localStorage.getItem(key);
@@ -34,12 +51,127 @@ export function safeParseJson<T>(raw: string | null, fallback: T): T {
 export interface IcsEventInput {
   title: string;
   isoDate: string | null;
+  /** Optional inclusive end date (YYYY-MM-DD) for multi-day all-day events. */
+  endIsoDate?: string | null;
   location: string;
   description: string;
 }
 
+const ICS_MONTH_MAP: Record<string, number> = {
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  apr: 3,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  aug: 7,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dec: 11,
+};
+
+function formatIsoDateUtc(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Shifts a YYYY-MM-DD date string by whole days in UTC without DST/timezone drift. */
+export function addDaysToIsoDate(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + days));
+  return formatIsoDateUtc(dt);
+}
+
+/**
+ * Parses human-readable EWT schedule labels into inclusive all-day YYYY-MM-DD bounds.
+ * Returns null for TBA / unscheduled entries so users never get fake calendar dates.
+ */
+export function parseEventDateRange(
+  dateLabel: string,
+): { startIso: string; endIso: string } | null {
+  const lower = dateLabel.toLowerCase();
+  if (lower.includes('yet to be') || lower.includes('tba')) return null;
+
+  // Multi-day same-month range, e.g. "Fri & Sat, 26 & 27 Feb 2027" or "Thu - Sat, 1st - 3rd Apr 2027"
+  const rangeMatch = dateLabel.match(
+    /(\d{1,2})(?:st|nd|rd|th)?\s*(?:&|-)\s*(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})/i,
+  );
+  if (rangeMatch) {
+    const startDay = Number(rangeMatch[1]);
+    const endDay = Number(rangeMatch[2]);
+    const month = ICS_MONTH_MAP[rangeMatch[3].toLowerCase()];
+    const year = Number(rangeMatch[4]);
+    if (month !== undefined && !Number.isNaN(startDay) && !Number.isNaN(endDay) && !Number.isNaN(year)) {
+      const startIso = formatIsoDateUtc(new Date(Date.UTC(year, month, startDay)));
+      const endIso = formatIsoDateUtc(new Date(Date.UTC(year, month, Math.max(startDay, endDay))));
+      return { startIso, endIso };
+    }
+  }
+
+  // Recurring / cross-month label where the year is only on the range end: "23 Jan - 10 Apr 2027 · Every Sat & Sun"
+  const crossMonthStart = dateLabel.match(
+    /(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*-\s*\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})/i,
+  );
+  if (crossMonthStart) {
+    const day = Number(crossMonthStart[1]);
+    const month = ICS_MONTH_MAP[crossMonthStart[2].toLowerCase()];
+    const year = Number(crossMonthStart[3]);
+    if (month !== undefined && !Number.isNaN(day) && !Number.isNaN(year)) {
+      const iso = formatIsoDateUtc(new Date(Date.UTC(year, month, day)));
+      return { startIso: iso, endIso: iso };
+    }
+  }
+
+  // Single explicit date
+  const singleMatch = dateLabel.match(
+    /(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})/i,
+  );
+  if (singleMatch) {
+    const day = Number(singleMatch[1]);
+    const month = ICS_MONTH_MAP[singleMatch[2].toLowerCase()];
+    const year = Number(singleMatch[3]);
+    if (month !== undefined && !Number.isNaN(day) && !Number.isNaN(year)) {
+      const iso = formatIsoDateUtc(new Date(Date.UTC(year, month, day)));
+      return { startIso: iso, endIso: iso };
+    }
+  }
+
+  return null;
+}
+
+/** Builds a Google Calendar all-day event link (exclusive end date per Google Calendar spec). */
+export function buildGoogleCalendarUrl(event: IcsEventInput): string | null {
+  if (!event.isoDate) return null;
+  const startClean = event.isoDate.replace(/-/g, '');
+  const endInclusive = event.endIsoDate ?? event.isoDate;
+  const endExclusive = addDaysToIsoDate(endInclusive, 1).replace(/-/g, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${event.title} (TCET-EWT)`,
+    dates: `${startClean}/${endExclusive}`,
+    details: event.description,
+    location: event.location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function escapeIcsText(value: string): string {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+
 export function downloadIcsFile(event: IcsEventInput): void {
-  const cleanDate = event.isoDate ? event.isoDate.replace(/-/g, '') : '20261024';
+  const startIso = event.isoDate ?? '2026-10-24';
+  const endInclusive = event.endIsoDate ?? startIso;
+  const cleanDate = startIso.replace(/-/g, '');
+  const cleanEndDate = addDaysToIsoDate(endInclusive, 1).replace(/-/g, '');
   const uid = `${cleanDate}-${event.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}@tcetewt`;
   const lines = [
     'BEGIN:VCALENDAR',
@@ -50,9 +182,10 @@ export function downloadIcsFile(event: IcsEventInput): void {
     `UID:${uid}`,
     `DTSTAMP:${cleanDate}T090000Z`,
     `DTSTART;VALUE=DATE:${cleanDate}`,
-    `SUMMARY:${event.title} (TCET-EWT)`,
-    `LOCATION:${event.location}`,
-    `DESCRIPTION:${event.description.replace(/\n/g, '\\n')}`,
+    `DTEND;VALUE=DATE:${cleanEndDate}`,
+    `SUMMARY:${escapeIcsText(`${event.title} (TCET-EWT)`)}`,
+    `LOCATION:${escapeIcsText(event.location)}`,
+    `DESCRIPTION:${escapeIcsText(event.description)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ];
@@ -82,7 +215,6 @@ const VERIFIED_SAFE_IMAGES = new Set<string>([
   '/images/hero.webp',
   '/images/hero-editorial.webp',
   '/images/avatar.jpg',
-  '/images/epiphany_cover.png',
   '/images/epiphany_cover.webp',
   '/images/p28_x2806.webp',
   '/images/p30_x2814.webp',
@@ -143,7 +275,11 @@ export function getVerifiedImagePaths(): string[] {
 export function getSafePublicImage(path: string | null | undefined): string | null {
   if (!path) return null;
   if (VERIFIED_SAFE_IMAGES.has(path)) return path;
-  // Admin-uploaded WebP/JPEG data URLs live in the deployed snapshot.json.
+  // Allow verified drive-archive assets, Supabase Storage HTTPS URLs, and uploaded WebP/JPEG data URLs.
+  if (/^\/images\/(drive|team|portraits|brand|epiphany)\/[A-Za-z0-9._/-]+\.(webp|png|jpg|jpeg)$/i.test(path)) {
+    return path;
+  }
+  if (/^https:\/\/[^\s"'<>]+$/i.test(path)) return path;
   if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(path)) return path;
   return null;
 }

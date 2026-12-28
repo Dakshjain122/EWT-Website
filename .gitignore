@@ -12,3 +12,7 @@ Thumbs.db
 # Raw Canva exports (keep locally, never commit). Use compressed web PDFs under public/.
 ewt_assets/epiphany/*.pdf
 
+# Generated member credentials PDF/CSV/SQL (keep locally, never commit to git).
+private/
+
+

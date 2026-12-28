@@ -16,6 +16,10 @@ export function useSmoothScroll(): RefObject<Lenis | null> {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Phones & touch-only tablets get native compositor-thread inertia scrolling
+    // (zero JS ticker overhead & sharper touch response).
+    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!hasFinePointer) return;
 
     const lenis = new Lenis({
       duration: 1.15,

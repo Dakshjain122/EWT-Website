@@ -92,59 +92,79 @@ export function useMobileAutoScroll(
       restoreSnap();
     };
 
+    const step = (now: number) => {
+      raf = 0;
+      if (!inView || document.hidden || window.innerWidth >= maxWidth) {
+        restoreSnap();
+        return;
+      }
+      if (now < userPausedUntil || now < edgePausedUntil) {
+        lastTime = now;
+        virtualLeft = rail.scrollLeft;
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      const maxScroll = rail.scrollWidth - rail.clientWidth;
+      if (maxScroll <= 12) {
+        restoreSnap();
+        return;
+      }
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
+      lastTime = now;
+      if (dt > 0) {
+        disableSnap();
+        virtualLeft += direction * speedPxPerSec * dt;
+
+        if (virtualLeft >= maxScroll) {
+          virtualLeft = maxScroll;
+          direction = -1;
+          edgePausedUntil = now + pauseAtEdgeMs;
+        } else if (virtualLeft <= 0) {
+          virtualLeft = 0;
+          direction = 1;
+          edgePausedUntil = now + pauseAtEdgeMs;
+        }
+
+        rail.scrollLeft = virtualLeft;
+      }
+      raf = requestAnimationFrame(step);
+    };
+
+    const startLoop = () => {
+      if (!raf && inView && !document.hidden && window.innerWidth < maxWidth) {
+        virtualLeft = rail.scrollLeft;
+        lastTime = performance.now();
+        raf = requestAnimationFrame(step);
+      }
+    };
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      restoreSnap();
+    };
+
     const io =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
             ([entry]) => {
               inView = Boolean(entry?.isIntersecting);
-              if (inView) {
-                virtualLeft = rail.scrollLeft;
-                lastTime = performance.now();
-              } else {
-                restoreSnap();
-              }
+              if (inView) startLoop();
+              else stopLoop();
             },
             { threshold: 0.12 },
           )
         : null;
     io?.observe(rail);
 
-    const step = (now: number) => {
-      raf = requestAnimationFrame(step);
-      if (!inView || document.hidden || window.innerWidth >= maxWidth) {
-        restoreSnap();
-        lastTime = now;
-        return;
-      }
-      if (now < userPausedUntil || now < edgePausedUntil) {
-        lastTime = now;
-        virtualLeft = rail.scrollLeft;
-        return;
-      }
-      const maxScroll = rail.scrollWidth - rail.clientWidth;
-      if (maxScroll <= 12) {
-        restoreSnap();
-        lastTime = now;
-        return;
-      }
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
-      lastTime = now;
-      if (dt <= 0) return;
-
-      disableSnap();
-      virtualLeft += direction * speedPxPerSec * dt;
-
-      if (virtualLeft >= maxScroll) {
-        virtualLeft = maxScroll;
-        direction = -1;
-        edgePausedUntil = now + pauseAtEdgeMs;
-      } else if (virtualLeft <= 0) {
-        virtualLeft = 0;
-        direction = 1;
-        edgePausedUntil = now + pauseAtEdgeMs;
-      }
-
-      rail.scrollLeft = virtualLeft;
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    const onResize = () => {
+      if (window.innerWidth >= maxWidth) stopLoop();
+      else startLoop();
     };
 
     // Yield immediately on any touch/drag/wheel/keyboard interaction
@@ -153,18 +173,20 @@ export function useMobileAutoScroll(
     rail.addEventListener('pointerdown', onInteract, { passive: true });
     rail.addEventListener('wheel', onInteract, { passive: true });
     rail.addEventListener('focusin', onInteract);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('resize', onResize, { passive: true });
 
-    lastTime = performance.now();
-    raf = requestAnimationFrame(step);
+    startLoop();
 
     return () => {
-      if (raf) cancelAnimationFrame(raf);
+      stopLoop();
       io?.disconnect();
       rail.removeEventListener('touchstart', onInteract);
       rail.removeEventListener('pointerdown', onInteract);
       rail.removeEventListener('wheel', onInteract);
       rail.removeEventListener('focusin', onInteract);
-      restoreSnap();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('resize', onResize);
     };
   }, [railRef, maxWidth, speedPxPerSec, pauseAtEdgeMs, resumeIdleMs, enabled]);
 }
@@ -208,18 +230,20 @@ export function useMobileRibbon3D(
 
     const items = Array.from(rail.querySelectorAll<HTMLElement>(itemSelector));
     if (items.length === 0) return;
+    const parallaxNodes = parallaxSelector
+      ? items.map((el) => el.querySelector<HTMLElement>(parallaxSelector))
+      : [];
 
     let raf = 0;
     let active = false;
+    let inView = typeof IntersectionObserver === 'undefined';
 
     const clearAll = () => {
-      items.forEach((el) => {
-        el.style.transform = '';
-        if (parallaxSelector) {
-          const inner = el.querySelector<HTMLElement>(parallaxSelector);
-          if (inner) inner.style.transform = '';
-        }
-      });
+      for (let i = 0; i < items.length; i += 1) {
+        items[i].style.transform = '';
+        const inner = parallaxNodes[i];
+        if (inner) inner.style.transform = '';
+      }
     };
 
     const render = () => {
@@ -231,14 +255,16 @@ export function useMobileRibbon3D(
         }
         return;
       }
+      if (!inView) return;
       active = true;
       const vw = Math.max(320, window.innerWidth);
       const half = vw / 2;
 
-      items.forEach((el) => {
+      for (let i = 0; i < items.length; i += 1) {
+        const el = items[i];
         const r = el.getBoundingClientRect();
         // Skip cards far off-screen to keep 120fps headroom on budget phones
-        if (r.right < -vw || r.left > vw * 2) return;
+        if (r.right < -vw || r.left > vw * 2) continue;
         const center = r.left + r.width / 2;
         const norm = Math.max(-1.4, Math.min(1.4, (center - half) / half));
         const abs = Math.abs(norm);
@@ -251,18 +277,28 @@ export function useMobileRibbon3D(
 
         el.style.transform = `translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
 
-        if (parallaxSelector) {
-          const inner = el.querySelector<HTMLElement>(parallaxSelector);
-          if (inner) {
-            inner.style.transform = `translate3d(${(norm * -parallaxPx).toFixed(2)}px, 0, 0)`;
-          }
+        const inner = parallaxNodes[i];
+        if (inner) {
+          inner.style.transform = `translate3d(${(norm * -parallaxPx).toFixed(2)}px, 0, 0)`;
         }
-      });
+      }
     };
 
     const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(render);
+      if (!raf && inView) raf = requestAnimationFrame(render);
     };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              if (inView) schedule();
+            },
+            { rootMargin: '150px 0px' },
+          )
+        : null;
+    io?.observe(rail);
 
     // Initial pass + listeners for both horizontal flick and vertical scroll
     render();
@@ -271,6 +307,7 @@ export function useMobileRibbon3D(
     window.addEventListener('resize', schedule, { passive: true });
 
     return () => {
+      io?.disconnect();
       if (raf) cancelAnimationFrame(raf);
       rail.removeEventListener('scroll', schedule);
       window.removeEventListener('scroll', schedule);

@@ -4,7 +4,7 @@ export function BlankLastPage() {
   return (
     <section
       aria-label="Join callout"
-      className="w-full bg-cream py-16 text-espresso lg:py-24"
+      className="relative z-10 w-full bg-cream py-16 text-espresso lg:py-24"
     >
       <div className="spread">
         <div className="relative overflow-hidden rounded-[48px] bg-coral px-6 py-14 text-center sm:px-12 lg:py-20">

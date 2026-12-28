@@ -4,9 +4,11 @@ import { BookOpen, Plus } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
 import { SourceChip } from '@/components/SourceChip';
+import { ScrollMorphHero, type ScrollMorphItem } from '@/components/ui/scroll-morph-hero';
 import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +17,7 @@ const STEPS = [
   {
     step: 'Step 1',
     title: 'Pick one Saturday',
-    body: 'Browse 12 dated drives and 16 tentative odd-semester rows on the calendar.',
+    body: 'Browse 19 tentative even-semester rows and 12 completed odd-semester drives on the calendar.',
     shape: 'circle',
     color: 'bg-mustard',
   },
@@ -184,20 +186,33 @@ const TEAM_SPOTLIGHT: readonly TeamSpotlightItem[] = [
   },
 ];
 
-const FRAME_GALLERY = [
-  { src: '/images/p28_x2806.webp', label: 'Vidya Vikas sketching', meta: 'p.28', to: '/stories/school-visits' },
-  { src: '/images/p33_x2847.webp', label: 'Membership briefing', meta: 'p.33', to: '/join' },
-  { src: '/images/p36_x2870.webp', label: 'Pen & Pixel lab', meta: 'p.36', to: '/stories/pen-and-pixel' },
-  { src: '/images/p38_swachhata_2.webp', label: 'Swachhata slides', meta: 'p.38', to: '/stories/swachhata-pakhwada' },
-  { src: '/images/p40_x2892.webp', label: 'TSDW street play', meta: 'p.40', to: '/stories/awareness' },
-  { src: '/images/p35_x2858.webp', label: 'Alphabet notebooks', meta: 'p.35', to: '/stories/school-visits' },
-  { src: '/images/p34_x2851.webp', label: 'Orientation cohort', meta: 'p.34', to: '/stories/orientation' },
-] as const;
+const MORPH_FRAMES: ScrollMorphItem[] = [
+  { src: '/images/hero-editorial.webp', alt: 'Thirteen TCET-EWT 2026-27 volunteers behind illuminated EWT letters', title: 'The 2026-27 Team', meta: 'p.30', to: '/team' },
+  { src: '/images/p31_x2827.webp', alt: 'EWT volunteers speaking on stage during Karnival', title: 'Karnival Kickoff', meta: '3 Jul · p.31', to: '/stories/karnival' },
+  { src: '/images/p30_x2815.webp', alt: 'Core volunteers standing on the auditorium stage', title: 'Stage Crew', meta: 'p.30-31', to: '/stories/karnival' },
+  { src: '/images/p30_x2814.webp', alt: 'EWT volunteer team in the brick courtyard', title: 'Trishool 3.0', meta: '17 Jul · p.32', to: '/stories/trishool-3' },
+  { src: '/images/p33_x2847.webp', alt: 'Classroom briefing during July Membership Drive', title: 'Membership Drive', meta: '13 Jul · p.33', to: '/join' },
+  { src: '/images/p33_x2848.webp', alt: 'Volunteers presenting EWT programmes in class', title: 'Campus Briefing', meta: '14 Jul · p.33', to: '/join' },
+  { src: '/images/p34_x2850.webp', alt: 'Faculty guides and new volunteers at orientation', title: 'EWT Orientation', meta: '24 Jul · p.34', to: '/stories/orientation' },
+  { src: '/images/p34_x2851.webp', alt: 'Orientation cohort under University of Mumbai slide', title: 'Extension Mandate', meta: '24 Jul · p.34', to: '/about' },
+  { src: '/images/p35_x2858.webp', alt: 'Matrubhumi School students holding alphabet notebooks', title: 'Alphabet Notebooks', meta: 'p.35', to: '/stories/school-visits' },
+  { src: '/images/p35_x2859.webp', alt: 'Smiling Vidya Vikas School student seated in class', title: 'Vidya Vikas Visit', meta: 'p.35', to: '/stories/school-visits' },
+  { src: '/images/p28_x2806.webp', alt: 'Vidya Vikas School students colouring sketches together', title: 'Sketching Morning', meta: 'p.28', to: '/stories/school-visits' },
+  { src: '/images/p36_x2868.webp', alt: 'Pen and Pixel winners holding certificates', title: 'Pen & Pixel', meta: '7 Aug · p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p36_x2869.webp', alt: 'Students writing longhand essays during Pen and Pixel', title: 'Article Writing', meta: '7 Aug · p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p36_x2870.webp', alt: 'Students designing digital posters in computer lab', title: 'Digital Posters', meta: '7 Aug · p.36', to: '/stories/pen-and-pixel' },
+  { src: '/images/p37_x2873.webp', alt: 'Students browsing handmade rakhis at Seva Vivek stall', title: 'Rakhi Stall', meta: '21 Aug · p.37', to: '/stories/rakhi-stall' },
+  { src: '/images/p38_swachhata_1.webp', alt: 'Volunteers and Matrubhumi students during Swachhata Pakhwada', title: 'Swachhata Pakhwada', meta: 'Sep · p.38', to: '/stories/swachhata-pakhwada' },
+  { src: '/images/p38_swachhata_2.webp', alt: 'Volunteers presenting cleanliness slides on a laptop', title: 'Clean Classroom', meta: 'Sep · p.38', to: '/stories/swachhata-pakhwada' },
+  { src: '/images/p39_x2888.webp', alt: 'Students displaying Ganesha drawings with Save Art Foundation', title: 'Save Art Visit', meta: 'Sep · p.39', to: '/stories/save-art-foundation' },
+  { src: '/images/p40_x2892.webp', alt: 'Volunteers performing Anti-Ragging Week street play', title: 'TSDW Street Play', meta: '14 Aug · p.40', to: '/stories/awareness' },
+  { src: '/images/p41_x2896.webp', alt: 'Eight EWT singers at Gateway of India for Bhajan Sandhya', title: 'Bhajan Sandhya', meta: '1 Oct · p.41', to: '/stories/bhajan-sandhya' },
+];
 
 const LEDGER_ROWS = [
   { label: 'Children reached each month', note: 'Published magazine claim, Epiphany p.3', value: '50 to 100' },
   { label: 'Dated Epiphany events', note: 'Documented across pages 31 to 41', value: '12' },
-  { label: 'Odd-semester calendar rows', note: 'Listed with tentative flags on /calendar', value: '16' },
+  { label: 'Even-semester calendar rows', note: 'Signed A.Y. 2026-27 tentative plan on /calendar', value: '19' },
   { label: 'Named core volunteers', note: 'Instagram reveal captions, 25 Sep 2026', value: '16' },
   { label: 'Pages in Epiphany Vol. 8.1', note: 'Readable in-site or 13.7 MB web PDF', value: '50' },
   { label: 'Chapters in the stamp book', note: 'Collect local stamps on /passport', value: '10' },
@@ -238,13 +253,27 @@ function StepMark({ shape, color }: { shape: string; color: string }) {
 
 export default function HomePage() {
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
   const rootRef = useRef<HTMLDivElement>(null);
-  const trackWrapRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const teamRailRef = useRef<HTMLUListElement>(null);
-  const framesScrollRef = useRef<HTMLDivElement>(null);
 
-  // Mobile 3D perspective carousel physics for horizontal snap rails
+  const liveLedgerRows = LEDGER_ROWS.map((row) => {
+    if (row.label === 'Even-semester calendar rows') {
+      return { ...row, value: String(cms.upcomingEvents.length) };
+    }
+    if (row.label === 'Dated Epiphany events') {
+      return { ...row, value: String(cms.journeyChapters.length) };
+    }
+    if (row.label === 'Chapters in the stamp book') {
+      return { ...row, value: String(cms.storyChapters.length) };
+    }
+    if (row.label === 'Named core volunteers') {
+      return { ...row, value: String(cms.team.managers.length + cms.team.members.length) };
+    }
+    return row;
+  });
+
+  // Mobile 3D perspective carousel physics for team spotlight rail
   useMobileRibbon3D(teamRailRef, {
     itemSelector: '.team-rail-card',
     arcY: 14,
@@ -252,15 +281,6 @@ export default function HomePage() {
     tiltY: 11,
     tiltZ: 2.4,
     centerScale: 0.04,
-    maxWidth: 1024,
-  });
-  useMobileRibbon3D(framesScrollRef, {
-    itemSelector: '.wave-card',
-    arcY: 22,
-    depthZ: 34,
-    tiltY: 13,
-    tiltZ: 4.2,
-    centerScale: 0.045,
     maxWidth: 1024,
   });
 
@@ -370,41 +390,6 @@ export default function HomePage() {
             },
           );
         });
-
-        // 5. Burrow patients-track pinned parabolic scroll-wave carousel
-        const wrap = trackWrapRef.current;
-        const track = trackRef.current;
-        if (wrap && track) {
-          const waveCards = gsap.utils.toArray<HTMLElement>('.wave-card', track);
-          const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 88);
-
-          const updateWave = () => {
-            const w = window.innerWidth;
-            waveCards.forEach((card) => {
-              const r = card.getBoundingClientRect();
-              const center = r.left + r.width / 2;
-              const raw = Math.max(-1.3, Math.min(1.3, (center - w / 2) / w));
-              const d = Math.sign(raw) * Math.max(0, Math.abs(raw) - 0.08);
-              gsap.set(card, { y: 92 * d * d, rotation: 9 * d });
-            });
-          };
-
-          gsap.to(track, {
-            x: () => -getDistance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              start: 'top top',
-              end: () => `+=${Math.max(900, getDistance())}`,
-              scrub: 0.8,
-              pin: true,
-              invalidateOnRefresh: true,
-              onUpdate: updateWave,
-              onRefresh: updateWave,
-            },
-          });
-          updateWave();
-        }
       });
 
       // Mobile & tablet tuned scroll choreography (doors swing, 2x2 focus fan-out)
@@ -507,21 +492,19 @@ export default function HomePage() {
         <div className="spread relative z-10 text-center">
           <h1
             id="hero-title"
-            className="hero-stagger mx-auto max-w-[20ch] font-display text-[clamp(2rem,8.6vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-espresso lg:leading-[1.03]"
+            className="hero-stagger mx-auto max-w-[20ch] font-sans text-[clamp(2rem,8.6vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-espresso lg:leading-[1.03]"
           >
-            Warm, steady, real.{' '}
-            <br />
-            Work that shows up.
+            {cms.pages.home.headline}
           </h1>
           <p className="hero-stagger mx-auto mt-4 max-w-[52ch] text-[15.5px] leading-[1.52] text-ink-2 sm:mt-6 sm:text-[17px] sm:leading-[1.55]">
-            TCET-EWT Students' Chapter in Kandivali East, Mumbai. Weekend school visits, campus drives, and all 50 pages of Epiphany Vol. 8.1.
+            {cms.pages.home.subtitle}
           </p>
           <div className="hero-stagger mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3">
             <a href="#contact" className="btn-arch !min-h-[48px] !px-5 text-[14.5px] sm:!min-h-[52px] sm:!px-[26px] sm:text-[15px]">
-              Give one Saturday
+              {cms.pages.home.primaryCta}
             </a>
             <Link to="/epiphany" className="btn-arch-inv !min-h-[48px] !px-5 text-[14.5px] sm:!min-h-[52px] sm:!px-[26px] sm:text-[15px]">
-              Read Epiphany 8.1
+              {cms.pages.home.secondaryCta}
             </Link>
           </div>
         </div>
@@ -535,6 +518,7 @@ export default function HomePage() {
               width={1200}
               height={750}
               fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover object-[50%_10%]"
             />
           </div>
@@ -542,8 +526,11 @@ export default function HomePage() {
 
         {/* 4-step strip */}
         <div className="spread reveal-band py-12 sm:py-16 lg:py-24">
-          <h2 className="text-center font-kf text-[clamp(1.55rem,2.9vw,2.5rem)] leading-[1.02] text-espresso">
-            Come in. Here&apos;s how a Saturday goes.
+          <h2 className="text-center font-poster text-[clamp(2.2rem,4.5vw,3.9rem)] font-black uppercase leading-[0.92] tracking-[-0.01em] text-espresso">
+            Come in. Here&apos;s how a{' '}
+            <span className="font-puff font-bold normal-case tracking-[-0.015em] text-coral">
+              Saturday goes.
+            </span>
           </h2>
           <div className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
             {STEPS.map((s) => (
@@ -571,13 +558,15 @@ export default function HomePage() {
             <span aria-hidden="true" className="mx-auto mb-5 block h-10 w-8 rounded-t-full bg-coral sm:mb-6 sm:h-11 sm:w-9" />
             <h2
               id="doors-heading"
-              className="font-kf text-[clamp(1.65rem,2.6vw,2.3rem)] leading-[0.98] text-espresso"
+              className="font-poster text-[clamp(2.4rem,4.2vw,3.8rem)] font-black uppercase leading-[0.9] tracking-[-0.015em] text-espresso"
             >
               Two worlds.
               <br />
               One team
               <br />
-              every Saturday.
+              <span className="font-brush font-normal normal-case tracking-[0.01em] text-coral">
+                every Saturday.
+              </span>
             </h2>
             <p className="mx-auto mt-4 max-w-[36ch] text-[15px] leading-relaxed text-ink-2 sm:mt-5">
               Half our work happens inside partner low-income schools. The other half fills TCET&apos;s campus, lobby stalls, and annual magazine.
@@ -654,9 +643,12 @@ export default function HomePage() {
           <div className="mx-auto max-w-[62ch] text-center">
             <h2
               id="focus-heading"
-              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
+              className="font-zine text-[clamp(2.1rem,4.4vw,3.8rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-espresso"
             >
-              Campus, classroom, stage or city.
+              Campus, classroom,{' '}
+              <span className="font-puff font-bold tracking-[-0.015em] text-coral">
+                stage or city.
+              </span>
             </h2>
             <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2 sm:mt-4 sm:text-[16px]">
               Sixteen named core roles, partner schools, and one printed volume tying every effort together.
@@ -816,59 +808,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. BURROW PARABOLIC SCROLL-WAVE GALLERY: This semester at EWT */}
-      <section
+      {/* 6. SCROLL MORPH HERO: 20 verified Epiphany Vol. 8.1 photographs morphing from scatter -> line -> wheel -> arc */}
+      <ScrollMorphHero
         id="frames"
-        ref={trackWrapRef}
-        aria-labelledby="frames-heading"
-        className="overflow-hidden bg-cream py-12 sm:py-16 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-20"
-      >
-        <div className="spread">
-          <div className="mx-auto max-w-[56ch] text-center">
-            <h2
-              id="frames-heading"
-              className="font-display text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.03em] text-espresso"
-            >
-              This semester at EWT.
-            </h2>
-            <p className="mt-3 text-[15.5px] text-ink-2 sm:text-[16px]">
-              Real photographs pulled directly from Epiphany Vol. 8.1. Swipe or scroll to glide across the issue.
-            </p>
-          </div>
-        </div>
-
-        <div
-          ref={framesScrollRef}
-          className="rail-3d no-scrollbar mt-8 overflow-x-auto px-5 pb-10 pt-3 sm:mt-12 sm:pb-12 lg:overflow-visible lg:px-11 lg:pb-16 lg:pt-0"
-        >
-          <div
-            ref={trackRef}
-            className="rail-3d-track flex snap-x snap-mandatory gap-4 sm:gap-6 lg:w-max lg:snap-none lg:gap-10 lg:pr-24 will-change-transform"
-          >
-            {FRAME_GALLERY.map((item) => (
-              <Link
-                key={item.src}
-                to={item.to}
-                className="wave-card group block w-[228px] shrink-0 snap-center rounded-[22px] border border-espresso/5 bg-white p-2.5 shadow-[0_2px_12px_rgba(31,11,8,0.06)] sm:w-[300px] sm:rounded-[26px] sm:p-3 lg:w-[340px] will-change-transform"
-              >
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-oat">
-                  <img
-                    src={item.src}
-                    alt={item.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-                <div className="mt-2.5 flex items-center justify-between px-1 pb-0.5 text-[13.5px] sm:mt-3 sm:pb-1 sm:text-[14px]">
-                  <span className="font-medium text-espresso">{item.label}</span>
-                  <span className="font-mono-label text-[13px] text-ink-2">{item.meta}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        headingId="frames-heading"
+        items={MORPH_FRAMES}
+        introTitle="This semester at EWT."
+        introSubtitle="Scroll to unfold all 20 frames"
+        arcTitle="Every Saturday, in print."
+        arcDescription="Real photographs pulled straight from Epiphany Vol. 8.1. Hover any frame to flip for its date and page citation, or click to read the chapter."
+      />
 
       {/* 7. DARK ESPRESSO BAND: Sourced numbers inside the iconic oat rounded card */}
       <section
@@ -923,7 +872,7 @@ export default function HomePage() {
           <div className="lg:col-span-7">
             <div className="rounded-[24px] bg-oat p-5 text-espresso sm:rounded-[32px] sm:p-9">
               <dl className="divide-y divide-espresso/20">
-                {LEDGER_ROWS.map((row) => (
+                {liveLedgerRows.map((row) => (
                   <div
                     key={row.label}
                     className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1 sm:gap-6 sm:py-4"

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { STORY_CHAPTERS } from '@/data/snapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { SourceChip } from '@/components/SourceChip';
 import type { StoryChapter } from '@/types/snapshot';
@@ -27,6 +27,8 @@ const BADGE_COLORS = [
   'bg-sage-chip text-espresso',
 ] as const;
 
+const CARD_TITLE_FONT = 'font-poster uppercase text-[32px] leading-[0.92] tracking-[-0.015em]';
+
 const TILTS = [
   'md:-rotate-[1.2deg]',
   'md:rotate-[1.1deg]',
@@ -36,6 +38,7 @@ const TILTS = [
 ] as const;
 
 export default function StoriesPage() {
+  const cms = useSiteContent();
   const [filter, setFilter] = useState<'All' | StoryChapter['category']>('All');
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -46,8 +49,8 @@ export default function StoriesPage() {
 
   const visible =
     filter === 'All'
-      ? STORY_CHAPTERS
-      : STORY_CHAPTERS.filter((chapter) => chapter.category === filter);
+      ? cms.storyChapters
+      : cms.storyChapters.filter((chapter) => chapter.category === filter);
 
   const leadChapter = visible[0] ?? null;
   const restChapters = visible.slice(1);
@@ -115,10 +118,13 @@ export default function StoriesPage() {
         <div className="spread relative z-10 grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-mustard px-4 py-1.5 font-mono-label text-[13px] font-medium text-espresso">
-              10 chapters · Jul to Oct 2026
+              {cms.storyChapters.length} chapters · Jul to Oct 2026
             </span>
-            <h1 className="mt-5 font-display text-[clamp(2.75rem,6vw,4.5rem)] font-medium uppercase leading-[0.96] tracking-[-0.035em] text-espresso">
-              Stories from the field
+            <h1 className="mt-5 font-poster text-[clamp(3.3rem,7.2vw,5.6rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-espresso">
+              Stories from{' '}
+              <span className="font-brush font-normal normal-case tracking-[0.01em] text-coral">
+                the field
+              </span>
             </h1>
             <p className="mt-5 max-w-[50ch] text-[17px] leading-relaxed text-ink-2">
               Every chapter records the problem, what we did, and what changed, drawn straight from Epiphany Vol. 8.1{' '}
@@ -204,7 +210,7 @@ export default function StoriesPage() {
                   {leadChapter.date} · {leadChapter.category}
                 </span>
               </div>
-              <h2 className="mt-4 font-display text-[clamp(1.85rem,3.4vw,2.65rem)] leading-[1.06] tracking-[-0.025em] text-espresso group-hover:text-brass-ink">
+              <h2 className="mt-4 font-poster uppercase text-[clamp(2.6rem,4.6vw,3.9rem)] font-black leading-[0.88] tracking-[-0.015em] text-espresso group-hover:text-brass-ink">
                 {leadChapter.title}
               </h2>
               <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-ink-2">
@@ -263,7 +269,12 @@ export default function StoriesPage() {
                       <p className="font-mono-label text-[13px] text-brass-ink">
                         {chapter.category} · {chapter.partner}
                       </p>
-                      <h3 className="mt-1.5 font-display text-[23px] leading-snug tracking-[-0.02em] text-espresso group-hover:text-brass-ink">
+                      <h3
+                        className={cn(
+                          'mt-1.5 text-espresso group-hover:text-brass-ink',
+                          CARD_TITLE_FONT,
+                        )}
+                      >
                         {chapter.title}
                       </h3>
                     </div>

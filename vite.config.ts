@@ -24,6 +24,9 @@ export default defineConfig({
           if (id.includes('radix-ui') || id.includes('@radix-ui') || id.includes('cmdk') || id.includes('vaul')) {
             return 'ui-vendor';
           }
+          if (id.includes('three')) {
+            return 'three-vendor';
+          }
           if (id.includes('zod')) {
             return 'zod-vendor';
           }

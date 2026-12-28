@@ -5,6 +5,7 @@ import '@fontsource/gochi-hand/400.css';
 import { useSearchParams } from 'react-router-dom';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { resolveAssetUrl } from '@/lib/utils';
 import { EpiphanyAlbumScroll } from '@/components/EpiphanyAlbumScroll';
 import {
   MergeDriveStack,
@@ -507,7 +508,7 @@ export default function EpiphanyPage() {
       pages: epiphany.pages,
       pagesTemplate: '/epiphany/pages/page-{nn}.webp',
       pdfSizeMB: epiphany.pdfSizeMB,
-      pdfUrl: `/${epiphany.pdfFilename}`,
+      pdfUrl: resolveAssetUrl(epiphany.pdfFilename),
       editor: epiphany.author,
       color: '#556852',
       accentColor: '#DCB155',
@@ -734,7 +735,7 @@ export default function EpiphanyPage() {
           contentWidth={280}
           background="#F7EFE2"
           backdropColor="#F7EFE2"
-          className="h-[520px] min-h-[480px] w-full sm:h-[600px] lg:h-[680px]"
+          className="h-[400px] min-h-[380px] w-full sm:h-[600px] lg:h-[680px]"
         >
           <div className="mx-auto flex flex-col items-center justify-center">
             <a

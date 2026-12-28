@@ -837,7 +837,12 @@ export function EdgeBlurMarqueeHero<T extends EdgeBlurMarqueeImage = EdgeBlurMar
     }
   }, [shouldPlayVideos, mediaKey, glOk]);
 
-  const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+  const dpr =
+    typeof window !== 'undefined'
+      ? window.innerWidth < 768
+        ? 1
+        : Math.min(window.devicePixelRatio || 1, 1.5)
+      : 1;
   const bdRgb = parseColorRgb(backdropColor || background);
   const effectiveSpeed = reduceMotion || paused ? 0 : speed;
   const effectiveWobble = reduceMotion || paused ? 0 : wobble;
@@ -1289,6 +1294,8 @@ export function EdgeBlurMarqueeHero<T extends EdgeBlurMarqueeImage = EdgeBlurMar
                       src={p.src}
                       alt=""
                       draggable={false}
+                      decoding="async"
+                      loading="lazy"
                       className="absolute top-0 max-w-none object-cover"
                       style={{
                         left: j * step,

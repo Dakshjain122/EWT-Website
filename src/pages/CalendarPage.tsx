@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useLocalStorageState } from '@/hooks/useLocalStorageState';
 import { SourceChip } from '@/components/SourceChip';
@@ -13,30 +14,51 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { EventItem, LocalRsvp } from '@/types/snapshot';
+import type { EventItem, LocalRsvp, TentativeCalendarRow } from '@/types/snapshot';
 import { cn, downloadIcsFile } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const KiboCalendarView = lazy(async () => {
   const mod = await import('@/components/kibo-ui/calendar');
-  function EmbeddedCalendar({ events }: { events: EventItem[] }) {
-    const features = useMemo(
-      () =>
-        events
-          .filter((e) => e.isoDate)
-          .map((e) => ({
-            id: e.id,
-            name: e.title,
-            startAt: new Date(`${e.isoDate}T09:00:00`),
-            endAt: new Date(`${e.isoDate}T12:00:00`),
-            status: { id: 'dated', name: 'Dated', color: '#F26B45' },
-          })),
-      [events],
-    );
+  function EmbeddedCalendar({
+    events,
+    tentative,
+  }: {
+    events: EventItem[];
+    tentative: TentativeCalendarRow[];
+  }) {
+    const features = useMemo(() => {
+      const completed = events
+        .filter((e) => e.isoDate)
+        .map((e) => ({
+          id: e.id,
+          name: e.title,
+          startAt: new Date(`${e.isoDate}T09:00:00`),
+          endAt: new Date(`${e.isoDate}T12:00:00`),
+          status: { id: 'completed', name: 'Odd-Sem Completed', color: '#F26B45' },
+        }));
+
+      const upcoming = tentative
+        .filter((r) => r.isoDate)
+        .map((r, idx) => ({
+          id: `even-${idx}-${r.title}`,
+          name: r.title,
+          startAt: new Date(`${r.isoDate}T09:00:00`),
+          endAt: new Date(`${r.endIsoDate ?? r.isoDate}T17:00:00`),
+          status: { id: 'even-tentative', name: 'Even-Sem Tentative', color: '#FFB300' },
+        }));
+
+      return [...upcoming, ...completed];
+    }, [events, tentative]);
 
     return (
-      <mod.CalendarProvider locale="en-IN" className="rounded-[28px] border border-rule bg-cream p-5 sm:p-6">
+      <mod.CalendarProvider
+        locale="en-IN"
+        defaultMonth={0}
+        defaultYear={2027}
+        className="rounded-[28px] border border-rule bg-cream p-5 sm:p-6"
+      >
         <mod.CalendarDate>
           <mod.CalendarDatePicker>
             <mod.CalendarMonthPicker />
@@ -44,6 +66,16 @@ const KiboCalendarView = lazy(async () => {
           </mod.CalendarDatePicker>
           <mod.CalendarDatePagination />
         </mod.CalendarDate>
+        <div className="mt-3 flex flex-wrap gap-4 font-mono-label text-[11.5px] text-ink-2">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FFB300]" aria-hidden="true" />
+            Even-Sem 2026-27 (Tentative)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F26B45]" aria-hidden="true" />
+            Odd-Sem 2026 (Completed)
+          </span>
+        </div>
         <mod.CalendarHeader className="mt-2 font-mono-label text-[13px]" />
         <mod.CalendarBody features={features}>
           {({ feature }) => <mod.CalendarItem feature={feature} key={feature.id} />}
@@ -61,7 +93,32 @@ const RSVP_STORAGE_KEY = 'ewt_calendar_rsvps_v1';
 export default function CalendarPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
   const [filter, setFilter] = useState<CalendarFilter>('all');
+
+  // Merge live CMS upcoming events with signed calendar metadata (.ics / ISO dates)
+  const liveTentativeRows = useMemo<TentativeCalendarRow[]>(() => {
+    const metaByTitle = new Map(
+      snapshot.calendarTentative.map((row) => [row.title.trim().toLowerCase(), row]),
+    );
+    return cms.upcomingEvents.map((ev) => {
+      const meta = metaByTitle.get(ev.title.trim().toLowerCase());
+      const normalizedCategory: TentativeCalendarRow['category'] =
+        meta?.category ??
+        (ev.category === 'School visits' ? 'recurring' : 'special');
+      return {
+        title: ev.title,
+        date: ev.date,
+        category: normalizedCategory,
+        tentative: Boolean(ev.tentative),
+        source: meta?.source ?? 'Admin Calendar Update',
+        dayTime: meta?.dayTime,
+        faculty: meta?.faculty,
+        isoDate: meta?.isoDate,
+        endIsoDate: meta?.endIsoDate,
+      };
+    });
+  }, [cms.upcomingEvents, snapshot.calendarTentative]);
   const [showMonthGrid, setShowMonthGrid] = useState(false);
   const [rsvps, setRsvps] = useLocalStorageState<LocalRsvp[]>(RSVP_STORAGE_KEY, []);
   const [activeEvent, setActiveEvent] = useState<EventItem | null>(null);
@@ -72,7 +129,7 @@ export default function CalendarPage() {
 
   usePageMeta(
     'Calendar',
-    '12 dated Epiphany 2026-27 events and 16 tentative odd-semester rows, with a month grid, RSVP dialog, and .ics downloads.',
+    '19 tentative even-semester A.Y. 2026-27 activities and 12 completed odd-semester Epiphany events, with a month grid, RSVP dialog, and .ics downloads.',
   );
 
   useEffect(() => {
@@ -114,8 +171,8 @@ export default function CalendarPage() {
   const showTentative = filter === 'all' || filter === 'tentative' || filter === 'recurring';
   const tentativeRows =
     filter === 'recurring'
-      ? snapshot.calendarTentative.filter((row) => row.category === 'recurring')
-      : snapshot.calendarTentative;
+      ? liveTentativeRows.filter((row) => row.category === 'recurring')
+      : liveTentativeRows;
 
   function openRsvp(event: EventItem) {
     setActiveEvent(event);
@@ -147,21 +204,23 @@ export default function CalendarPage() {
         <div className="spread grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="cal-hero-rise lg:col-span-8">
             <span className="inline-flex items-center rounded-full bg-coral px-4 py-1.5 font-mono-label text-[13px] font-medium text-espresso">
-              Fixture board · 12 dated · 16 tentative
+              Even Sem 2026-27 · {liveTentativeRows.length} tentative · {snapshot.events.length} completed
             </span>
-            <h1 className="mt-5 font-display text-[clamp(2.5rem,5.4vw,4.25rem)] font-medium uppercase leading-[0.98] tracking-[-0.035em] text-cream">
-              2026-27 calendar
+            <h1 className="mt-5 font-poster text-[clamp(3.2rem,6.8vw,5.4rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-cream">
+              2026-27{' '}
+              <span className="font-brush font-normal normal-case tracking-[0.01em] text-coral">
+                calendar
+              </span>
             </h1>
-            <p className="mt-4 max-w-[56ch] text-[16px] leading-relaxed text-cream/80">
-              Twelve dated events from Epiphany Vol. 8.1{' '}
+            <p className="mt-4 max-w-[58ch] text-[16px] leading-relaxed text-cream/80">
+              Nineteen tentative <span className="whitespace-nowrap">even-semester</span> activities from the signed A.Y. 2026-27 calendar (Jan-Apr 2027), plus twelve completed <span className="whitespace-nowrap">odd-semester</span> drives from Epiphany Vol. 8.1{' '}
               <SourceChip
                 tone="dark"
                 source="Epiphany 8.1 p.31-41"
                 label="[p.31-41]"
                 epiphanyPage={31}
-                note="Dates, partners, and locations from the 50-page issue."
-              />{' '}
-              plus sixteen tentative <span className="whitespace-nowrap">odd-semester</span> rows from the TCET EWT page.
+                note="Completed odd-semester dates, partners, and locations from the 50-page issue."
+              />.
             </p>
           </div>
 
@@ -204,9 +263,9 @@ export default function CalendarPage() {
         {(
           [
             { key: 'all', label: 'All' },
-            { key: 'dated', label: 'Dated' },
-            { key: 'tentative', label: 'Tentative' },
+            { key: 'tentative', label: 'Even Sem (Tentative)' },
             { key: 'recurring', label: 'Recurring' },
+            { key: 'dated', label: 'Odd Sem (Completed)' },
           ] as const
         ).map((tab) => (
           <button
@@ -229,17 +288,92 @@ export default function CalendarPage() {
       {showMonthGrid && (
         <div className="mt-8 overflow-x-auto">
           <Suspense fallback={<div className="h-72 border border-rule bg-newsprint" aria-busy="true" />}>
-            <KiboCalendarView events={snapshot.events} />
+            <KiboCalendarView events={snapshot.events} tentative={liveTentativeRows} />
           </Suspense>
         </div>
       )}
 
-      {/* Kilnfield matchday fixture cards: 12 dated Epiphany events */}
+      {/* 19 tentative even-semester A.Y. 2026-27 rows (shown first as upcoming) */}
+      {showTentative && (
+        <section aria-labelledby="tentative-events-heading" className="mt-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 id="tentative-events-heading" className="font-display text-[28px] tracking-[-0.02em] text-espresso">
+                Even Semester 2026-27 (Tentative)
+              </h2>
+              <p className="mt-1 text-[14px] text-ink-2">
+                Note: Dates are tentative and may change as per the availability of EWT Field Co-ordinators. Faculty: Dr. Nidhi Tiwari, Mr. Mahesh Biradar.
+              </p>
+            </div>
+            <SourceChip
+              source="TCET-EWT Even Sem Calendar 2026-27"
+              label="[Signed PDF]"
+              note="Signed 15-17 Dec 2026 by Programme Officers, HoD (ES&H), Dean SSW, Vice Principal, and Principal."
+            />
+          </div>
+
+          <div className="mt-5 space-y-2.5">
+            {tentativeRows.map((row, idx) => (
+              <div
+                key={`${row.title}-${idx}`}
+                className="grid grid-cols-12 items-center gap-x-4 gap-y-1.5 rounded-[20px] border border-rule bg-cream px-5 py-3.5 transition-colors duration-150 hover:bg-oat/60"
+              >
+                <div className="col-span-12 sm:col-span-3">
+                  <span className="font-mono-label text-[13px] font-medium text-espresso tabular-nums">
+                    {row.date}
+                  </span>
+                  {row.dayTime && row.dayTime !== 'TBD' && (
+                    <span className="block font-mono-label text-[11.5px] text-ink-2">
+                      {row.dayTime}
+                    </span>
+                  )}
+                </div>
+                <span className="col-span-12 text-[16px] font-medium text-espresso sm:col-span-5">
+                  {row.title}
+                </span>
+                <span className="col-span-6 capitalize text-[14px] text-ink-2 sm:col-span-2">
+                  {row.category}
+                </span>
+                <span className="col-span-6 flex items-center justify-end gap-3 sm:col-span-2">
+                  {row.isoDate && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadIcsFile({
+                          title: `${row.title} (Tentative)`,
+                          isoDate: row.isoDate ?? null,
+                          location: 'TCET / Partner School (TBA)',
+                          description: `${row.dayTime ?? ''} · Faculty: ${row.faculty ?? 'Dr. Nidhi Tiwari, Mr. Mahesh Biradar'}. Source: ${row.source}`,
+                        })
+                      }
+                      aria-label={`Download .ics file for ${row.title}`}
+                      className="inline-flex min-h-[36px] items-center font-mono-label text-[12px] text-espresso underline decoration-espresso/50 underline-offset-4 hover:text-brass-ink"
+                    >
+                      .ics
+                    </button>
+                  )}
+                  <span className="stamp-tentative">Tentative</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Completed Odd-Semester Epiphany events (Jul - Oct 2026) */}
       {showDated && (
-        <section aria-labelledby="dated-events-heading" className="mt-10">
-          <h2 id="dated-events-heading" className="font-display text-[28px] tracking-[-0.02em] text-espresso">
-            Dated Epiphany events
-          </h2>
+        <section aria-labelledby="dated-events-heading" className="mt-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="dated-events-heading" className="font-display text-[28px] tracking-[-0.02em] text-espresso">
+              Completed odd-semester events (Jul-Oct 2026)
+            </h2>
+            <SourceChip
+              source="Epiphany 8.1 p.31-41"
+              label="[p.31-41]"
+              epiphanyPage={31}
+              note="Completed drives documented in Epiphany Vol. 8.1."
+            />
+          </div>
 
           <div className="mt-5 space-y-3">
             {snapshot.events.map((event) => {
@@ -270,7 +404,7 @@ export default function CalendarPage() {
                   <div className="col-span-4 sm:col-span-2">
                     <span className="inline-flex items-center gap-2 font-mono-label text-[13px] text-espresso">
                       <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sage-chip" />
-                      Confirmed
+                      Completed
                     </span>
                   </div>
 
@@ -286,7 +420,7 @@ export default function CalendarPage() {
                           : 'bg-coral text-espresso hover:bg-coral-hover',
                       )}
                     >
-                      {hasRsvp ? 'Saved' : 'RSVP'}
+                      {hasRsvp ? 'Saved' : 'Save'}
                     </button>
                     <button
                       type="button"
@@ -307,44 +441,6 @@ export default function CalendarPage() {
                 </div>
               );
             })}
-          </div>
-        </section>
-      )}
-
-      {/* 16 tentative odd-semester rows */}
-      {showTentative && (
-        <section aria-labelledby="tentative-events-heading" className="mt-14">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="tentative-events-heading" className="font-display text-[28px] tracking-[-0.02em] text-espresso">
-              Tentative odd-semester schedule
-            </h2>
-            <SourceChip
-              source="TCET EWT page"
-              label="[TCET]"
-              note="Odd-semester plan. Dates stay tentative until faculty confirm them."
-            />
-          </div>
-
-          <div className="mt-5 space-y-2.5">
-            {tentativeRows.map((row, idx) => (
-              <div
-                key={`${row.title}-${idx}`}
-                className="grid grid-cols-12 items-center gap-x-4 gap-y-1.5 rounded-[20px] border border-rule bg-cream px-5 py-3.5 transition-colors duration-150 hover:bg-oat/60"
-              >
-                <span className="col-span-5 font-mono-label text-[13px] text-ink-2 tabular-nums sm:col-span-2">
-                  {row.date}
-                </span>
-                <span className="col-span-7 text-[16px] font-medium text-espresso sm:col-span-5">
-                  {row.title}
-                </span>
-                <span className="col-span-6 capitalize text-[14px] text-ink-2 sm:col-span-3">
-                  {row.category}
-                </span>
-                <span className="col-span-6 text-right sm:col-span-2">
-                  <span className="stamp-tentative">Tentative</span>
-                </span>
-              </div>
-            ))}
           </div>
         </section>
       )}

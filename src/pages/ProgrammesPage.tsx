@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSnapshot } from '@/hooks/useSnapshot';
+import { useSiteContent } from '@/lib/cms-store';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { SourceChip } from '@/components/SourceChip';
 import { cn, getSafePublicImage } from '@/lib/utils';
@@ -24,6 +25,7 @@ const SAFE_SHEET_CANDIDATES = [
 
 export default function ProgrammesPage() {
   const snapshot = useSnapshot();
+  const cms = useSiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSlug = searchParams.get('tab') ?? snapshot.programmes[0]?.slug ?? 'vidya-vikas';
   const activeIndex = Math.max(
@@ -85,14 +87,17 @@ export default function ProgrammesPage() {
         <div className="spread grid items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center rounded-full bg-mustard px-4 py-1.5 font-mono-label text-[13px] font-medium text-espresso">
-              Built for Saturday · 3 recurring programmes
+              Built for Saturday · {snapshot.programmes.length} recurring · {cms.upcomingEvents.length} upcoming
             </span>
-            <h1 className="mt-5 font-display text-[clamp(2.75rem,6vw,4.5rem)] font-medium uppercase leading-[0.95] tracking-[-0.035em] text-espresso">
-              Our recurring work
+            <h1 className="mt-5 font-poster text-[clamp(3.3rem,7.2vw,5.6rem)] font-black uppercase leading-[0.88] tracking-[-0.015em] text-espresso">
+              Our recurring{' '}
+              <span className="font-brush font-normal normal-case tracking-[0.01em] text-coral">
+                work
+              </span>
             </h1>
           </div>
           <p className="max-w-[46ch] text-[16px] leading-relaxed text-ink-2 lg:col-span-5">
-            Three recurring programmes run across the odd semester under the UGC Lifelong Learning and Extension mandate. Pick any track below to inspect dates, partners, and field photos.
+            Three recurring programmes run across odd and even semesters under the UGC Lifelong Learning and Extension mandate. Pick any track below to inspect dates, partners, and field photos.
           </p>
         </div>
       </section>
