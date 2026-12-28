@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import gsap from 'gsap';
@@ -15,6 +15,7 @@ import {
 } from '@/data/teamMedia';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useMobileRibbon3D } from '@/hooks/useMobileRibbon';
+import { DomainDeck } from '@/components/DomainDeck';
 import { useSnapshot } from '@/hooks/useSnapshot';
 import { SourceChip } from '@/components/SourceChip';
 import { cn } from '@/lib/utils';
@@ -44,6 +45,7 @@ const MANAGER_CARD_TONES: Record<
     igClass: 'border-[#141414]/25 bg-white/60 text-[#141414] hover:bg-[#141414] hover:text-[#ECE6D8]',
   },
 };
+
 
 const MEMBER_SLOT_BG: Record<string, string> = {
   charcoal: 'bg-[#242422]',
@@ -98,6 +100,12 @@ export default function TeamPage() {
     centerScale: 0.055,
     maxWidth: 1024,
   });
+
+  const handleDomainDossierChange = useCallback(() => {
+    window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 380);
+  }, []);
 
   usePageMeta(
     'Core team 2026-27',
@@ -225,12 +233,19 @@ export default function TeamPage() {
           );
         });
 
-        // 3. Pinned horizontal rail for 10 Core Members with real 3D cylindrical ribbon + clipped outline parallax
-        const wrap = weekWrapRef.current;
+        // 3. Cursor-direction gliding 3D rail for 10 Core Members (no vertical scroll pinning)
+        let cleanupRail: (() => void) | undefined;
         const track = weekTrackRef.current;
-        if (wrap && track) {
+        const rail = memberScrollRef.current;
+        if (rail && track) {
           const cards = gsap.utils.toArray<HTMLElement>('.kf-member-card', track);
-          const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 88);
+          const deadZone = 0.16;
+          const maxSpeed = 640;
+          let targetVelocity = 0;
+          let velocity = 0;
+          let virtualLeft = rail.scrollLeft;
+          let lastTime = performance.now();
+          let rafId = 0;
 
           const drift3D = () => {
             const half = window.innerWidth / 2;
@@ -258,21 +273,68 @@ export default function TeamPage() {
             });
           };
 
-          gsap.to(track, {
-            x: () => -getDistance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              start: 'top top',
-              end: () => `+=${Math.max(1200, getDistance())}`,
-              scrub: 0.75,
-              pin: true,
-              invalidateOnRefresh: true,
-              onUpdate: drift3D,
-              onRefresh: drift3D,
-            },
-          });
+          const onPointerMove = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return;
+            const r = rail.getBoundingClientRect();
+            const norm = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+            const abs = Math.abs(norm);
+            if (abs < deadZone) {
+              targetVelocity = 0;
+            } else {
+              const strength = (abs - deadZone) / (1 - deadZone);
+              const eased = strength * strength;
+              targetVelocity = Math.sign(norm) * eased * maxSpeed;
+            }
+          };
+
+          const onPointerLeave = () => {
+            targetVelocity = 0;
+          };
+
+          const onScroll = () => {
+            if (Math.abs(velocity) < 1) {
+              virtualLeft = rail.scrollLeft;
+            }
+            drift3D();
+          };
+
+          const tick = (now: number) => {
+            rafId = requestAnimationFrame(tick);
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            if (dt <= 0) return;
+
+            velocity += (targetVelocity - velocity) * Math.min(1, dt * 8);
+            if (Math.abs(velocity) > 0.5) {
+              const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+              virtualLeft = Math.max(0, Math.min(maxScroll, virtualLeft + velocity * dt));
+              rail.scrollLeft = virtualLeft;
+              drift3D();
+            } else {
+              velocity = 0;
+            }
+          };
+
+          rail.addEventListener('pointermove', onPointerMove, { passive: true });
+          rail.addEventListener('pointerleave', onPointerLeave);
+          rail.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', drift3D, { passive: true });
+
           drift3D();
+          rafId = requestAnimationFrame(tick);
+
+          cleanupRail = () => {
+            cancelAnimationFrame(rafId);
+            rail.removeEventListener('pointermove', onPointerMove);
+            rail.removeEventListener('pointerleave', onPointerLeave);
+            rail.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', drift3D);
+            cards.forEach((card) => {
+              gsap.set(card, { clearProps: 'transform,zIndex' });
+              const label = card.querySelector('.kf-member-outline');
+              if (label) gsap.set(label, { clearProps: 'transform' });
+            });
+          };
         }
 
         // 4. Faculty split outward-to-home names + 3D perspective portrait turn (zero overlap ever!)
@@ -326,6 +388,8 @@ export default function TeamPage() {
             );
           }
         });
+
+        return () => cleanupRail?.();
       });
 
       // Mobile & tablet scroll choreography: dealing deck leaders + faculty shutter unclips
@@ -649,18 +713,18 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* 3. TEN CORE MEMBERS — 3D PERSPECTIVE PINNED RAIL WITH ROLE-MATCHED HOLLOW OUTLINE WORDS */}
+      {/* 2B. TEN CORE MEMBERS — 3D PERSPECTIVE PINNED RAIL WITH ROLE-MATCHED HOLLOW OUTLINE WORDS */}
       <section
-        id="core-members"
+        id="core-team"
         ref={weekWrapRef}
-        aria-labelledby="members-heading"
-        className="scroll-mt-24 w-full overflow-hidden bg-[#141414] py-14 text-[#ECE6D8] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pb-8 lg:pt-[82px]"
+        aria-labelledby="core-team-heading"
+        className="scroll-mt-24 w-full overflow-hidden bg-[#141414] py-16 text-[#ECE6D8] lg:py-24"
       >
         <div className="spread">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <h2
-                id="members-heading"
+                id="core-team-heading"
                 className="font-kf text-[clamp(2.5rem,5.6vw,4.6rem)] leading-[0.9] text-[#ECE6D8]"
               >
                 Ten core
@@ -669,15 +733,24 @@ export default function TeamPage() {
               </h2>
             </div>
             <p className="max-w-[38ch] text-[16px] leading-relaxed text-[#A7A194] lg:col-span-5 lg:justify-self-end">
-              Deputy heads and portfolio leads running records, visuals, partnerships, tech, culture, and logistics. Scroll or swipe to glide in 3D across the roster.
+              Deputy heads and portfolio leads running records, visuals, partnerships, tech, culture, and logistics. Move your cursor left or right across the cards to glide in 3D, or swipe on mobile.
             </p>
           </div>
         </div>
 
-        <div
-          ref={memberScrollRef}
-          className="kf-stage-3d rail-3d no-scrollbar mt-6 overflow-x-auto px-5 pb-10 pt-2 lg:mt-5 lg:overflow-visible lg:px-11 lg:pb-6 lg:pt-2"
-        >
+        <div className="relative mt-6 lg:mt-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden w-16 bg-gradient-to-r from-[#141414] to-transparent lg:block"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden w-16 bg-gradient-to-l from-[#141414] to-transparent lg:block"
+          />
+          <div
+            ref={memberScrollRef}
+            className="kf-stage-3d rail-3d no-scrollbar overflow-x-auto px-5 pb-10 pt-2 lg:px-14 lg:pb-8 lg:pt-4"
+          >
           <div
             ref={weekTrackRef}
             className="kf-preserve-3d rail-3d-track flex snap-x snap-mandatory gap-7 lg:w-max lg:snap-none lg:gap-14 lg:pr-28 will-change-transform"
@@ -748,8 +821,14 @@ export default function TeamPage() {
               );
             })}
           </div>
+          </div>
         </div>
+
       </section>
+      {/* 3. DOMAIN-SCROLLABLE 3D DECK — CLICK FRONT CARD TO REVEAL HEAD, DEPUTY, TEAM PHOTO & DESCRIPTION */}
+      <div className="border-t border-[#A7A194]/25 bg-[#141414]">
+        <DomainDeck onDossierChange={handleDomainDossierChange} />
+      </div>
 
       {/* 4. TEACHERS & FACULTY — STAGGERED LEFT/RIGHT SPLIT NAMES + CENTER PORTRAIT UNCLIP */}
       <section
